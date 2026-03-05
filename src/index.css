@@ -1,0 +1,11 @@
+/* Reset base - rimuoviamo gli stili di default del browser */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #faf9f7;
+  display: block; /* sovrascriviamo il default di Vite che usava flexbox */
+}
