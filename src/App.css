@@ -115,6 +115,73 @@
   display: block;
 }
 
+/* -------------------- LAYOUT RESPONSIVO -------------------- */
+
+/* Mobile: colonna-sinistra e resize-handle non fanno nulla */
+.layout-contenitore {
+  width: 100%;
+}
+
+.resize-handle {
+  display: none;
+}
+
+/* Desktop: layout a due colonne vere */
+@media (min-width: 768px) {
+
+  /* Il contenitore diventa un pannello fisso che riempie lo schermo sotto la navbar */
+  .layout-contenitore.chat-aperta {
+    position: fixed;
+    top: 52px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+  }
+
+  /* Colonna sinistra: scrollabile, prende lo spazio rimanente */
+  .layout-contenitore.chat-aperta .colonna-sinistra {
+    flex: 1;
+    overflow-y: auto;
+    min-width: 0;
+  }
+
+  /* Handle per drag-to-resize */
+  .resize-handle {
+    display: block;
+    width: 6px;
+    flex-shrink: 0;
+    background-color: #d9d4cc;
+    cursor: col-resize;
+    transition: background-color 0.2s;
+  }
+
+  .resize-handle:hover,
+  .resize-handle.dragging {
+    background-color: #926d6d;
+  }
+
+  /* La chat prende la larghezza definita dal CSS variable */
+  .layout-contenitore.chat-aperta .pannello-chat {
+    position: relative;
+    width: var(--chat-larghezza, 50%);
+    flex-shrink: 0;
+    height: 100%;
+    /* Annulla stili mobile */
+    top: auto;
+    bottom: auto;
+    left: auto;
+    transform: none;
+    max-width: none;
+    margin: 0;
+    border-radius: 0;
+    border-right: none;
+    border-top: none;
+    border-bottom: none;
+    border-left: 2px solid #d9d4cc;
+  }
+}
+
 /* -------------------- PAGINA OPERA -------------------- */
 /* Pagina opera - stili generali */
 .pagina-opera {
@@ -437,4 +504,11 @@
   color: #353535;
   margin-right: auto;
   border-bottom-left-radius: 3px;
+}
+
+/* -------------------- RESPONSIVE MOBILE -------------------- */
+@media (max-width: 480px) {
+  .titolo-opera {
+    font-size: 1.6rem;
+  }
 }

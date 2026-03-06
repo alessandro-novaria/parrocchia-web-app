@@ -60,6 +60,8 @@ fama anche nell'ambito romano e localmente celebrato.`,
       },
     ]
   },
+
+
   {
     pallino: 2,
     titolo: "CAPPELLA DEI SANTI ANDREA, GIUSEPPE E ELIGIO",
@@ -98,7 +100,7 @@ cappella: il Matrimonio della Vergine e L'incontro di Maria e Giuseppe.`,
   }
 ]
 
-/* Coordinate dei pallini sull'SVG. operaIndex indica quale opera corrisponde al pallino (-1 = nessuna) */
+/* Lista di oggetti pallino sull'SVG */
 const palliniSVG = [
   { cx: 109, cy: 25, operaIndex: 0 },
   { cx: 121, cy: 50, operaIndex: -1 },
@@ -112,6 +114,8 @@ function App() {
   const [operaAttiva, setOperaAttiva] = useState(0)
   const [menuAperto, setMenuAperto] = useState(false)
   const [chatAperta, setChatAperta] = useState(false)
+  const [chatLarghezza, setChatLarghezza] = useState(50)
+  const [isDragging, setIsDragging] = useState(false)
   const [messaggi, setMessaggi] = useState<Messaggio[]>([])
   const [inputTesto, setInputTesto] = useState('')
   const fineMessaggi = useRef<HTMLDivElement>(null)
@@ -126,7 +130,31 @@ function App() {
   }, [operaAttiva])
 
   /* Scrolla in basso quando arriva un nuovo messaggio */
-  useEffect(() => { fineMessaggi.current?.scrollIntoView({ behavior: 'smooth' }) }, [messaggi])
+  useEffect(() => { 
+    fineMessaggi.current?.scrollIntoView({ behavior: 'smooth' }) 
+  }, [messaggi])
+
+  /* Resize della chat solo su desktop */
+  useEffect(() => {
+    function onMove(e: MouseEvent) {
+      const nuova = ((window.innerWidth - e.clientX) / window.innerWidth) * 100
+      setChatLarghezza(Math.max(25, Math.min(70, nuova)))
+    }
+
+    function onUp() { 
+      setIsDragging(false) 
+    }
+
+    if (isDragging) {
+      document.addEventListener('mousemove', onMove)
+      document.addEventListener('mouseup', onUp)
+    }
+
+    return () => {
+      document.removeEventListener('mousemove', onMove)
+      document.removeEventListener('mouseup', onUp)
+    }
+  }, [isDragging])
 
   /* Invia una domanda e scrive una risposta */
   function invia(domanda: string, risposta?: string) {
@@ -142,7 +170,7 @@ function App() {
     {/* -------------------- BARRA -------------------- */}
     <nav className="navbar">
 
-      {/* Sinistra: menu cappelle */}
+      {/* Menu opere */}
       <div className="navbar-sinistra">
         <button className="navbar-menu-btn" onClick={() => setMenuAperto(!menuAperto)}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -173,7 +201,7 @@ function App() {
         )}
       </div>
 
-      {/* Centro: icona home */}
+      {/* Icona home */}
       <div className="navbar-centro">
         <button className="navbar-home-btn">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -183,7 +211,7 @@ function App() {
         </button>
       </div>
 
-      {/* Destra: bandiera italiana */}
+      {/* Bandiera lingua */}
       <div className="navbar-destra">
         <div className="bandiera-cerchio">
           <svg viewBox="0 0 30 30" width="30" height="30">
@@ -196,146 +224,160 @@ function App() {
 
     </nav>
 
-    <div className="pagina-opera">
+    <div className={`layout-contenitore${chatAperta ? ' chat-aperta' : ''}`}>
 
-      {/* Titolo e sottotitolo */}
-      <div className="intestazione">
-        <h1 className="titolo-opera">{opera.titolo}</h1>
-        <p className="sottotitolo">
-          {opera.periodo} · {opera.autore}
-        </p>
-      </div>
+      {/* -------------------- PAGINA OPERA -------------------- */}
+      <div className="colonna-sinistra">
+      <div className="pagina-opera">
 
-      <hr className="separatore"/>
+        {/* Titolo e sottotitolo */}
+        <div className="intestazione">
+          <h1 className="titolo-opera">{opera.titolo}</h1>
+          <p className="sottotitolo">
+            {opera.periodo} · {opera.autore}
+          </p>
+        </div>
 
-      {/* Descrizione e immagine */}
-      <div className="corpo">
-        <img className="immagine-opera" src={opera.immagine} alt={opera.titolo}/>
-        <p className="descrizione">{opera.descrizione}</p>
-      </div>
+        <hr className="separatore"/>
 
-      {/* Riquadro con le info principali */}
-      <div className="riquadro-info">
-        <h3 className="riquadro-titolo">Informazioni sull'opera</h3>
-        <table className="tabella-info">
-          <tbody>
-            <tr>
-              <td className="info-etichetta">Autore</td>
-              <td className="info-valore">{opera.autore}</td>
-            </tr>
-            <tr>
-              <td className="info-etichetta">Anno</td>
-              <td className="info-valore">{opera.anno}</td>
-            </tr>
-            <tr>
-              <td className="info-etichetta">Periodo</td>
-              <td className="info-valore">{opera.periodo}</td>
-            </tr>
-            <tr>
-              <td className="info-etichetta">Dimensioni</td>
-              <td className="info-valore">{opera.dimensioni}</td>
-            </tr>
-            <tr>
-              <td className="info-etichetta">Ubicazione</td>
-              <td className="info-valore">{opera.ubicazione}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+        {/* Descrizione e immagine */}
+        <div className="corpo">
+          <img className="immagine-opera" src={opera.immagine} alt={opera.titolo}/>
+          <p className="descrizione">{opera.descrizione}</p>
+        </div>
 
-      {/* -------------------- MAPPA -------------------- */}
-      <div className="mappa-contenitore">
-        <img className="mappa-immagine" src="public/img/planimetria.png" alt="Planimetria della chiesa" />
-        <svg className="mappa-svg" viewBox="0 0 190 100" preserveAspectRatio="none">
-          {/* Percorso verticale */}
-          <polyline
-            points="109,25  109,75"
-            fill="none"
-            stroke="#7b28d9"
-            strokeWidth="0.6"
-          />
-          {/* Percorso orizzontale */}
-          <line x1="119" y1="50" x2="109" y2="50" stroke="#7b28d9" strokeWidth="0.6" />
+        {/* Riquadro con le info principali */}
+        <div className="riquadro-info">
+          <h3 className="riquadro-titolo">Informazioni sull'opera</h3>
+          <table className="tabella-info">
+            <tbody>
+              <tr>
+                <td className="info-etichetta">Autore</td>
+                <td className="info-valore">{opera.autore}</td>
+              </tr>
+              <tr>
+                <td className="info-etichetta">Anno</td>
+                <td className="info-valore">{opera.anno}</td>
+              </tr>
+              <tr>
+                <td className="info-etichetta">Periodo</td>
+                <td className="info-valore">{opera.periodo}</td>
+              </tr>
+              <tr>
+                <td className="info-etichetta">Dimensioni</td>
+                <td className="info-valore">{opera.dimensioni}</td>
+              </tr>
+              <tr>
+                <td className="info-etichetta">Ubicazione</td>
+                <td className="info-valore">{opera.ubicazione}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
-          {/* Pallini — cliccabili se collegati a un'opera */}
-          {palliniSVG.map((p, i) => (
-            <circle
-              key={i}
-              cx={p.cx}
-              cy={p.cy}
-              r="2"
-              fill={operaAttiva === p.operaIndex ? "#7b28d9" : "white"}
+        {/* -------------------- MAPPA -------------------- */}
+        <div className="mappa-contenitore">
+          <img className="mappa-immagine" src="public/img/planimetria.png" alt="Planimetria della chiesa" />
+          <svg className="mappa-svg" viewBox="0 0 190 100" preserveAspectRatio="none">
+            {/* Percorso verticale */}
+            <polyline
+              points="109,25  109,75"
+              fill="none"
               stroke="#7b28d9"
-              strokeWidth="0.8"
-              style={{ cursor: p.operaIndex >= 0 ? 'pointer' : 'default' }}
-              onClick={() => { 
-                if (p.operaIndex >= 0) {
-                  setOperaAttiva(p.operaIndex); 
-                  setChatAperta(false);
-                } 
-            }}
+              strokeWidth="0.6"
             />
-          ))}
-        </svg>
+            {/* Percorso orizzontale */}
+            <line x1="119" y1="50" x2="109" y2="50" stroke="#7b28d9" strokeWidth="0.6" />
+
+            {/* Pallini — cliccabili se collegati a un'opera */}
+            {palliniSVG.map((p, i) => (
+              <circle
+                key={i}
+                cx={p.cx}
+                cy={p.cy}
+                r="2"
+                fill={operaAttiva === p.operaIndex ? "#7b28d9" : "white"}
+                stroke="#7b28d9"
+                strokeWidth="0.8"
+                style={{ cursor: p.operaIndex >= 0 ? 'pointer' : 'default' }}
+                onClick={() => {
+                  if (p.operaIndex >= 0) {
+                    setOperaAttiva(p.operaIndex);
+                    setChatAperta(false);
+                  }
+              }}
+              />
+            ))}
+          </svg>
+        </div>
+
       </div>
+      </div>
+
+      {/* Handle drag per ridimensionare - solo su desktop */}
+      {chatAperta && (
+        <div
+          className={`resize-handle${isDragging ? ' dragging' : ''}`}
+          onMouseDown={() => setIsDragging(true)}
+        />
+      )}
+
+      {/* -------------------- CHAT -------------------- */}
+      {chatAperta && (
+        <div className="pannello-chat" style={{ '--chat-larghezza': `${chatLarghezza}%` } as React.CSSProperties}>
+          <div className="chat-intestazione">
+            <span>Assistente AI</span>
+            <button className="chat-chiudi" onClick={() => setChatAperta(false)}>✕</button>
+          </div>
+
+          <div className="chat-corpo">
+            {/* Domande suggerite */}
+            {(<div className="chat-domande-suggerite">
+                <p className="chat-suggerite-titolo">Domande suggerite</p>
+                {opera.domande.map((d, i) => (
+                  <button key={i} className="chat-domanda-btn" onClick={() => invia(d.testo, d.risposta)}>
+                    {d.testo}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {/* Messaggi della conversazione */}
+            {messaggi.map((m, i) => (
+              <div key={i} className={`chat-messaggio chat-messaggio-${m.mittente}`}>
+                {m.testo}
+              </div>
+            ))}
+            <div ref={fineMessaggi} />
+          </div>
+
+          <div className="chat-input-area">
+            <input
+              className="chat-input"
+              type="text"
+              placeholder="Scrivi una domanda..."
+              value={inputTesto}
+              onChange={e => setInputTesto(e.target.value)}
+              onKeyDown={e => { if (e.key === 'Enter' && inputTesto.trim()) invia(inputTesto.trim()) }}
+            />
+            <button className="chat-invia" onClick={() => { if (inputTesto.trim()) invia(inputTesto.trim()) }}>
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="22" y1="2" x2="11" y2="13"/>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      )}
 
     </div>
 
-    {/* -------------------- CHAT -------------------- */}
-    {/* Bottone chat */}
-    <button className="bottone-chat" onClick={() => setChatAperta(!chatAperta)}>
+    {/* Bottone chat (sempre visibile, fuori dal layout) */}
+    {!chatAperta && <button className="bottone-chat" onClick={() => setChatAperta(true)}>
       <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
       </svg>
-    </button>
-
-    {/* Chat */}
-    {chatAperta && (
-      <div className="pannello-chat">
-        <div className="chat-intestazione">
-          <span>Assistente AI</span>
-          <button className="chat-chiudi" onClick={() => setChatAperta(false)}>✕</button>
-        </div>
-
-        <div className="chat-corpo">
-          {/* Domande suggerite */}
-          {(<div className="chat-domande-suggerite">
-              <p className="chat-suggerite-titolo">Domande suggerite</p>
-              {opera.domande.map((d, i) => (
-                <button key={i} className="chat-domanda-btn" onClick={() => invia(d.testo, d.risposta)}>
-                  {d.testo}
-                </button>
-              ))}
-            </div>
-          )}
-
-          {/* Messaggi della conversazione */}
-          {messaggi.map((m, i) => (
-            <div key={i} className={`chat-messaggio chat-messaggio-${m.mittente}`}>
-              {m.testo}
-            </div>
-          ))}
-          <div ref={fineMessaggi} />
-        </div>
-
-        <div className="chat-input-area">
-          <input
-            className="chat-input"
-            type="text"
-            placeholder="Scrivi una domanda..."
-            value={inputTesto}
-            onChange={e => setInputTesto(e.target.value)}
-            onKeyDown={e => { if (e.key === 'Enter' && inputTesto.trim()) invia(inputTesto.trim()) }}
-          />
-          <button className="chat-invia" onClick={() => { if (inputTesto.trim()) invia(inputTesto.trim()) }}>
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <line x1="22" y1="2" x2="11" y2="13"/>
-              <polygon points="22 2 15 22 11 13 2 9 22 2"/>
-            </svg>
-          </button>
-        </div>
-      </div>
-    )}
+    </button>}
 
     </>
   )
