@@ -1,0 +1,340 @@
+/* -------------------- NAVBAR (uguale ad App.css) -------------------- */
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 150px;
+  background-color: #faf9f7;
+  border-bottom: 1px solid #d9d4cc;
+  display: flex;
+  align-items: center;
+  gap: 3rem;
+  padding: 0 2.5rem;
+  z-index: 200;
+}
+
+.navbar-logo { flex-shrink: 0; }
+
+.navbar-logo-img {
+  height: 150px;
+  display: block;
+}
+
+.navbar-home-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.navbar-titolo {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: #353535;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.navbar-voci {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex: 1;
+}
+
+.navbar-voce-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 1.35rem;
+  color: #353535;
+  padding: 0.6rem 1.6rem;
+  border-radius: 28px;
+  transition: background-color 0.15s, color 0.15s;
+  white-space: nowrap;
+}
+
+.navbar-voce-btn:hover { background-color: #f0ede8; }
+
+/* -------------------- HERO -------------------- */
+.home-hero {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.home-hero-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.home-hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(0,0,0,0.15), rgba(0,0,0,0.55));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 5rem;
+  text-align: center;
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+}
+
+.home-hero-titolo {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 2.8rem;
+  font-weight: 300;
+  color: white;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 0 0 0.5rem 0;
+  line-height: 1.2;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.4);
+}
+
+.home-hero-luogo {
+  font-size: 1rem;
+  color: rgba(255,255,255,0.8);
+  font-style: italic;
+  margin: 0 0 2rem 0;
+}
+
+.home-hero-btn {
+  background-color: #926d6d;
+  color: white;
+  border: none;
+  padding: 0.8rem 2.2rem;
+  border-radius: 28px;
+  font-size: 1rem;
+  font-family: Georgia, serif;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.home-hero-btn:hover { background-color: #7a5a5a; }
+
+/* -------------------- DESCRIZIONE -------------------- */
+.home-contenuto {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 3rem 2rem 4rem;
+  font-family: Georgia, 'Times New Roman', serif;
+  color: #353535;
+}
+
+.home-testo {
+  font-size: 1rem;
+  line-height: 1.8;
+  color: #333;
+  margin: 0 0 1.4rem 0;
+}
+
+/* -------------------- ORARI + MAPPA -------------------- */
+.home-info-sezione {
+  display: flex;
+  gap: 3rem;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 3rem 2rem 5rem;
+  font-family: Georgia, 'Times New Roman', serif;
+  color: #353535;
+  align-items: flex-start;
+}
+
+.home-orari {
+  flex: 1;
+}
+
+.home-mappa {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.home-sezione-titolo {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 1.3rem;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #353535;
+  margin: 0 0 1.5rem 0;
+  padding-bottom: 0.6rem;
+  border-bottom: 1.5px solid #926d6d;
+}
+
+.home-orari-categoria {
+  font-size: 0.85rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: #926d6d;
+  margin: 1.4rem 0 0.5rem 0;
+}
+
+.home-orari-sacerdote {
+  font-size: 0.9rem;
+  font-style: italic;
+  color: #555;
+  margin: 0.8rem 0 0.3rem 0;
+}
+
+.home-orari-tabella {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.home-orari-tabella tr + tr td {
+  border-top: 1px solid #e0dbd4;
+}
+
+.home-orari-giorno {
+  font-size: 0.9rem;
+  color: #353535;
+  padding: 0.4rem 1rem 0.4rem 0;
+  width: 45%;
+  vertical-align: top;
+}
+
+.home-orari-ore {
+  font-size: 0.9rem;
+  color: #555;
+  padding: 0.4rem 0;
+}
+
+.home-orari-nota {
+  font-size: 0.78rem;
+  color: #999;
+  font-style: italic;
+}
+
+.home-mappa-iframe {
+  width: 100%;
+  height: 380px;
+  border: 1px solid #d9d4cc;
+  border-radius: 10px;
+}
+
+.home-mappa-link {
+  font-size: 0.85rem;
+  color: #926d6d;
+  text-decoration: none;
+  align-self: flex-end;
+}
+
+.home-mappa-link:hover {
+  text-decoration: underline;
+}
+
+/* -------------------- FOOTER -------------------- */
+.footer {
+  background-color: #926d6d;
+  color: #ffffff;
+  padding: 3rem 2rem 1.5rem;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+.footer-contenuto {
+  display: flex;
+  gap: 4rem;
+  max-width: 1400px;
+  margin: 0 auto 2rem;
+}
+
+.footer-colonna {
+  flex: 1;
+}
+
+.footer-titolo {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 1rem;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+  margin: 0 0 1.2rem 0;
+  line-height: 1.4;
+}
+
+.footer-riga {
+  font-size: 0.9rem;
+  margin: 0 0 0.5rem 0;
+  line-height: 1.6;
+}
+
+.footer-orari-tabella {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.footer-orari-tabella tr + tr td {
+  border-top: 1px solid #ffffff;
+}
+
+.footer-giorno {
+  font-size: 0.9rem;
+  padding: 0.35rem 1rem 0.35rem 0;
+  color: #ffffff;
+  width: 50%;
+}
+
+.footer-ore {
+  font-size: 0.9rem;
+  color: #ffffff;
+}
+
+.footer-copyright {
+  text-align: center;
+  font-size: 0.78rem;
+  color: #6b6358;
+  border-top: 1px solid #ffffff;
+  padding-top: 1.2rem;
+  margin: 0;
+}
+
+/* -------------------- RESPONSIVE MOBILE -------------------- */
+@media (max-width: 767px) {
+  .navbar {
+    height: 64px;
+    gap: 0.75rem;
+    padding: 0 1rem;
+  }
+
+  .navbar-logo-img { height: 50px; }
+
+  .navbar-voce-btn {
+    font-size: 0.85rem;
+    padding: 0.4rem 0.75rem;
+  }
+
+  .home-hero-titolo { font-size: 1.6rem; }
+
+  .home-info-sezione {
+    flex-direction: column;
+    padding: 2rem 1.5rem 3rem;
+    gap: 2rem;
+  }
+
+  .home-mappa-iframe {
+    height: 280px;
+  }
+
+  .footer-contenuto {
+    flex-direction: column;
+    gap: 2rem;
+  }
+}

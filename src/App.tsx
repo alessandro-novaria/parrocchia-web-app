@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import './App.css'
+import Home from './Home'
 
 /* -------------------- DATI OPERE -------------------- */
 const opere = [
@@ -111,8 +112,10 @@ type Messaggio = { mittente: 'utente' | 'bot', testo: string }
 
 /* -------------------- APP -------------------- */
 function App() {
+  const [pagina, setPagina] = useState<'home' | 'opera'>('home')
   const [operaAttiva, setOperaAttiva] = useState(0)
-  const [menuAperto, setMenuAperto] = useState(false)
+  const [sezioneAttiva, setSezioneAttiva] = useState<'cappelle' | 'orari' | 'attivita' | null>(null)
+  // const [menuAperto, setMenuAperto] = useState(false)
   const [chatAperta, setChatAperta] = useState(false)
   const [chatLarghezza, setChatLarghezza] = useState(50)
   const [isDragging, setIsDragging] = useState(false)
@@ -164,55 +167,40 @@ function App() {
   }
 
   /* -------------------- RETURN -------------------- */
+  if (pagina === 'home') return <Home onEntra={() => setPagina('opera')} />
+
   return (
     <>
 
     {/* -------------------- BARRA -------------------- */}
     <nav className="navbar">
 
-      {/* Menu opere */}
-      <div className="navbar-sinistra">
-        <button className="navbar-menu-btn" onClick={() => setMenuAperto(!menuAperto)}>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-            <line x1="3" y1="6" x2="21" y2="6"/>
-            <line x1="3" y1="12" x2="21" y2="12"/>
-            <line x1="3" y1="18" x2="21" y2="18"/>
-          </svg>
+      {/* Logo + home */}
+      <div className="navbar-logo">
+        <button className="navbar-home-btn" onClick={() => setPagina('home')}>
+          <img src="/img/logo1.png" alt="Logo" className="navbar-logo-img" />
+          <span className="navbar-titolo">
+            Santuario della<br />Madonna Miracolosa
+          </span>
         </button>
-        {menuAperto && (
-          <>
-            <div className="navbar-backdrop" onClick={() => setMenuAperto(false)} />
-            <div className="navbar-dropdown">
-              {opere.map((o, i) => (
-                <button
-                  key={i}
-                  className={`navbar-dropdown-item${operaAttiva === i ? ' attivo' : ''}`}
-                  onClick={() => { 
-                    setOperaAttiva(i); 
-                    setMenuAperto(false); 
-                    setChatAperta(false) 
-                  }}
-                >
-                  {o.titolo}
-                </button>
-              ))}
-            </div>
-          </>
-        )}
       </div>
 
-      {/* Icona home */}
-      <div className="navbar-centro">
-        <button className="navbar-home-btn">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/>
-            <polyline points="9 21 9 12 15 12 15 21"/>
-          </svg>
-        </button>
+      {/* Voci di navigazione */}
+      <div className="navbar-voci">
+        <button className="navbar-voce-btn" onClick={() => setPagina('home')}>Home</button>
+        {(['cappelle', 'orari', 'attivita'] as const).map((voce) => (
+          <button
+            key={voce}
+            className={`navbar-voce-btn${sezioneAttiva === voce ? ' attiva' : ''}`}
+            onClick={() => setSezioneAttiva(voce)}
+          >
+            {voce === 'attivita' ? 'Attività' : voce.charAt(0).toUpperCase() + voce.slice(1)}
+          </button>
+        ))}
       </div>
 
       {/* Bandiera lingua */}
-      <div className="navbar-destra">
+      {/*<div className="navbar-destra">
         <div className="bandiera-cerchio">
           <svg viewBox="0 0 30 30" width="30" height="30">
             <rect x="0"  y="0" width="10" height="30" fill="#009246"/>
@@ -220,7 +208,7 @@ function App() {
             <rect x="20" y="0" width="10" height="30" fill="#ce2b37"/>
           </svg>
         </div>
-      </div>
+      </div>*/}
 
     </nav>
 

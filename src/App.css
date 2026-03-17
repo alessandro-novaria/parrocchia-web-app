@@ -4,102 +4,83 @@
   top: 0;
   left: 0;
   right: 0;
-  height: 52px;
+  height: 150px;
   background-color: #faf9f7;
   border-bottom: 1px solid #d9d4cc;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 0 1.2rem;
+  gap: 3rem;
+  padding: 0 2.5rem;
   z-index: 200;
 }
 
-.navbar-sinistra {
-  position: relative;
+.navbar-logo {
+  flex-shrink: 0;
 }
 
-.navbar-menu-btn {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  background: none;
-  border: none;
-  cursor: pointer;
-  font-family: Georgia, serif;
-  font-size: 0.9rem;
-  color: #353535;
-  padding: 0.3rem 0.5rem;
-  border-radius: 6px;
-}
-
-.navbar-menu-btn:hover {
-  background-color: #f0ede8;
-}
-
-.navbar-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 199;
-}
-
-.navbar-dropdown {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  background-color: #faf9f7;
-  border: 1px solid #d9d4cc;
-  border-radius: 8px;
-  box-shadow: 0 4px 16px rgba(0,0,0,0.12);
-  min-width: 280px;
-  z-index: 201;
-  overflow: hidden;
-}
-
-.navbar-dropdown-item {
+.navbar-logo-img {
+  height: 150px;
   display: block;
-  width: 100%;
-  text-align: left;
-  background: none;
-  border: none;
-  padding: 0.75rem 1rem;
-  font-family: Georgia, serif;
-  font-size: 0.88rem;
-  color: #353535;
-  cursor: pointer;
-  line-height: 1.3;
-}
-
-.navbar-dropdown-item + .navbar-dropdown-item {
-  border-top: 1px solid #ece8e3;
-}
-
-.navbar-dropdown-item:hover {
-  background-color: #f0ede8;
-}
-
-.navbar-dropdown-item.attivo {
-  color: #7b28d9;
-  font-weight: bold;
 }
 
 .navbar-home-btn {
   background: none;
   border: none;
   cursor: pointer;
-  color: #353535;
+  padding: 0;
   display: flex;
   align-items: center;
-  padding: 0.3rem;
+  gap: 0.8rem;
   border-radius: 6px;
 }
 
-.navbar-home-btn:hover {
+.navbar-titolo {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: #353535;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.navbar-voci {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex: 1;
+}
+
+.navbar-voce-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 1.35rem;
+  color: #353535;
+  padding: 0.6rem 1.6rem;
+  border-radius: 28px;
+  transition: background-color 0.15s, color 0.15s;
+  white-space: nowrap;
+}
+
+.navbar-voce-btn:hover {
   background-color: #f0ede8;
 }
 
+.navbar-voce-btn.attiva {
+  background-color: #926d6d;
+  color: #fff;
+}
+
+.navbar-voce-btn.attiva:hover {
+  background-color: #7a5a5a;
+}
+
 .bandiera-cerchio {
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   overflow: hidden;
   border: 1px solid #d9d4cc;
@@ -188,7 +169,7 @@
   max-width: 700px;
   margin: 0 auto;
   padding: 2rem 1.5rem;
-  padding-top: calc(52px + 2rem);
+  padding-top: calc(150px + 2rem);
   font-family: Georgia, 'Times New Roman', serif;
   color: #353535;
   min-height: 100vh;
@@ -372,14 +353,11 @@
 /* Pannello chat */
 .pannello-chat {
   position: fixed;
-  top: 4rem;
-  bottom: 6rem;
   left: 50%;
   transform: translateX(-50%);
-  width: calc(100% - 2rem);
   max-width: 680px;
   background-color: #faf9f7;
-  border: 2px solid #926d6d;
+  /*border: 2px solid #926d6d;*/
   border-radius: 16px;
   box-shadow: 0 8px 32px rgba(0,0,0,0.18);
   z-index: 100;
@@ -395,6 +373,7 @@
   align-items: center;
   padding: 0.9rem 1.2rem;
   background-color: #926d6d;
+  padding-top: calc(80px + 2rem);
   color: white;
   font-family: 'Cinzel', Georgia, serif;
   font-size: 0.95rem;
@@ -507,8 +486,44 @@
 }
 
 /* -------------------- RESPONSIVE MOBILE -------------------- */
-@media (max-width: 480px) {
+@media (max-width: 767px) {
+  /* Navbar compatta */
+  .navbar {
+    height: 64px;
+    gap: 0.75rem;
+    padding: 0 1rem;
+  }
+
+  .navbar-logo-img {
+    height: 50px;
+  }
+
+  .navbar-voce-btn {
+    font-size: 0.85rem;
+    padding: 0.4rem 0.75rem;
+  }
+
+  /* Contenuto sotto navbar più bassa */
+  .pagina-opera {
+    padding-top: calc(64px + 1.5rem);
+  }
+
+  /* Chat come overlay centrato sullo schermo */
+  .pannello-chat {
+    inset: 0;
+    margin: auto;
+    width: 90%;
+    max-width: none;
+    height: 80%;
+    transform: none;
+    border-radius: 16px;
+  }
+
   .titolo-opera {
     font-size: 1.6rem;
+  }
+
+  .chat-intestazione {
+    padding-top: 1rem;
   }
 }
