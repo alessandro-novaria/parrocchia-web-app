@@ -1,10 +1,11 @@
 import './Home.css'
 
 interface Props {
-  onEntra: () => void
+  onVaiChiesa: () => void
+  onHome: () => void
 }
 
-function Home({ onEntra }: Props) {
+function Home({ onVaiChiesa }: Props) {
   return (
     <>
       {/* -------------------- NAVBAR -------------------- */}
@@ -19,7 +20,7 @@ function Home({ onEntra }: Props) {
         </div>
         <div className="navbar-voci">
           <button className="navbar-voce-btn attiva">Home</button>
-          <button className="navbar-voce-btn">Cappelle</button>
+          <button className="navbar-voce-btn" onClick={onVaiChiesa}>Cappelle</button>
           <button className="navbar-voce-btn">Orari</button>
           <button className="navbar-voce-btn">Attività</button>
         </div>
@@ -31,12 +32,12 @@ function Home({ onEntra }: Props) {
         <div className="home-hero-overlay">
           <h1 className="home-hero-titolo">Chiesa Parrocchiale dei Santi Giacomo e Filippo</h1>
           <p className="home-hero-luogo">Taggia, Liguria</p>
-          <button className="home-hero-btn" onClick={onEntra}>Esplora la storia e le cappelle</button>
+          <button className="home-hero-btn" onClick={onVaiChiesa}>Esplora la storia e le cappelle</button>
         </div>
       </div>
 
       {/* -------------------- DESCRIZIONE -------------------- */}
-      <div className="home-contenuto">
+      {/*<div className="home-contenuto">
         <p className="home-testo">
           La Chiesa parrocchiale dei Santi Giacomo e Filippo si presenta, oggi, come il risultato del
           profondo aggiornamento operato su di una più antica fabbrica medievale, avvenuto sullo
@@ -106,7 +107,7 @@ function Home({ onEntra }: Props) {
           contenere la popolazione dei fedeli. Esattamente sotto l'edificio si ricavò lo spazio dedicato
           al cimitero (sepolture per i sacerdoti e i chierici, il popolo minuto, famiglie nobili etc).
         </p>
-      </div>
+      </div>*/}
 
       {/* -------------------- ORARI + MAPPA -------------------- */}
       <div className="home-info-sezione">

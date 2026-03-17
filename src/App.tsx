@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import './App.css'
 import Home from './Home'
+import Chiesa from './Chiesa'
 
 /* -------------------- DATI OPERE -------------------- */
 const opere = [
@@ -112,7 +113,7 @@ type Messaggio = { mittente: 'utente' | 'bot', testo: string }
 
 /* -------------------- APP -------------------- */
 function App() {
-  const [pagina, setPagina] = useState<'home' | 'opera'>('home')
+  const [pagina, setPagina] = useState<'home' | 'chiesa' | 'opera'>('home')
   const [operaAttiva, setOperaAttiva] = useState(0)
   const [sezioneAttiva, setSezioneAttiva] = useState<'cappelle' | 'orari' | 'attivita' | null>(null)
   // const [menuAperto, setMenuAperto] = useState(false)
@@ -167,7 +168,21 @@ function App() {
   }
 
   /* -------------------- RETURN -------------------- */
-  if (pagina === 'home') return <Home onEntra={() => setPagina('opera')} />
+  if (pagina === 'home') return (
+    <Home
+      onVaiChiesa={() => setPagina('chiesa')}
+      onHome={() => setPagina('home')}
+    />
+  )
+
+  if (pagina === 'chiesa') return (
+    <Chiesa
+      opere={opere}
+      onApriOpera={(i) => { setOperaAttiva(i); setPagina('opera') }}
+      onHome={() => setPagina('home')}
+      onVaiChiesa={() => setPagina('chiesa')}
+    />
+  )
 
   return (
     <>
