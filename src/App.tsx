@@ -116,7 +116,7 @@ function App() {
   const [pagina, setPagina] = useState<'home' | 'chiesa' | 'opera'>('home')
   const [operaAttiva, setOperaAttiva] = useState(0)
   const [sezioneAttiva, setSezioneAttiva] = useState<'cappelle' | 'orari' | 'attivita' | null>(null)
-  // const [menuAperto, setMenuAperto] = useState(false)
+  const [menuAperto, setMenuAperto] = useState(false)
   const [chatAperta, setChatAperta] = useState(false)
   const [chatLarghezza, setChatLarghezza] = useState(50)
   const [isDragging, setIsDragging] = useState(false)
@@ -126,11 +126,16 @@ function App() {
 
   const opera = opere[operaAttiva]
 
+  /* Torna sempre in cima quando si cambia pagina */
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pagina])
+
   /* Resetta la chat e torna in cima quando si cambia opera */
   useEffect(() => {
     setMessaggi([])
     setInputTesto('')
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    window.scrollTo(0, 0)
   }, [operaAttiva])
 
   /* Scrolla in basso quando arriva un nuovo messaggio */
@@ -203,16 +208,15 @@ function App() {
       {/* Voci di navigazione */}
       <div className="navbar-voci">
         <button className="navbar-voce-btn" onClick={() => setPagina('home')}>Home</button>
-        {(['cappelle', 'orari', 'attivita'] as const).map((voce) => (
-          <button
-            key={voce}
-            className={`navbar-voce-btn${sezioneAttiva === voce ? ' attiva' : ''}`}
-            onClick={() => setSezioneAttiva(voce)}
-          >
-            {voce === 'attivita' ? 'Attività' : voce.charAt(0).toUpperCase() + voce.slice(1)}
-          </button>
-        ))}
+        <button className="navbar-voce-btn attiva" onClick={() => setPagina('chiesa')}>Chiesa</button>
+        <button className="navbar-voce-btn">Orari</button>
+        <button className="navbar-voce-btn">Attività</button>
       </div>
+      <button className="navbar-hamburger" onClick={() => setMenuAperto(true)}>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+          <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+      </button>
 
       {/* Bandiera lingua */}
       {/*<div className="navbar-destra">
@@ -226,6 +230,16 @@ function App() {
       </div>*/}
 
     </nav>
+
+    {/* Menu laterale mobile */}
+    {menuAperto && <div className="menu-overlay" onClick={() => setMenuAperto(false)} />}
+    <div className={`menu-laterale${menuAperto ? ' aperto' : ''}`}>
+      <button className="menu-chiudi" onClick={() => setMenuAperto(false)}>✕</button>
+      <button className="menu-voce" onClick={() => { setPagina('home'); setMenuAperto(false) }}>Home</button>
+      <button className="menu-voce attiva" onClick={() => { setPagina('chiesa'); setMenuAperto(false) }}>Cappelle</button>
+      <button className="menu-voce">Orari</button>
+      <button className="menu-voce">Attività</button>
+    </div>
 
     <div className={`layout-contenitore${chatAperta ? ' chat-aperta' : ''}`}>
 

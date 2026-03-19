@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import './Home.css'
 
 interface Props {
@@ -6,6 +7,8 @@ interface Props {
 }
 
 function Home({ onVaiChiesa }: Props) {
+  const [menuAperto, setMenuAperto] = useState(false)
+
   return (
     <>
       {/* -------------------- NAVBAR -------------------- */}
@@ -20,11 +23,26 @@ function Home({ onVaiChiesa }: Props) {
         </div>
         <div className="navbar-voci">
           <button className="navbar-voce-btn attiva">Home</button>
-          <button className="navbar-voce-btn" onClick={onVaiChiesa}>Cappelle</button>
+          <button className="navbar-voce-btn" onClick={onVaiChiesa}>Chiesa</button>
           <button className="navbar-voce-btn">Orari</button>
           <button className="navbar-voce-btn">Attività</button>
         </div>
+        <button className="navbar-hamburger" onClick={() => setMenuAperto(true)}>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+        </button>
       </nav>
+
+      {/* Menu laterale mobile */}
+      {menuAperto && <div className="menu-overlay" onClick={() => setMenuAperto(false)} />}
+      <div className={`menu-laterale${menuAperto ? ' aperto' : ''}`}>
+        <button className="menu-chiudi" onClick={() => setMenuAperto(false)}>✕</button>
+        <button className="menu-voce attiva">Home</button>
+        <button className="menu-voce" onClick={() => { onVaiChiesa(); setMenuAperto(false) }}>Cappelle</button>
+        <button className="menu-voce">Orari</button>
+        <button className="menu-voce">Attività</button>
+      </div>
 
       {/* -------------------- HERO -------------------- */}
       <div className="home-hero">

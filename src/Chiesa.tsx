@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import './Home.css'
 import './Chiesa.css'
 
@@ -22,6 +23,8 @@ interface Props {
 }
 
 function Chiesa({ opere, onApriOpera, onHome, onVaiChiesa }: Props) {
+  const [menuAperto, setMenuAperto] = useState(false)
+
   return (
     <>
       {/* -------------------- NAVBAR -------------------- */}
@@ -36,15 +39,30 @@ function Chiesa({ opere, onApriOpera, onHome, onVaiChiesa }: Props) {
         </div>
         <div className="navbar-voci">
           <button className="navbar-voce-btn" onClick={onHome}>Home</button>
-          <button className="navbar-voce-btn attiva" onClick={onVaiChiesa}>Cappelle</button>
+          <button className="navbar-voce-btn attiva" onClick={onVaiChiesa}>Chiesa</button>
           <button className="navbar-voce-btn">Orari</button>
           <button className="navbar-voce-btn">Attività</button>
         </div>
+        <button className="navbar-hamburger" onClick={() => setMenuAperto(true)}>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+        </button>
       </nav>
+
+      {/* Menu laterale mobile */}
+      {menuAperto && <div className="menu-overlay" onClick={() => setMenuAperto(false)} />}
+      <div className={`menu-laterale${menuAperto ? ' aperto' : ''}`}>
+        <button className="menu-chiudi" onClick={() => setMenuAperto(false)}>✕</button>
+        <button className="menu-voce" onClick={() => { onHome(); setMenuAperto(false) }}>Home</button>
+        <button className="menu-voce attiva">Cappelle</button>
+        <button className="menu-voce">Orari</button>
+        <button className="menu-voce">Attività</button>
+      </div>
 
       {/* -------------------- INTESTAZIONE PAGINA -------------------- */}
       <div className="chiesa-header">
-        <h1 className="chiesa-header-titolo">Le Cappelle</h1>
+        <h1 className="chiesa-header-titolo">Le Chiesa e le cappelle</h1>
         <p className="chiesa-header-sottotitolo">Chiesa Parrocchiale dei Santi Giacomo e Filippo · Taggia</p>
       </div>
 
