@@ -82,7 +82,6 @@ type Messaggio = { mittente: 'utente' | 'bot', testo: string }
 function App() {
   const [pagina, setPagina] = useState<'home' | 'chiesa' | 'opera'>('home')
   const [operaAttiva, setOperaAttiva] = useState(0)
-  const [sezioneAttiva, setSezioneAttiva] = useState<'cappelle' | 'orari' | 'attivita' | null>(null)
   const [menuAperto, setMenuAperto] = useState(false)
   const [chatAperta, setChatAperta] = useState(false)
   const [chatLarghezza, setChatLarghezza] = useState(50)
