@@ -423,3 +423,95 @@
     gap: 2rem;
   }
 }
+
+/* -------------------- CARD X BUTTON -------------------- */
+.card-elimina-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(146, 109, 109, 0.15);
+  color: #926d6d;
+  font-size: 0.9rem;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+  transition: background 0.15s, color 0.15s;
+}
+.card-elimina-btn:hover {
+  background: #926d6d;
+  color: white;
+}
+
+/* -------------------- CARD AGGIUNGI (+) -------------------- */
+.card-aggiungi-plus {
+  font-size: 2.5rem;
+  font-weight: 300;
+  color: #aaa;
+  line-height: 1;
+}
+
+/* -------------------- CONFERMA ELIMINA -------------------- */
+.conferma-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.conferma-box {
+  background: #faf9f7;
+  border-radius: 10px;
+  padding: 1.8rem 2rem;
+  width: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+}
+
+.conferma-messaggio {
+  margin: 0;
+  font-size: 1rem;
+  color: #3a2a1a;
+  text-align: center;
+}
+
+.conferma-bottoni {
+  display: flex;
+  gap: 0.8rem;
+  justify-content: center;
+}
+
+.conferma-btn-no {
+  padding: 0.5rem 1.4rem;
+  border-radius: 6px;
+  border: 1px solid #c9c4bc;
+  background: #fff;
+  color: #3a2a1a;
+  font-family: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+.conferma-btn-no:hover { background: #f0ede8; }
+
+.conferma-btn-si {
+  padding: 0.5rem 1.4rem;
+  border-radius: 6px;
+  border: none;
+  background: #926d6d;
+  color: white;
+  font-family: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+.conferma-btn-si:hover { background: #7a5a5a; }

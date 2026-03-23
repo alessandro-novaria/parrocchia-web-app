@@ -22,10 +22,14 @@ interface Props {
   onVaiChiesa: () => void
   onVaiAttivita: () => void
   onApriAdmin: () => void
+  isAdmin: boolean
+  onEliminaOpera: (index: number) => void
+  onAggiungiOpera: () => void
 }
 
-function Chiesa({ opere, onApriOpera, onHome, onVaiChiesa, onVaiAttivita, onApriAdmin }: Props) {
+function Chiesa({ opere, onApriOpera, onHome, onVaiChiesa, onVaiAttivita, onApriAdmin, isAdmin, onEliminaOpera, onAggiungiOpera }: Props) {
   const [menuAperto, setMenuAperto] = useState(false)
+  const [confermaElimina, setConfermaElimina] = useState<number | null>(null)
 
   return (
     <>
@@ -144,29 +148,51 @@ function Chiesa({ opere, onApriOpera, onHome, onVaiChiesa, onVaiAttivita, onApri
         <h2 className="chiesa-griglia-titolo">Esplora le cappelle</h2>
         <div className="chiesa-griglia">
           {opere.map((opera, i) => (
-            <button
-              key={i}
-              className="cappella-card"
-              onClick={() => onApriOpera(i)}
-            >
-              <img
-                className="cappella-card-img"
-                src={opera.immagine}
-                alt={opera.titolo}
-              />
-              <div className="cappella-card-corpo">
-                <p className="cappella-card-periodo">{opera.periodo}</p>
-                <h3 className="cappella-card-titolo">{opera.titolo}</h3>
-                <p className="cappella-card-autore">{opera.autore}</p>
-                <p className="cappella-card-estratto">
-                  {opera.descrizione.slice(0, 120).trim()}…
-                </p>
-                <span className="cappella-card-link">Scopri di più →</span>
-              </div>
-            </button>
+            <div key={i} className="cappella-card-wrapper">
+              <button
+                className="cappella-card"
+                onClick={() => onApriOpera(i)}
+              >
+                <img
+                  className="cappella-card-img"
+                  src={opera.immagine}
+                  alt={opera.titolo}
+                />
+                <div className="cappella-card-corpo">
+                  <p className="cappella-card-periodo">{opera.periodo}</p>
+                  <h3 className="cappella-card-titolo">{opera.titolo}</h3>
+                  <p className="cappella-card-autore">{opera.autore}</p>
+                  <p className="cappella-card-estratto">
+                    {opera.descrizione.slice(0, 120).trim()}…
+                  </p>
+                  <span className="cappella-card-link">Scopri di più →</span>
+                </div>
+              </button>
+              {isAdmin && (
+                <button className="card-elimina-btn" onClick={() => setConfermaElimina(i)} title="Elimina cappella">✕</button>
+              )}
+            </div>
           ))}
+          {isAdmin && (
+            <button className="cappella-card cappella-card-aggiungi" onClick={onAggiungiOpera}>
+              <span className="card-aggiungi-plus">+</span>
+            </button>
+          )}
         </div>
       </div>
+
+      {/* -------------------- CONFERMA ELIMINA -------------------- */}
+      {confermaElimina !== null && (
+        <div className="conferma-overlay" onClick={() => setConfermaElimina(null)}>
+          <div className="conferma-box" onClick={e => e.stopPropagation()}>
+            <p className="conferma-messaggio">Sicuro di voler eliminare la cappella?</p>
+            <div className="conferma-bottoni">
+              <button className="conferma-btn-no" onClick={() => setConfermaElimina(null)}>No</button>
+              <button className="conferma-btn-si" onClick={() => { onEliminaOpera(confermaElimina); setConfermaElimina(null) }}>Sì</button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* -------------------- FOOTER -------------------- */}
       <footer className="footer">

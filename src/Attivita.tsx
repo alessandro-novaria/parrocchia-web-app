@@ -2,60 +2,28 @@ import { useState } from 'react'
 import './Home.css'
 import './Attivita.css'
 
+interface AttivitaItem {
+  titolo: string
+  icona: string
+  quando: string
+  chi: string
+  descrizione: string
+}
+
 interface Props {
+  attivita: AttivitaItem[]
+  isAdmin: boolean
+  onEliminaAttivita: (index: number) => void
+  onAggiungiAttivita: () => void
   onHome: () => void
   onVaiChiesa: () => void
   onVaiAttivita: () => void
   onApriAdmin: () => void
 }
 
-const attivita = [
-  {
-    titolo: 'Grest',
-    icona: '☀️',
-    quando: 'Giugno – Agosto · Lunedì / Venerdì  09:00 – 16:00',
-    chi: 'Bambini e ragazzi dai 6 ai 14 anni',
-    descrizione: `Il Grest (GRuppo ESTivo) è il centro estivo parrocchiale che ogni anno anima i mesi di giugno, luglio e agosto. Animatori volontari — in gran parte giovani della parrocchia — organizzano giornate di giochi, laboratori creativi, gite e attività sportive all'aperto. Il Grest è un punto di riferimento per le famiglie del territorio e un'occasione preziosa per i ragazzi di crescere insieme in un ambiente sereno e accogliente.`,
-  },
-  {
-    titolo: 'Catechismo',
-    icona: '✝️',
-    quando: 'Ottobre – Maggio · Mercoledì e Sabato',
-    chi: 'Bambini e ragazzi in preparazione ai sacramenti',
-    descrizione: `Il percorso di catechesi accompagna i ragazzi dalla Prima Comunione alla Cresima attraverso incontri settimanali guidati dai catechisti parrocchiali. I gruppi sono suddivisi per età e anno sacramentale. Gli incontri alternano momenti di riflessione, preghiera, gioco e confronto, con l'obiettivo di aiutare i ragazzi a conoscere la propria fede e a viverla nella quotidianità.`,
-  },
-  {
-    titolo: 'Coro Parrocchiale',
-    icona: '🎵',
-    quando: 'Tutto l\'anno · Prove il venerdì ore 20:30',
-    chi: 'Aperto a tutti, nessun requisito musicale richiesto',
-    descrizione: `Il coro parrocchiale anima le celebrazioni liturgiche della domenica e delle feste solenni. Il gruppo è aperto a chiunque voglia mettere la propria voce al servizio della comunità, senza necessità di competenze musicali formali. Le prove settimanali sono anche un momento di incontro e amicizia tra i coristi. Il repertorio spazia dal canto gregoriano ai canti liturgici contemporanei.`,
-  },
-  {
-    titolo: 'Caritas Parrocchiale',
-    icona: '🤝',
-    quando: 'Tutto l\'anno · Martedì e Giovedì 10:00 – 12:00',
-    chi: 'Volontari disponibili ad aiutare il prossimo',
-    descrizione: `La Caritas parrocchiale coordina i servizi di solidarietà a favore delle famiglie in difficoltà del territorio tabiese. Le attività includono la distribuzione di beni alimentari e di prima necessità, il supporto alle persone anziane e sole, e l'accompagnamento nelle pratiche burocratiche. Chiunque voglia offrire il proprio tempo come volontario è il benvenuto: non è richiesta alcuna esperienza pregressa.`,
-  },
-  {
-    titolo: 'Gruppo Giovani',
-    icona: '👥',
-    quando: 'Tutto l\'anno · Venerdì ore 21:00',
-    chi: 'Giovani dai 18 ai 30 anni',
-    descrizione: `Il Gruppo Giovani è uno spazio di incontro, confronto e crescita per i ragazzi e le ragazze della parrocchia e del territorio. Gli incontri settimanali propongono riflessioni su temi di attualità, spiritualità, servizio e cultura, con ospiti, film, libri e discussioni. Il gruppo organizza anche weekend di ritiro, uscite e iniziative di volontariato. È un luogo dove stare insieme e interrogarsi su ciò che conta davvero.`,
-  },
-  {
-    titolo: 'Pellegrinaggi',
-    icona: '🚶',
-    quando: 'Primavera e autunno · date da definire ogni anno',
-    chi: 'Tutta la comunità parrocchiale',
-    descrizione: `La parrocchia organizza ogni anno uno o più pellegrinaggi verso mete devozionali del territorio ligure e piemontese, tra cui santuari mariani e luoghi della tradizione cristiana locale. I pellegrinaggi sono occasioni di preghiera comunitaria, di cammino spirituale e di fraternità. Sono aperti a tutti i fedeli, famiglie comprese, e vengono organizzati con mezzi di trasporto dedicati per chi non può camminare a lungo.`,
-  },
-]
-
-function Attivita({ onHome, onVaiChiesa, onVaiAttivita, onApriAdmin }: Props) {
+function Attivita({ attivita, isAdmin, onEliminaAttivita, onAggiungiAttivita, onHome, onVaiChiesa, onVaiAttivita, onApriAdmin }: Props) {
   const [menuAperto, setMenuAperto] = useState(false)
+  const [confermaElimina, setConfermaElimina] = useState<number | null>(null)
 
   return (
     <>
@@ -100,6 +68,9 @@ function Attivita({ onHome, onVaiChiesa, onVaiAttivita, onApriAdmin }: Props) {
       <div className="attivita-lista">
         {attivita.map((a, i) => (
           <div key={i} className="attivita-card">
+            {isAdmin && (
+              <button className="card-elimina-btn" onClick={() => setConfermaElimina(i)} title="Elimina attività">✕</button>
+            )}
             <div className="attivita-card-icona">{a.icona}</div>
             <div className="attivita-card-corpo">
               <h2 className="attivita-card-titolo">{a.titolo}</h2>
@@ -111,7 +82,25 @@ function Attivita({ onHome, onVaiChiesa, onVaiAttivita, onApriAdmin }: Props) {
             </div>
           </div>
         ))}
+        {isAdmin && (
+          <button className="attivita-card attivita-card-aggiungi" onClick={onAggiungiAttivita}>
+            <span className="card-aggiungi-plus">+</span>
+          </button>
+        )}
       </div>
+
+      {/* -------------------- CONFERMA ELIMINA -------------------- */}
+      {confermaElimina !== null && (
+        <div className="conferma-overlay" onClick={() => setConfermaElimina(null)}>
+          <div className="conferma-box" onClick={e => e.stopPropagation()}>
+            <p className="conferma-messaggio">Sicuro di voler eliminare l'attività?</p>
+            <div className="conferma-bottoni">
+              <button className="conferma-btn-no" onClick={() => setConfermaElimina(null)}>No</button>
+              <button className="conferma-btn-si" onClick={() => { onEliminaAttivita(confermaElimina); setConfermaElimina(null) }}>Sì</button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* -------------------- FOOTER -------------------- */}
       <footer className="footer">

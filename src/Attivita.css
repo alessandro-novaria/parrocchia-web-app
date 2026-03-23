@@ -10,6 +10,7 @@
 
 /* -------------------- CARD -------------------- */
 .attivita-card {
+  position: relative;
   display: flex;
   gap: 2rem;
   background: #faf9f7;
@@ -55,6 +56,23 @@
   color: #4a3a2a;
   line-height: 1.75;
   margin: 0;
+}
+
+/* -------------------- CARD AGGIUNGI -------------------- */
+.attivita-card-aggiungi {
+  background: #eeebe6;
+  border: 2px dashed #c9c4bc;
+  min-height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  width: 100%;
+  font-family: inherit;
+  transition: background 0.2s;
+}
+.attivita-card-aggiungi:hover {
+  background: #e4e0da;
 }
 
 /* -------------------- RESPONSIVE -------------------- */

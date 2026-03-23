@@ -114,6 +114,32 @@
   color: #926d6d;
 }
 
+/* -------------------- CAPPELLA CARD WRAPPER -------------------- */
+.cappella-card-wrapper {
+  position: relative;
+}
+
+.cappella-card-wrapper .cappella-card {
+  width: 100%;
+}
+
+/* -------------------- CAPPELLA CARD AGGIUNGI -------------------- */
+.cappella-card-aggiungi {
+  background: #eeebe6;
+  border: 2px dashed #c9c4bc;
+  min-height: 260px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.cappella-card-aggiungi:hover {
+  background: #e4e0da;
+  transform: none;
+  box-shadow: none;
+}
+
 /* -------------------- RESPONSIVE MOBILE -------------------- */
 @media (max-width: 767px) {
   .chiesa-header {

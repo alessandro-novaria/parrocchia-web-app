@@ -5,7 +5,7 @@ import Chiesa from './Chiesa'
 import Attivita from './Attivita'
 
 /* -------------------- DATI OPERE -------------------- */
-const opere = [
+const opereDatiIniziali = [
   {
     pallino: 0,
     titolo: "CAPPELLA DI SAN BENEDETTO REVELLI",
@@ -70,6 +70,60 @@ Al centro dell'altare, si trova l'ancona di Maurizio Carrega Madonna con Gesù B
   }
 ]
 
+/* -------------------- DATI ATTIVITÀ -------------------- */
+interface AttivitaItem {
+  titolo: string
+  icona: string
+  quando: string
+  chi: string
+  descrizione: string
+}
+
+const attivitaDatiIniziali: AttivitaItem[] = [
+  {
+    titolo: 'Grest',
+    icona: '☀️',
+    quando: 'Giugno – Agosto · Lunedì / Venerdì  09:00 – 16:00',
+    chi: 'Bambini e ragazzi dai 6 ai 14 anni',
+    descrizione: `Il Grest (GRuppo ESTivo) è il centro estivo parrocchiale che ogni anno anima i mesi di giugno, luglio e agosto. Animatori volontari — in gran parte giovani della parrocchia — organizzano giornate di giochi, laboratori creativi, gite e attività sportive all'aperto. Il Grest è un punto di riferimento per le famiglie del territorio e un'occasione preziosa per i ragazzi di crescere insieme in un ambiente sereno e accogliente.`,
+  },
+  {
+    titolo: 'Catechismo',
+    icona: '✝️',
+    quando: 'Ottobre – Maggio · Mercoledì e Sabato',
+    chi: 'Bambini e ragazzi in preparazione ai sacramenti',
+    descrizione: `Il percorso di catechesi accompagna i ragazzi dalla Prima Comunione alla Cresima attraverso incontri settimanali guidati dai catechisti parrocchiali. I gruppi sono suddivisi per età e anno sacramentale. Gli incontri alternano momenti di riflessione, preghiera, gioco e confronto, con l'obiettivo di aiutare i ragazzi a conoscere la propria fede e a viverla nella quotidianità.`,
+  },
+  {
+    titolo: 'Coro Parrocchiale',
+    icona: '🎵',
+    quando: 'Tutto l\'anno · Prove il venerdì ore 20:30',
+    chi: 'Aperto a tutti, nessun requisito musicale richiesto',
+    descrizione: `Il coro parrocchiale anima le celebrazioni liturgiche della domenica e delle feste solenni. Il gruppo è aperto a chiunque voglia mettere la propria voce al servizio della comunità, senza necessità di competenze musicali formali. Le prove settimanali sono anche un momento di incontro e amicizia tra i coristi. Il repertorio spazia dal canto gregoriano ai canti liturgici contemporanei.`,
+  },
+  {
+    titolo: 'Caritas Parrocchiale',
+    icona: '🤝',
+    quando: 'Tutto l\'anno · Martedì e Giovedì 10:00 – 12:00',
+    chi: 'Volontari disponibili ad aiutare il prossimo',
+    descrizione: `La Caritas parrocchiale coordina i servizi di solidarietà a favore delle famiglie in difficoltà del territorio tabiese. Le attività includono la distribuzione di beni alimentari e di prima necessità, il supporto alle persone anziane e sole, e l'accompagnamento nelle pratiche burocratiche. Chiunque voglia offrire il proprio tempo come volontario è il benvenuto: non è richiesta alcuna esperienza pregressa.`,
+  },
+  {
+    titolo: 'Gruppo Giovani',
+    icona: '👥',
+    quando: 'Tutto l\'anno · Venerdì ore 21:00',
+    chi: 'Giovani dai 18 ai 30 anni',
+    descrizione: `Il Gruppo Giovani è uno spazio di incontro, confronto e crescita per i ragazzi e le ragazze della parrocchia e del territorio. Gli incontri settimanali propongono riflessioni su temi di attualità, spiritualità, servizio e cultura, con ospiti, film, libri e discussioni. Il gruppo organizza anche weekend di ritiro, uscite e iniziative di volontariato. È un luogo dove stare insieme e interrogarsi su ciò che conta davvero.`,
+  },
+  {
+    titolo: 'Pellegrinaggi',
+    icona: '🚶',
+    quando: 'Primavera e autunno · date da definire ogni anno',
+    chi: 'Tutta la comunità parrocchiale',
+    descrizione: `La parrocchia organizza ogni anno uno o più pellegrinaggi verso mete devozionali del territorio ligure e piemontese, tra cui santuari mariani e luoghi della tradizione cristiana locale. I pellegrinaggi sono occasioni di preghiera comunitaria, di cammino spirituale e di fraternità. Sono aperti a tutti i fedeli, famiglie comprese, e vengono organizzati con mezzi di trasporto dedicati per chi non può camminare a lungo.`,
+  },
+]
+
 /* Lista di oggetti pallino sull'SVG */
 const palliniSVG = [
   { cx: 109, cy: 25, operaIndex: 0 },
@@ -91,6 +145,8 @@ function App() {
   const [inputTesto, setInputTesto] = useState('')
   const fineMessaggi = useRef<HTMLDivElement>(null)
   const [visitati, setVisitati] = useState<Set<number>>(new Set())
+  const [opere, setOpere] = useState(opereDatiIniziali)
+  const [attivita, setAttivita] = useState(attivitaDatiIniziali)
 
   const [isAdmin, setIsAdmin] = useState(false)
   const [mostraLogin, setMostraLogin] = useState(false)
@@ -230,6 +286,9 @@ function App() {
         onVaiChiesa={() => setPagina('chiesa')}
         onVaiAttivita={() => setPagina('attivita')}
         onApriAdmin={() => setMostraLogin(true)}
+        isAdmin={isAdmin}
+        onEliminaOpera={(i) => setOpere(prev => prev.filter((_, idx) => idx !== i))}
+        onAggiungiOpera={() => {}}
       />
       {mostraLogin && renderModal()}
       {isAdmin && renderMatita()}
@@ -239,6 +298,10 @@ function App() {
   if (pagina === 'attivita') return (
     <>
       <Attivita
+        attivita={attivita}
+        isAdmin={isAdmin}
+        onEliminaAttivita={(i) => setAttivita(prev => prev.filter((_, idx) => idx !== i))}
+        onAggiungiAttivita={() => {}}
         onHome={() => setPagina('home')}
         onVaiChiesa={() => setPagina('chiesa')}
         onVaiAttivita={() => setPagina('attivita')}
