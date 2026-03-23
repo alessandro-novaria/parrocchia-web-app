@@ -4,9 +4,11 @@ import './Home.css'
 interface Props {
   onVaiChiesa: () => void
   onHome: () => void
+  onVaiAttivita: () => void
+  onApriAdmin: () => void
 }
 
-function Home({ onVaiChiesa }: Props) {
+function Home({ onVaiChiesa, onVaiAttivita, onApriAdmin }: Props) {
   const [menuAperto, setMenuAperto] = useState(false)
 
   return (
@@ -24,8 +26,7 @@ function Home({ onVaiChiesa }: Props) {
         <div className="navbar-voci">
           <button className="navbar-voce-btn attiva">Home</button>
           <button className="navbar-voce-btn" onClick={onVaiChiesa}>Chiesa</button>
-          <button className="navbar-voce-btn">Orari</button>
-          <button className="navbar-voce-btn">Attività</button>
+          <button className="navbar-voce-btn" onClick={onVaiAttivita}>Attività</button>
         </div>
         <button className="navbar-hamburger" onClick={() => setMenuAperto(true)}>
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -40,8 +41,7 @@ function Home({ onVaiChiesa }: Props) {
         <button className="menu-chiudi" onClick={() => setMenuAperto(false)}>✕</button>
         <button className="menu-voce attiva">Home</button>
         <button className="menu-voce" onClick={() => { onVaiChiesa(); setMenuAperto(false) }}>Cappelle</button>
-        <button className="menu-voce">Orari</button>
-        <button className="menu-voce">Attività</button>
+        <button className="menu-voce" onClick={() => { onVaiAttivita(); setMenuAperto(false) }}>Attività</button>
       </div>
 
       {/* -------------------- HERO -------------------- */}
@@ -249,6 +249,7 @@ function Home({ onVaiChiesa }: Props) {
 
         </div>
         <p className="footer-copyright">© {new Date().getFullYear()} Santuario della Madonna Miracolosa – Taggia</p>
+        <button className="footer-admin-link" onClick={onApriAdmin}>Accesso amministratori</button>
       </footer>
     </>
   )

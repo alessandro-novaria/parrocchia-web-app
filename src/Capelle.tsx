@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import './Capelle.css'
 import Home from './Home'
 import Chiesa from './Chiesa'
+import Attivita from './Attivita'
 
 /* -------------------- DATI OPERE -------------------- */
 const opere = [
@@ -80,7 +81,7 @@ type Messaggio = { mittente: 'utente' | 'bot', testo: string }
 
 /* -------------------- APP -------------------- */
 function App() {
-  const [pagina, setPagina] = useState<'home' | 'chiesa' | 'opera'>('home')
+  const [pagina, setPagina] = useState<'home' | 'chiesa' | 'opera' | 'attivita'>('home')
   const [operaAttiva, setOperaAttiva] = useState(0)
   const [menuAperto, setMenuAperto] = useState(false)
   const [chatAperta, setChatAperta] = useState(false)
@@ -89,6 +90,67 @@ function App() {
   const [messaggi, setMessaggi] = useState<Messaggio[]>([])
   const [inputTesto, setInputTesto] = useState('')
   const fineMessaggi = useRef<HTMLDivElement>(null)
+  const [visitati, setVisitati] = useState<Set<number>>(new Set())
+
+  const [isAdmin, setIsAdmin] = useState(false)
+  const [mostraLogin, setMostraLogin] = useState(false)
+  const [loginUtente, setLoginUtente] = useState('')
+  const [loginPassword, setLoginPassword] = useState('')
+  const [loginErrore, setLoginErrore] = useState(false)
+
+  function handleLogin() {
+    if (loginUtente === 'A' && loginPassword === 'N') {
+      setIsAdmin(true)
+      setMostraLogin(false)
+      setLoginErrore(false)
+      setLoginUtente('')
+      setLoginPassword('')
+    } else {
+      setLoginErrore(true)
+    }
+  }
+
+  function renderModal() {
+    return (
+      <div className="modal-overlay" onClick={() => { setMostraLogin(false); setLoginErrore(false) }}>
+        <div className="modal-box" onClick={e => e.stopPropagation()}>
+          <h2 className="modal-titolo">Accesso amministratori</h2>
+          <input
+            className="modal-campo"
+            type="text"
+            placeholder="Nome utente"
+            value={loginUtente}
+            onChange={e => setLoginUtente(e.target.value)}
+            onKeyDown={e => { if (e.key === 'Enter') handleLogin() }}
+          />
+          <input
+            className="modal-campo"
+            type="password"
+            placeholder="Password"
+            value={loginPassword}
+            onChange={e => setLoginPassword(e.target.value)}
+            onKeyDown={e => { if (e.key === 'Enter') handleLogin() }}
+          />
+          {loginErrore && <p className="modal-errore">Credenziali non valide.</p>}
+          <div className="modal-bottoni">
+            <button className="modal-btn-annulla" onClick={() => { setMostraLogin(false); setLoginErrore(false) }}>Annulla</button>
+            <button className="modal-btn-accedi" onClick={handleLogin}>Accedi</button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  function renderMatita() {
+    return (
+      <button className="matita-btn" title="Modifica pagina">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7a5a5a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+        </svg>
+      </button>
+    )
+  }
 
   const opera = opere[operaAttiva]
 
@@ -103,6 +165,13 @@ function App() {
     setInputTesto('')
     window.scrollTo(0, 0)
   }, [operaAttiva])
+
+  /* Segna la cappella come visitata quando è attiva */
+  useEffect(() => {
+    if (pagina === 'opera') {
+      setVisitati(prev => new Set(prev).add(operaAttiva))
+    }
+  }, [operaAttiva, pagina])
 
   /* Scrolla in basso quando arriva un nuovo messaggio */
   useEffect(() => { 
@@ -140,19 +209,44 @@ function App() {
 
   /* -------------------- RETURN -------------------- */
   if (pagina === 'home') return (
-    <Home
-      onVaiChiesa={() => setPagina('chiesa')}
-      onHome={() => setPagina('home')}
-    />
+    <>
+      <Home
+        onVaiChiesa={() => setPagina('chiesa')}
+        onHome={() => setPagina('home')}
+        onVaiAttivita={() => setPagina('attivita')}
+        onApriAdmin={() => setMostraLogin(true)}
+      />
+      {mostraLogin && renderModal()}
+      {isAdmin && renderMatita()}
+    </>
   )
 
   if (pagina === 'chiesa') return (
-    <Chiesa
-      opere={opere}
-      onApriOpera={(i) => { setOperaAttiva(i); setPagina('opera') }}
-      onHome={() => setPagina('home')}
-      onVaiChiesa={() => setPagina('chiesa')}
-    />
+    <>
+      <Chiesa
+        opere={opere}
+        onApriOpera={(i) => { setOperaAttiva(i); setPagina('opera') }}
+        onHome={() => setPagina('home')}
+        onVaiChiesa={() => setPagina('chiesa')}
+        onVaiAttivita={() => setPagina('attivita')}
+        onApriAdmin={() => setMostraLogin(true)}
+      />
+      {mostraLogin && renderModal()}
+      {isAdmin && renderMatita()}
+    </>
+  )
+
+  if (pagina === 'attivita') return (
+    <>
+      <Attivita
+        onHome={() => setPagina('home')}
+        onVaiChiesa={() => setPagina('chiesa')}
+        onVaiAttivita={() => setPagina('attivita')}
+        onApriAdmin={() => setMostraLogin(true)}
+      />
+      {mostraLogin && renderModal()}
+      {isAdmin && renderMatita()}
+    </>
   )
 
   return (
@@ -175,8 +269,7 @@ function App() {
       <div className="navbar-voci">
         <button className="navbar-voce-btn" onClick={() => setPagina('home')}>Home</button>
         <button className="navbar-voce-btn attiva" onClick={() => setPagina('chiesa')}>Chiesa</button>
-        <button className="navbar-voce-btn">Orari</button>
-        <button className="navbar-voce-btn">Attività</button>
+        <button className="navbar-voce-btn" onClick={() => setPagina('attivita')}>Attività</button>
       </div>
       <button className="navbar-hamburger" onClick={() => setMenuAperto(true)}>
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -203,8 +296,7 @@ function App() {
       <button className="menu-chiudi" onClick={() => setMenuAperto(false)}>✕</button>
       <button className="menu-voce" onClick={() => { setPagina('home'); setMenuAperto(false) }}>Home</button>
       <button className="menu-voce attiva" onClick={() => { setPagina('chiesa'); setMenuAperto(false) }}>Cappelle</button>
-      <button className="menu-voce">Orari</button>
-      <button className="menu-voce">Attività</button>
+      <button className="menu-voce" onClick={() => { setPagina('attivita'); setMenuAperto(false) }}>Attività</button>
     </div>
 
     <div className={`layout-contenitore${chatAperta ? ' chat-aperta' : ''}`}>
@@ -266,35 +358,78 @@ function App() {
             <polyline
               points="109,25  109,75"
               fill="none"
-              stroke="#7b28d9"
+              stroke="black"
               strokeWidth="0.6"
             />
             {/* Percorso orizzontale */}
-            <line x1="119" y1="50" x2="109" y2="50" stroke="#7b28d9" strokeWidth="0.6" />
+            <line x1="119" y1="50" x2="109" y2="50" stroke="black" strokeWidth="0.6" />
 
-            {/* Pallini — cliccabili se collegati a un'opera */}
-            {palliniSVG.map((p, i) => (
-              <circle
-                key={i}
-                cx={p.cx}
-                cy={p.cy}
-                r="2"
-                fill={operaAttiva === p.operaIndex ? "#7b28d9" : "white"}
-                stroke="#7b28d9"
-                strokeWidth="0.8"
-                style={{ cursor: p.operaIndex >= 0 ? 'pointer' : 'default' }}
-                onClick={() => {
-                  if (p.operaIndex >= 0) {
-                    setOperaAttiva(p.operaIndex);
-                    setChatAperta(false);
-                  }
-              }}
-              />
-            ))}
+            {/* Pallini — vuoto=non visitato, verde=visitato, verde+puntino=attivo */}
+            {palliniSVG.map((p, i) => {
+              const isAttivo = operaAttiva === p.operaIndex
+              const isVisitato = p.operaIndex >= 0 && visitati.has(p.operaIndex)
+              const fill = (isAttivo || isVisitato) ? '#47de83' : 'white'
+              return (
+                <g
+                  key={i}
+                  style={{ cursor: p.operaIndex >= 0 ? 'pointer' : 'default' }}
+                  onClick={() => {
+                    if (p.operaIndex >= 0) {
+                      setOperaAttiva(p.operaIndex)
+                      setChatAperta(false)
+                    }
+                  }}
+                >
+                  <circle cx={p.cx} cy={p.cy} r="2" fill={fill} stroke="black" strokeWidth="0.8" />
+                  {isAttivo && <circle cx={p.cx} cy={p.cy} r="0.85" fill="white" />}
+                </g>
+              )
+            })}
           </svg>
         </div>
 
       </div>
+
+      {/* -------------------- FOOTER -------------------- */}
+      <footer className="footer">
+        <div className="footer-contenuto">
+
+          <div className="footer-colonna">
+            <h3 className="footer-titolo">Chiesa Parrocchiale<br />dei Santi Giacomo e Filippo</h3>
+            <p className="footer-riga">📍 Via Cardinal Gastaldi, 18018 Taggia IM</p>
+            <p className="footer-riga">📞 0184 475176</p>
+            <p className="footer-riga">🗓 Inaugurata nel 1675</p>
+            <p className="footer-riga">📐 Stile architettonico romanico</p>
+            <p className="footer-riga">🏛 Provincia di Imperia</p>
+          </div>
+
+          <div className="footer-colonna">
+            <h3 className="footer-titolo">Orari di apertura</h3>
+            <table className="footer-orari-tabella">
+              <tbody>
+                {[
+                  ['Lunedì',    '06:30 – 18:30'],
+                  ['Martedì',   '06:30 – 18:30'],
+                  ['Mercoledì', '06:30 – 18:30'],
+                  ['Giovedì',   '06:30 – 18:30'],
+                  ['Venerdì',   '06:30 – 18:30'],
+                  ['Sabato',    '06:30 – 18:30'],
+                  ['Domenica',  '08:30 – 18:30'],
+                ].map(([giorno, ore]) => (
+                  <tr key={giorno}>
+                    <td className="footer-giorno">{giorno}</td>
+                    <td className="footer-ore">{ore}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+        </div>
+        <p className="footer-copyright">© {new Date().getFullYear()} Santuario della Madonna Miracolosa – Taggia</p>
+        <button className="footer-admin-link" onClick={() => setMostraLogin(true)}>Accesso amministratori</button>
+      </footer>
+
       </div>
 
       {/* Handle drag per ridimensionare - solo su desktop */}
@@ -361,6 +496,9 @@ function App() {
         <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
       </svg>
     </button>}
+
+    {mostraLogin && renderModal()}
+    {isAdmin && renderMatita()}
 
     </>
   )

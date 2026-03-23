@@ -306,6 +306,22 @@
   margin: 0;
 }
 
+.footer-admin-link {
+  display: block;
+  margin: 0.6rem auto 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 0.68rem;
+  color: rgba(255, 255, 255, 0.4);
+  font-family: inherit;
+  padding: 0;
+}
+.footer-admin-link:hover {
+  color: rgba(255, 255, 255, 0.85);
+  text-decoration: underline;
+}
+
 /* -------------------- HAMBURGER + MENU LATERALE -------------------- */
 .navbar-hamburger {
   display: none;
