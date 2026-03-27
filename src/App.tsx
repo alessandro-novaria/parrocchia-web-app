@@ -1,8 +1,9 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import './Capelle.css'
 import Home from './Home'
 import Chiesa from './Chiesa'
 import Attivita from './Attivita'
+import Capelle from './Capelle'
 
 /* -------------------- DATI OPERE -------------------- */
 const opereDatiIniziali = [
@@ -39,8 +40,6 @@ Si conservano qui alcuni importanti oggetti di culto: l'urna reliquiario in arge
       },
     ]
   },
-
-
   {
     pallino: 2,
     titolo: "CAPPELLA DEI SANTI ANDREA, GIUSEPPE E ELIGIO",
@@ -124,26 +123,17 @@ const attivitaDatiIniziali: AttivitaItem[] = [
   },
 ]
 
-/* Lista di oggetti pallino sull'SVG */
-const palliniSVG = [
-  { cx: 109, cy: 25, operaIndex: 0 },
-  { cx: 121, cy: 50, operaIndex: -1 },
-  { cx: 109, cy: 75, operaIndex: 1 },
-]
-
-type Messaggio = { mittente: 'utente' | 'bot', testo: string }
+export type Messaggio = { mittente: 'utente' | 'bot', testo: string }
 
 /* -------------------- APP -------------------- */
 function App() {
   const [pagina, setPagina] = useState<'home' | 'chiesa' | 'opera' | 'attivita'>('home')
   const [operaAttiva, setOperaAttiva] = useState(0)
-  const [menuAperto, setMenuAperto] = useState(false)
   const [chatAperta, setChatAperta] = useState(false)
   const [chatLarghezza, setChatLarghezza] = useState(50)
   const [isDragging, setIsDragging] = useState(false)
   const [messaggi, setMessaggi] = useState<Messaggio[]>([])
   const [inputTesto, setInputTesto] = useState('')
-  const fineMessaggi = useRef<HTMLDivElement>(null)
   const [visitati, setVisitati] = useState<Set<number>>(new Set())
   const [opere, setOpere] = useState(opereDatiIniziali)
   const [attivita, setAttivita] = useState(attivitaDatiIniziali)
@@ -208,8 +198,6 @@ function App() {
     )
   }
 
-  const opera = opere[operaAttiva]
-
   /* Torna sempre in cima quando si cambia pagina */
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -229,41 +217,31 @@ function App() {
     }
   }, [operaAttiva, pagina])
 
-  /* Scrolla in basso quando arriva un nuovo messaggio */
-  useEffect(() => { 
-    fineMessaggi.current?.scrollIntoView({ behavior: 'smooth' }) 
-  }, [messaggi])
-
   /* Resize della chat solo su desktop */
   useEffect(() => {
     function onMove(e: MouseEvent) {
       const nuova = ((window.innerWidth - e.clientX) / window.innerWidth) * 100
       setChatLarghezza(Math.max(25, Math.min(70, nuova)))
     }
-
-    function onUp() { 
-      setIsDragging(false) 
-    }
+    function onUp() { setIsDragging(false) }
 
     if (isDragging) {
       document.addEventListener('mousemove', onMove)
       document.addEventListener('mouseup', onUp)
     }
-
     return () => {
       document.removeEventListener('mousemove', onMove)
       document.removeEventListener('mouseup', onUp)
     }
   }, [isDragging])
 
-  /* Invia una domanda e scrive una risposta */
   function invia(domanda: string, risposta?: string) {
     const rispostaBot = risposta ?? "Risposta default generica"
     setMessaggi(prev => [...prev, { mittente: 'utente', testo: domanda }, { mittente: 'bot', testo: rispostaBot }])
     setInputTesto('')
   }
 
-  /* -------------------- RETURN -------------------- */
+  /* -------------------- ROUTING -------------------- */
   if (pagina === 'home') return (
     <>
       <Home
@@ -314,255 +292,28 @@ function App() {
 
   return (
     <>
-
-    {/* -------------------- BARRA -------------------- */}
-    <nav className="navbar">
-
-      {/* Logo + home */}
-      <div className="navbar-logo">
-        <button className="navbar-home-btn" onClick={() => setPagina('home')}>
-          <img src="/img/logo1.png" alt="Logo" className="navbar-logo-img" />
-          <span className="navbar-titolo">
-            Santuario della<br />Madonna Miracolosa
-          </span>
-        </button>
-      </div>
-
-      {/* Voci di navigazione */}
-      <div className="navbar-voci">
-        <button className="navbar-voce-btn" onClick={() => setPagina('home')}>Home</button>
-        <button className="navbar-voce-btn attiva" onClick={() => setPagina('chiesa')}>Chiesa</button>
-        <button className="navbar-voce-btn" onClick={() => setPagina('attivita')}>Attività</button>
-      </div>
-      <button className="navbar-hamburger" onClick={() => setMenuAperto(true)}>
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-          <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
-        </svg>
-      </button>
-
-      {/* Bandiera lingua */}
-      {/*<div className="navbar-destra">
-        <div className="bandiera-cerchio">
-          <svg viewBox="0 0 30 30" width="30" height="30">
-            <rect x="0"  y="0" width="10" height="30" fill="#009246"/>
-            <rect x="10" y="0" width="10" height="30" fill="white"/>
-            <rect x="20" y="0" width="10" height="30" fill="#ce2b37"/>
-          </svg>
-        </div>
-      </div>*/}
-
-    </nav>
-
-    {/* Menu laterale mobile */}
-    {menuAperto && <div className="menu-overlay" onClick={() => setMenuAperto(false)} />}
-    <div className={`menu-laterale${menuAperto ? ' aperto' : ''}`}>
-      <button className="menu-chiudi" onClick={() => setMenuAperto(false)}>✕</button>
-      <button className="menu-voce" onClick={() => { setPagina('home'); setMenuAperto(false) }}>Home</button>
-      <button className="menu-voce attiva" onClick={() => { setPagina('chiesa'); setMenuAperto(false) }}>Cappelle</button>
-      <button className="menu-voce" onClick={() => { setPagina('attivita'); setMenuAperto(false) }}>Attività</button>
-    </div>
-
-    <div className={`layout-contenitore${chatAperta ? ' chat-aperta' : ''}`}>
-
-      {/* -------------------- PAGINA OPERA -------------------- */}
-      <div className="colonna-sinistra">
-      <div className="pagina-opera">
-
-        {/* Titolo e sottotitolo */}
-        <div className="intestazione">
-          <h1 className="titolo-opera">{opera.titolo}</h1>
-          <p className="sottotitolo">
-            {opera.periodo} · {opera.autore}
-          </p>
-        </div>
-
-        <hr className="separatore"/>
-
-        {/* Descrizione e immagine */}
-        <div className="corpo">
-          <img className="immagine-opera" src={opera.immagine} alt={opera.titolo}/>
-          <p className="descrizione">{opera.descrizione}</p>
-        </div>
-
-        {/* Riquadro con le info principali */}
-        <div className="riquadro-info">
-          <h3 className="riquadro-titolo">Informazioni sull'opera</h3>
-          <table className="tabella-info">
-            <tbody>
-              <tr>
-                <td className="info-etichetta">Autore</td>
-                <td className="info-valore">{opera.autore}</td>
-              </tr>
-              <tr>
-                <td className="info-etichetta">Anno</td>
-                <td className="info-valore">{opera.anno}</td>
-              </tr>
-              <tr>
-                <td className="info-etichetta">Periodo</td>
-                <td className="info-valore">{opera.periodo}</td>
-              </tr>
-              <tr>
-                <td className="info-etichetta">Dimensioni</td>
-                <td className="info-valore">{opera.dimensioni}</td>
-              </tr>
-              <tr>
-                <td className="info-etichetta">Ubicazione</td>
-                <td className="info-valore">{opera.ubicazione}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        {/* -------------------- MAPPA -------------------- */}
-        <div className="mappa-contenitore">
-          <img className="mappa-immagine" src="public/img/planimetria.png" alt="Planimetria della chiesa" />
-          <svg className="mappa-svg" viewBox="0 0 190 100" preserveAspectRatio="none">
-            {/* Percorso verticale */}
-            <polyline
-              points="109,25  109,75"
-              fill="none"
-              stroke="black"
-              strokeWidth="0.6"
-            />
-            {/* Percorso orizzontale */}
-            <line x1="119" y1="50" x2="109" y2="50" stroke="black" strokeWidth="0.6" />
-
-            {/* Pallini — vuoto=non visitato, verde=visitato, verde+puntino=attivo */}
-            {palliniSVG.map((p, i) => {
-              const isAttivo = operaAttiva === p.operaIndex
-              const isVisitato = p.operaIndex >= 0 && visitati.has(p.operaIndex)
-              const fill = (isAttivo || isVisitato) ? '#47de83' : 'white'
-              return (
-                <g
-                  key={i}
-                  style={{ cursor: p.operaIndex >= 0 ? 'pointer' : 'default' }}
-                  onClick={() => {
-                    if (p.operaIndex >= 0) {
-                      setOperaAttiva(p.operaIndex)
-                      setChatAperta(false)
-                    }
-                  }}
-                >
-                  <circle cx={p.cx} cy={p.cy} r="2" fill={fill} stroke="black" strokeWidth="0.8" />
-                  {isAttivo && <circle cx={p.cx} cy={p.cy} r="0.85" fill="white" />}
-                </g>
-              )
-            })}
-          </svg>
-        </div>
-
-      </div>
-
-      {/* -------------------- FOOTER -------------------- */}
-      <footer className="footer">
-        <div className="footer-contenuto">
-
-          <div className="footer-colonna">
-            <h3 className="footer-titolo">Chiesa Parrocchiale<br />dei Santi Giacomo e Filippo</h3>
-            <p className="footer-riga">📍 Via Cardinal Gastaldi, 18018 Taggia IM</p>
-            <p className="footer-riga">📞 0184 475176</p>
-            <p className="footer-riga">🗓 Inaugurata nel 1675</p>
-            <p className="footer-riga">📐 Stile architettonico romanico</p>
-            <p className="footer-riga">🏛 Provincia di Imperia</p>
-          </div>
-
-          <div className="footer-colonna">
-            <h3 className="footer-titolo">Orari di apertura</h3>
-            <table className="footer-orari-tabella">
-              <tbody>
-                {[
-                  ['Lunedì',    '06:30 – 18:30'],
-                  ['Martedì',   '06:30 – 18:30'],
-                  ['Mercoledì', '06:30 – 18:30'],
-                  ['Giovedì',   '06:30 – 18:30'],
-                  ['Venerdì',   '06:30 – 18:30'],
-                  ['Sabato',    '06:30 – 18:30'],
-                  ['Domenica',  '08:30 – 18:30'],
-                ].map(([giorno, ore]) => (
-                  <tr key={giorno}>
-                    <td className="footer-giorno">{giorno}</td>
-                    <td className="footer-ore">{ore}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-        </div>
-        <p className="footer-copyright">© {new Date().getFullYear()} Santuario della Madonna Miracolosa – Taggia</p>
-        <button className="footer-admin-link" onClick={() => setMostraLogin(true)}>Accesso amministratori</button>
-      </footer>
-
-      </div>
-
-      {/* Handle drag per ridimensionare - solo su desktop */}
-      {chatAperta && (
-        <div
-          className={`resize-handle${isDragging ? ' dragging' : ''}`}
-          onMouseDown={() => setIsDragging(true)}
-        />
-      )}
-
-      {/* -------------------- CHAT -------------------- */}
-      {chatAperta && (
-        <div className="pannello-chat" style={{ '--chat-larghezza': `${chatLarghezza}%` } as React.CSSProperties}>
-          <div className="chat-intestazione">
-            <span>Assistente AI</span>
-            <button className="chat-chiudi" onClick={() => setChatAperta(false)}>✕</button>
-          </div>
-
-          <div className="chat-corpo">
-            {/* Domande suggerite */}
-            {(<div className="chat-domande-suggerite">
-                <p className="chat-suggerite-titolo">Domande suggerite</p>
-                {opera.domande.map((d, i) => (
-                  <button key={i} className="chat-domanda-btn" onClick={() => invia(d.testo, d.risposta)}>
-                    {d.testo}
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {/* Messaggi della conversazione */}
-            {messaggi.map((m, i) => (
-              <div key={i} className={`chat-messaggio chat-messaggio-${m.mittente}`}>
-                {m.testo}
-              </div>
-            ))}
-            <div ref={fineMessaggi} />
-          </div>
-
-          <div className="chat-input-area">
-            <input
-              className="chat-input"
-              type="text"
-              placeholder="Scrivi una domanda..."
-              value={inputTesto}
-              onChange={e => setInputTesto(e.target.value)}
-              onKeyDown={e => { if (e.key === 'Enter' && inputTesto.trim()) invia(inputTesto.trim()) }}
-            />
-            <button className="chat-invia" onClick={() => { if (inputTesto.trim()) invia(inputTesto.trim()) }}>
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <line x1="22" y1="2" x2="11" y2="13"/>
-                <polygon points="22 2 15 22 11 13 2 9 22 2"/>
-              </svg>
-            </button>
-          </div>
-        </div>
-      )}
-
-    </div>
-
-    {/* Bottone chat (sempre visibile, fuori dal layout) */}
-    {!chatAperta && <button className="bottone-chat" onClick={() => setChatAperta(true)}>
-      <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-      </svg>
-    </button>}
-
-    {mostraLogin && renderModal()}
-    {isAdmin && renderMatita()}
-
+      <Capelle
+        opera={opere[operaAttiva]}
+        operaAttiva={operaAttiva}
+        onCambiaOpera={(i) => { setOperaAttiva(i); setChatAperta(false) }}
+        visitati={visitati}
+        chatAperta={chatAperta}
+        onApriChat={() => setChatAperta(true)}
+        onChiudiChat={() => setChatAperta(false)}
+        chatLarghezza={chatLarghezza}
+        onResizeStart={() => setIsDragging(true)}
+        isDragging={isDragging}
+        messaggi={messaggi}
+        inputTesto={inputTesto}
+        onInputChange={setInputTesto}
+        onInvia={invia}
+        onHome={() => setPagina('home')}
+        onVaiChiesa={() => setPagina('chiesa')}
+        onVaiAttivita={() => setPagina('attivita')}
+        onApriAdmin={() => setMostraLogin(true)}
+      />
+      {mostraLogin && renderModal()}
+      {isAdmin && renderMatita()}
     </>
   )
 }
