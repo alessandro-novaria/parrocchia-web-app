@@ -1,9 +1,8 @@
 import { useState, useEffect } from 'react'
-import './Capelle.css'
-import Home from './Home'
-import Chiesa from './Chiesa'
-import Attivita from './Attivita'
-import Capelle from './Capelle'
+import Home from './pages/Home'
+import Chiesa from './pages/Chiesa'
+import Attivita from './pages/Attivita'
+import Capelle from './pages/Capelle'
 
 /* -------------------- DATI OPERE -------------------- */
 const opereDatiIniziali = [

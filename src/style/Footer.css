@@ -1,0 +1,80 @@
+.footer {
+  background-color: #926d6d;
+  color: #ffffff;
+  padding: 3rem 2rem 1.5rem;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+.footer-contenuto {
+  display: flex;
+  gap: 4rem;
+  max-width: 1400px;
+  margin: 0 auto 2rem;
+}
+
+.footer-colonna {
+  flex: 1;
+}
+
+.footer-titolo {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 1rem;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+  margin: 0 0 1.2rem 0;
+  line-height: 1.4;
+}
+
+.footer-riga {
+  font-size: 0.9rem;
+  margin: 0 0 0.5rem 0;
+  line-height: 1.6;
+}
+
+.footer-orari-tabella {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.footer-orari-tabella tr + tr td {
+  border-top: 1px solid #ffffff;
+}
+
+.footer-giorno {
+  font-size: 0.9rem;
+  padding: 0.35rem 1rem 0.35rem 0;
+  color: #ffffff;
+  width: 50%;
+}
+
+.footer-ore {
+  font-size: 0.9rem;
+  color: #ffffff;
+}
+
+.footer-copyright {
+  text-align: center;
+  font-size: 0.78rem;
+  color: #353535;
+  border-top: 1px solid #ffffff;
+  padding-top: 1.2rem;
+  margin: 0;
+}
+
+.footer-admin-link {
+  display: block;
+  margin: 0.6rem auto 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 0.68rem;
+  color: rgba(255, 255, 255, 0.4);
+  font-family: inherit;
+  padding: 0;
+}
+.footer-admin-link:hover {
+  color: rgba(255, 255, 255, 0.85);
+  text-decoration: underline;
+}

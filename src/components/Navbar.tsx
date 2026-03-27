@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import '../Style/Navbar.css'
+import '../style/Navbar.css'
 
 interface Props {
   onHome: () => void
