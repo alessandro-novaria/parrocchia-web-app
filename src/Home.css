@@ -5,7 +5,7 @@
   left: 0;
   right: 0;
   height: 150px;
-  background-color: #faf9f7;
+  background-color: #ff0000;
   border-bottom: 1px solid #d9d4cc;
   display: flex;
   align-items: center;
@@ -424,7 +424,7 @@
   }
 }
 
-/* -------------------- CARD X BUTTON -------------------- */
+/* -------------------- CARD RIMUOVI X  -------------------- */
 .card-elimina-btn {
   position: absolute;
   top: 8px;
@@ -449,7 +449,7 @@
   color: white;
 }
 
-/* -------------------- CARD AGGIUNGI (+) -------------------- */
+/* -------------------- CARD AGGIUNGI + -------------------- */
 .card-aggiungi-plus {
   font-size: 2.5rem;
   font-weight: 300;

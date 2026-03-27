@@ -155,7 +155,7 @@ function App() {
   const [loginErrore, setLoginErrore] = useState(false)
 
   function handleLogin() {
-    if (loginUtente === 'A' && loginPassword === 'N') {
+    if (loginUtente === 'a' && loginPassword === 'n') {
       setIsAdmin(true)
       setMostraLogin(false)
       setLoginErrore(false)

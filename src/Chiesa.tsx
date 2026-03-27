@@ -35,6 +35,7 @@ function Chiesa({ opere, onApriOpera, onHome, onVaiChiesa, onVaiAttivita, onApri
     <>
       {/* -------------------- NAVBAR -------------------- */}
       <nav className="navbar">
+        {/* Logo e titolo */}
         <div className="navbar-logo">
           <button className="navbar-home-btn" onClick={onHome}>
             <img src="/img/logo1.png" alt="Logo" className="navbar-logo-img" />
@@ -43,11 +44,15 @@ function Chiesa({ opere, onApriOpera, onHome, onVaiChiesa, onVaiAttivita, onApri
             </span>
           </button>
         </div>
+
+        {/* Voci navbar */}
         <div className="navbar-voci">
           <button className="navbar-voce-btn" onClick={onHome}>Home</button>
           <button className="navbar-voce-btn attiva" onClick={onVaiChiesa}>Chiesa</button>
           <button className="navbar-voce-btn" onClick={onVaiAttivita}>Attività</button>
         </div>
+
+        {/* Hamburger menu per mobile */}
         <button className="navbar-hamburger" onClick={() => setMenuAperto(true)}>
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
             <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
@@ -55,7 +60,7 @@ function Chiesa({ opere, onApriOpera, onHome, onVaiChiesa, onVaiAttivita, onApri
         </button>
       </nav>
 
-      {/* Menu laterale mobile */}
+      {/* Menu laterale dell'hamburger per mobile */}
       {menuAperto && <div className="menu-overlay" onClick={() => setMenuAperto(false)} />}
       <div className={`menu-laterale${menuAperto ? ' aperto' : ''}`}>
         <button className="menu-chiudi" onClick={() => setMenuAperto(false)}>✕</button>
@@ -143,7 +148,7 @@ function Chiesa({ opere, onApriOpera, onHome, onVaiChiesa, onVaiAttivita, onApri
         </p>
       </div>
 
-      {/* -------------------- GRIGLIA CAPPELLE -------------------- */}
+      {/* -------------------- CARD CAPPELLE -------------------- */}
       <div className="chiesa-griglia-sezione">
         <h2 className="chiesa-griglia-titolo">Esplora le cappelle</h2>
         <div className="chiesa-griglia">
