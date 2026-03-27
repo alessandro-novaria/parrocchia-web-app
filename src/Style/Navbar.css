@@ -140,27 +140,7 @@
     gap: 0.75rem;
     padding: 0 1rem;
   }
-
   .navbar-logo-img { height: 50px; }
-
   .navbar-voci { display: none; }
-
   .navbar-hamburger { display: flex; align-items: center; }
-
-  .home-hero-titolo { font-size: 1.6rem; }
-
-  .home-info-sezione {
-    flex-direction: column;
-    padding: 2rem 1.5rem 3rem;
-    gap: 2rem;
-  }
-
-  .home-mappa-iframe {
-    height: 280px;
-  }
-
-  .footer-contenuto {
-    flex-direction: column;
-    gap: 2rem;
-  }
 }
