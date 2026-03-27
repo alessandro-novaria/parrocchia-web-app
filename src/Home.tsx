@@ -1,5 +1,5 @@
-import { useState } from 'react'
 import './Home.css'
+import Navbar from './Components/Navbar'
 
 interface Props {
   onVaiChiesa: () => void
@@ -8,46 +8,11 @@ interface Props {
   onApriAdmin: () => void
 }
 
-function Home({ onVaiChiesa, onVaiAttivita, onApriAdmin }: Props) {
-  const [menuAperto, setMenuAperto] = useState(false)
-
+function Home({ onHome, onVaiChiesa, onVaiAttivita, onApriAdmin }: Props) {
   return (
     <>
       {/* -------------------- NAVBAR -------------------- */}
-      <nav className="navbar">
-        {/* Logo e titolo */}
-        <div className="navbar-logo">
-          <button className="navbar-home-btn">
-            <img src="/img/logo1.png" alt="Logo" className="navbar-logo-img" />
-            <span className="navbar-titolo">
-              Santuario della<br />Madonna Miracolosa
-            </span>
-          </button>
-        </div>
-
-        {/* Voci navbar */}
-        <div className="navbar-voci">
-          <button className="navbar-voce-btn attiva">Home</button>
-          <button className="navbar-voce-btn" onClick={onVaiChiesa}>Chiesa</button>
-          <button className="navbar-voce-btn" onClick={onVaiAttivita}>Attività</button>
-        </div>
-
-        {/* Hamburger menu per mobile */}
-        <button className="navbar-hamburger" onClick={() => setMenuAperto(true)}>
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-            <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
-          </svg>
-        </button>
-      </nav>
-
-      {/* Menu laterale dell'hamburer per mobile */}
-      {menuAperto && <div className="menu-overlay" onClick={() => setMenuAperto(false)} />}
-      <div className={`menu-laterale${menuAperto ? ' aperto' : ''}`}>
-        <button className="menu-chiudi" onClick={() => setMenuAperto(false)}>✕</button>
-        <button className="menu-voce attiva">Home</button>
-        <button className="menu-voce" onClick={() => { onVaiChiesa(); setMenuAperto(false) }}>Cappelle</button>
-        <button className="menu-voce" onClick={() => { onVaiAttivita(); setMenuAperto(false) }}>Attività</button>
-      </div>
+      <Navbar onHome={onHome} onVaiChiesa={onVaiChiesa} onVaiAttivita={onVaiAttivita} paginaAttiva="home" />
 
       {/* -------------------- HERO -------------------- */}
       <div className="home-hero">
