@@ -78,3 +78,11 @@
   color: rgba(255, 255, 255, 0.85);
   text-decoration: underline;
 }
+
+/* -------------------- RESPONSIVE MOBILE -------------------- */
+@media (max-width: 767px) {
+  .footer-contenuto {
+    flex-direction: column;
+    gap: 2rem;
+  }
+}

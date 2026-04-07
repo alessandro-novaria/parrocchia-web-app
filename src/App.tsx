@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import './style/App.css'
 import Home from './pages/Home'
 import Chiesa from './pages/Chiesa'
 import Attivita from './pages/Attivita'

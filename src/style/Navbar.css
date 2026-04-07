@@ -63,6 +63,13 @@
 
 .navbar-voce-btn:hover { background-color: #f0ede8; }
 
+.navbar-voce-btn.attiva {
+  background-color: #926d6d;
+  color: #fff;
+}
+
+.navbar-voce-btn.attiva:hover { background-color: #7a5a5a; }
+
 /* ---------- HAMBURGER RESPONSIVE ---------- */
 .navbar-hamburger {
   display: none;

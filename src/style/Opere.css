@@ -1,219 +1,9 @@
-/* -------------------- MODAL LOGIN -------------------- */
-.modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-}
+/* -------------------- LAYOUT OPERA + CHAT -------------------- */
+.layout-contenitore { width: 100%; }
 
-.modal-box {
-  background: #faf9f7;
-  border-radius: 10px;
-  padding: 2rem 2.5rem;
-  width: 320px;
-  display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.25);
-}
+.resize-handle { display: none; }
 
-.modal-titolo {
-  margin: 0;
-  font-size: 1.15rem;
-  color: #3a2a1a;
-  font-family: 'Cinzel', serif;
-  text-align: center;
-}
-
-.modal-campo {
-  border: 1px solid #c9c4bc;
-  border-radius: 6px;
-  padding: 0.55rem 0.75rem;
-  font-size: 0.95rem;
-  font-family: inherit;
-  background: #fff;
-  outline: none;
-}
-.modal-campo:focus {
-  border-color: #926d6d;
-}
-
-.modal-errore {
-  margin: 0;
-  font-size: 0.82rem;
-  color: #c0392b;
-  text-align: center;
-}
-
-.modal-bottoni {
-  display: flex;
-  gap: 0.75rem;
-  justify-content: flex-end;
-  margin-top: 0.3rem;
-}
-
-.modal-btn-annulla {
-  background: none;
-  border: 1px solid #c9c4bc;
-  border-radius: 6px;
-  padding: 0.45rem 1rem;
-  cursor: pointer;
-  font-family: inherit;
-  font-size: 0.9rem;
-  color: #555;
-}
-.modal-btn-annulla:hover { background: #f0ede8; }
-
-.modal-btn-accedi {
-  background: #926d6d;
-  border: none;
-  border-radius: 6px;
-  padding: 0.45rem 1rem;
-  cursor: pointer;
-  font-family: inherit;
-  font-size: 0.9rem;
-  color: white;
-}
-.modal-btn-accedi:hover { background: #7a5a5a; }
-
-/* -------------------- ICONA MATITA -------------------- */
-.matita-btn {
-  position: fixed;
-  bottom: 1.5rem;
-  left: 1.5rem;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: #f0ede8;
-  border: none;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 6px 24px rgba(0,0,0,0.45);
-
-  z-index: 500;
-  transition: background 0.2s;
-}
-.matita-btn:hover { background: #7a5a5a; }
-.matita-btn:hover svg { stroke: #f0ede8; }
-
-/* -------------------- BARRA -------------------- */
-.navbar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 150px;
-  background-color: #faf9f7;
-  border-bottom: 1px solid #d9d4cc;
-  display: flex;
-  align-items: center;
-  gap: 3rem;
-  padding: 0 2.5rem;
-  z-index: 200;
-}
-
-.navbar-logo {
-  flex-shrink: 0;
-}
-
-.navbar-logo-img {
-  height: 150px;
-  display: block;
-}
-
-.navbar-home-btn {
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 0;
-  display: flex;
-  align-items: center;
-  gap: 0.8rem;
-  border-radius: 6px;
-}
-
-.navbar-titolo {
-  font-family: 'Cinzel', Georgia, serif;
-  font-size: 0.85rem;
-  font-weight: 400;
-  color: #353535;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  line-height: 1.5;
-  text-align: left;
-}
-
-.navbar-voci {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  flex: 1;
-}
-
-.navbar-voce-btn {
-  background: none;
-  border: none;
-  cursor: pointer;
-  font-family: inherit;
-  font-size: 1.35rem;
-  color: #353535;
-  padding: 0.6rem 1.6rem;
-  border-radius: 28px;
-  transition: background-color 0.15s, color 0.15s;
-  white-space: nowrap;
-}
-
-.navbar-voce-btn:hover {
-  background-color: #f0ede8;
-}
-
-.navbar-voce-btn.attiva {
-  background-color: #926d6d;
-  color: #fff;
-}
-
-.navbar-voce-btn.attiva:hover {
-  background-color: #7a5a5a;
-}
-
-.bandiera-cerchio {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  overflow: hidden;
-  border: 1px solid #d9d4cc;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.bandiera-cerchio svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-/* -------------------- LAYOUT RESPONSIVO -------------------- */
-
-/* Mobile: colonna-sinistra e resize-handle non fanno nulla */
-.layout-contenitore {
-  width: 100%;
-}
-
-.resize-handle {
-  display: none;
-}
-
-/* Desktop: layout a due colonne vere */
 @media (min-width: 768px) {
-
-  /* Il contenitore diventa un pannello fisso che riempie lo schermo sotto la navbar */
   .layout-contenitore.chat-aperta {
     position: fixed;
     top: 52px;
@@ -223,14 +13,12 @@
     display: flex;
   }
 
-  /* Colonna sinistra: scrollabile, prende lo spazio rimanente */
   .layout-contenitore.chat-aperta .colonna-sinistra {
     flex: 1;
     overflow-y: auto;
     min-width: 0;
   }
 
-  /* Handle per drag-to-resize */
   .resize-handle {
     display: block;
     width: 6px;
@@ -241,17 +29,13 @@
   }
 
   .resize-handle:hover,
-  .resize-handle.dragging {
-    background-color: #926d6d;
-  }
+  .resize-handle.dragging { background-color: #926d6d; }
 
-  /* La chat prende la larghezza definita dal CSS variable */
   .layout-contenitore.chat-aperta .pannello-chat {
     position: relative;
     width: var(--chat-larghezza, 50%);
     flex-shrink: 0;
     height: 100%;
-    /* Annulla stili mobile */
     top: auto;
     bottom: auto;
     left: auto;
@@ -267,7 +51,6 @@
 }
 
 /* -------------------- PAGINA OPERA -------------------- */
-/* Pagina opera - stili generali */
 .pagina-opera {
   max-width: 1100px;
   margin: 0 auto;
@@ -278,12 +61,8 @@
   min-height: 100vh;
 }
 
-/* Intestazione */
-.intestazione {
-  margin-bottom: 1rem;
-}
+.intestazione { margin-bottom: 1rem; }
 
-/* Titolo */
 .titolo-opera {
   font-family: 'Cinzel', Georgia, serif;
   font-size: 2.4rem;
@@ -294,7 +73,6 @@
   text-transform: uppercase;
 }
 
-/* Sottotitolo */
 .sottotitolo {
   font-size: 0.95rem;
   color: #999;
@@ -302,20 +80,14 @@
   font-style: italic;
 }
 
-/* Separatore */
 .separatore {
   border: none;
   border-top: 1.5px solid #926d6d;
   margin: 1.2rem 0 1.8rem 0;
 }
 
+.corpo { margin-bottom: 2rem; }
 
-/* Corpo */
-.corpo {
-  margin-bottom: 2rem;
-}
-
-/* Immagine */
 .immagine-opera {
   width: 100%;
   max-height: 380px;
@@ -326,7 +98,6 @@
   background-color: #f0ede8;
 }
 
-/* Titolo sezione descrizione */
 .titolo-sezione {
   font-size: 1.2rem;
   font-weight: bold;
@@ -346,7 +117,6 @@
   border-radius: 50%;
 }
 
-/* Descrizione */
 .descrizione {
   font-size: 1rem;
   line-height: 1.8;
@@ -355,8 +125,7 @@
   margin: 0 0 2rem 0;
 }
 
-/* -------------------- RIQUADRO -------------------- */
-/* Riquadro info */
+/* -------------------- RIQUADRO INFO -------------------- */
 .riquadro-info {
   background-color: #f0ede8;
   border-left: 4px solid #926d6d;
@@ -366,7 +135,6 @@
   margin-top: 2rem;
 }
 
-/* Titolo riquadro */
 .riquadro-titolo {
   font-size: 1rem;
   font-weight: bold;
@@ -376,18 +144,13 @@
   margin: 0 0 1rem 0;
 }
 
-/* Tabella info */
 .tabella-info {
   width: 100%;
   border-collapse: collapse;
 }
 
-/* Separatori tra righe */
-.tabella-info tr + tr td {
-  border-top: 1px solid #aca69c;
-}
+.tabella-info tr + tr td { border-top: 1px solid #aca69c; }
 
-/* Titolo riga info */
 .info-etichetta {
   font-size: 0.88rem;
   font-weight: bold;
@@ -403,15 +166,13 @@
   color: #353535;
 }
 
-
 .info-valore {
   font-size: 0.95rem;
   color: #7a7a7a;
   padding: 0.5rem 0;
 }
 
-/* -------------------- MAPPA -------------------- */
-/* Mappa della chiesa */
+/* -------------------- MAPPA PLANIMETRIA -------------------- */
 .mappa-contenitore {
   position: relative;
   width: 100%;
@@ -434,7 +195,6 @@
 }
 
 /* -------------------- CHAT -------------------- */
-/* Bottone chat flottante */
 .bottone-chat {
   position: fixed;
   bottom: 1.5rem;
@@ -447,30 +207,27 @@
   font-size: 1.5rem;
   border: none;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
   z-index: 100;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-/* Pannello chat */
 .pannello-chat {
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
   max-width: 680px;
   background-color: #faf9f7;
-  /*border: 2px solid #926d6d;*/
   border-radius: 16px;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
   z-index: 100;
   display: flex;
   flex-direction: column;
   overflow: hidden;
 }
 
-/* Intestazione pannello chat */
 .chat-intestazione {
   display: flex;
   justify-content: space-between;
@@ -493,14 +250,12 @@
   line-height: 1;
 }
 
-/* Corpo pannello chat - area messaggi */
 .chat-corpo {
   flex: 1;
   padding: 1rem;
   overflow-y: auto;
 }
 
-/* Area input in fondo */
 .chat-input-area {
   display: flex;
   gap: 0.5rem;
@@ -519,10 +274,7 @@
   background-color: white;
   outline: none;
 }
-
-.chat-input:focus {
-  border-color: #926d6d;
-}
+.chat-input:focus { border-color: #926d6d; }
 
 .chat-invia {
   width: 40px;
@@ -537,7 +289,6 @@
   flex-shrink: 0;
 }
 
-/* Domande suggerite */
 .chat-suggerite-titolo {
   font-size: 0.85rem;
   color: #999;
@@ -559,13 +310,11 @@
   color: #353535;
   cursor: pointer;
 }
-
 .chat-domanda-btn:hover {
   border-color: #926d6d;
   background-color: #f0ede8;
 }
 
-/* Messaggi */
 .chat-messaggio {
   max-width: 80%;
   padding: 0.6rem 0.9rem;
@@ -589,99 +338,12 @@
   border-bottom-left-radius: 3px;
 }
 
-/* -------------------- HAMBURGER + MENU LATERALE -------------------- */
-.navbar-hamburger {
-  display: none;
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 0.5rem;
-  margin-left: auto;
-  color: #353535;
-  flex-shrink: 0;
-}
-
-.menu-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.4);
-  z-index: 299;
-}
-
-.menu-laterale {
-  position: fixed;
-  top: 0;
-  right: -280px;
-  width: 260px;
-  height: 100vh;
-  background: #faf9f7;
-  border-left: 1px solid #d9d4cc;
-  z-index: 300;
-  transition: right 0.3s ease;
-  padding: 1.5rem 1.2rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-  box-shadow: -4px 0 20px rgba(0, 0, 0, 0.1);
-}
-
-.menu-laterale.aperto { right: 0; }
-
-.menu-chiudi {
-  background: none;
-  border: none;
-  cursor: pointer;
-  font-size: 1.2rem;
-  color: #353535;
-  align-self: flex-end;
-  padding: 0.25rem 0.5rem;
-  margin-bottom: 1rem;
-}
-
-.menu-voce {
-  background: none;
-  border: none;
-  cursor: pointer;
-  font-family: inherit;
-  font-size: 1.1rem;
-  color: #353535;
-  padding: 0.8rem 1rem;
-  border-radius: 8px;
-  text-align: left;
-  transition: background-color 0.15s;
-  width: 100%;
-}
-
-.menu-voce:hover { background-color: #f0ede8; }
-
-.menu-voce.attiva {
-  background-color: #926d6d;
-  color: white;
-}
-
 /* -------------------- RESPONSIVE MOBILE -------------------- */
 @media (max-width: 767px) {
-  /* Navbar compatta */
-  .navbar {
-    height: 64px;
-    gap: 0.75rem;
-    padding: 0 1rem;
-  }
+  .pagina-opera { padding-top: calc(64px + 1.5rem); }
 
-  .navbar-logo-img {
-    height: 50px;
-  }
+  .titolo-opera { font-size: 1.6rem; }
 
-  .navbar-voci { display: none; }
-
-  .navbar-hamburger { display: flex; align-items: center; }
-
-  /* Contenuto sotto navbar più bassa */
-  .pagina-opera {
-    padding-top: calc(64px + 1.5rem);
-  }
-
-  /* Chat come overlay centrato sullo schermo */
   .pannello-chat {
     inset: 0;
     margin: auto;
@@ -692,13 +354,7 @@
     border-radius: 16px;
   }
 
-  .titolo-opera {
-    font-size: 1.6rem;
-  }
-
-  .chat-intestazione {
-    padding-top: 1rem;
-  }
+  .chat-intestazione { padding-top: 1rem; }
 
   .bottone-chat {
     bottom: calc(1.5rem + env(safe-area-inset-bottom, 20px));
