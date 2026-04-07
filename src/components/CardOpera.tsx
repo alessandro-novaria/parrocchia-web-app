@@ -43,6 +43,7 @@ function CardOpera({ opera, index, onApriOpera, isAdmin = false, onEliminaOpera 
                 )}
             </div>
 
+            {/* Overlay di conferma eliminazione */}
             {confermaElimina && (
                 <div className="conferma-overlay" onClick={() => setConfermaElimina(false)}>
                     <div className="conferma-box" onClick={e => e.stopPropagation()}>

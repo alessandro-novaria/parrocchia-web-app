@@ -1,8 +1,8 @@
-import { useState } from 'react'
 import '../style/Home.css'
 import '../style/Attivita.css'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
+import CardAttivita from '../components/CardAttivita'
 
 interface AttivitaItem {
   titolo: string
@@ -24,8 +24,6 @@ interface Props {
 }
 
 function Attivita({ attivita, isAdmin, onEliminaAttivita, onAggiungiAttivita, onHome, onVaiChiesa, onVaiAttivita, onApriAdmin }: Props) {
-  const [confermaElimina, setConfermaElimina] = useState<number | null>(null)
-
   return (
     <>
       {/* -------------------- NAVBAR -------------------- */}
@@ -39,21 +37,14 @@ function Attivita({ attivita, isAdmin, onEliminaAttivita, onAggiungiAttivita, on
 
       {/* -------------------- CARDS -------------------- */}
       <div className="attivita-lista">
-        {attivita.map((a, i) => (
-          <div key={i} className="attivita-card">
-            {isAdmin && (
-              <button className="card-elimina-btn" onClick={() => setConfermaElimina(i)} title="Elimina attività">✕</button>
-            )}
-            <div className="attivita-card-icona">{a.icona}</div>
-            <div className="attivita-card-corpo">
-              <h2 className="attivita-card-titolo">{a.titolo}</h2>
-              <div className="attivita-card-meta">
-                <span>🗓 {a.quando}</span>
-                <span>👤 {a.chi}</span>
-              </div>
-              <p className="attivita-card-descrizione">{a.descrizione}</p>
-            </div>
-          </div>
+        {attivita.map((att, i) => (
+          <CardAttivita
+            key={i}
+            attivita={att}
+            index={i}
+            isAdmin={isAdmin}
+            onEliminaAttivita={onEliminaAttivita}
+          />
         ))}
         {isAdmin && (
           <button className="attivita-card attivita-card-aggiungi" onClick={onAggiungiAttivita}>
@@ -61,19 +52,6 @@ function Attivita({ attivita, isAdmin, onEliminaAttivita, onAggiungiAttivita, on
           </button>
         )}
       </div>
-
-      {/* -------------------- CONFERMA ELIMINA -------------------- */}
-      {confermaElimina !== null && (
-        <div className="conferma-overlay" onClick={() => setConfermaElimina(null)}>
-          <div className="conferma-box" onClick={e => e.stopPropagation()}>
-            <p className="conferma-messaggio">Sicuro di voler eliminare l'attività?</p>
-            <div className="conferma-bottoni">
-              <button className="conferma-btn-no" onClick={() => setConfermaElimina(null)}>No</button>
-              <button className="conferma-btn-si" onClick={() => { onEliminaAttivita(confermaElimina); setConfermaElimina(null) }}>Sì</button>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* -------------------- FOOTER -------------------- */}
       <Footer onApriAdmin={onApriAdmin} />
