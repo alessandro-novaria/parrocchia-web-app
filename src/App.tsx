@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import Home from './pages/Home'
 import Chiesa from './pages/Chiesa'
 import Attivita from './pages/Attivita'
-import Capelle from './pages/Capelle'
+import Opere from './pages/Opere'
 
 /* -------------------- DATI OPERE -------------------- */
 const opereDatiIniziali = [
@@ -190,8 +190,8 @@ function App() {
     return (
       <button className="matita-btn" title="Modifica pagina">
         <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7a5a5a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
         </svg>
       </button>
     )
@@ -265,7 +265,7 @@ function App() {
         onApriAdmin={() => setMostraLogin(true)}
         isAdmin={isAdmin}
         onEliminaOpera={(i) => setOpere(prev => prev.filter((_, idx) => idx !== i))}
-        onAggiungiOpera={() => {}}
+        onAggiungiOpera={() => { }}
       />
       {mostraLogin && renderModal()}
       {isAdmin && renderMatita()}
@@ -278,7 +278,7 @@ function App() {
         attivita={attivita}
         isAdmin={isAdmin}
         onEliminaAttivita={(i) => setAttivita(prev => prev.filter((_, idx) => idx !== i))}
-        onAggiungiAttivita={() => {}}
+        onAggiungiAttivita={() => { }}
         onHome={() => setPagina('home')}
         onVaiChiesa={() => setPagina('chiesa')}
         onVaiAttivita={() => setPagina('attivita')}
@@ -291,7 +291,7 @@ function App() {
 
   return (
     <>
-      <Capelle
+      <Opere
         opera={opere[operaAttiva]}
         operaAttiva={operaAttiva}
         onCambiaOpera={(i) => { setOperaAttiva(i); setChatAperta(false) }}

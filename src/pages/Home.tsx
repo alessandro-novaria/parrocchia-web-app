@@ -21,7 +21,7 @@ function Home({ onHome, onVaiChiesa, onVaiAttivita, onApriAdmin }: Props) {
         <div className="home-hero-overlay">
           <h1 className="home-hero-titolo">Chiesa Parrocchiale dei Santi Giacomo e Filippo</h1>
           <p className="home-hero-luogo">Taggia, Liguria</p>
-          <button className="home-hero-btn" onClick={onVaiChiesa}>Esplora la storia e le cappelle</button>
+          <button className="home-hero-btn" onClick={onVaiChiesa}>Esplora la storia e le opere</button>
         </div>
       </div>
 

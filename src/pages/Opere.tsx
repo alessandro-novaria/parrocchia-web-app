@@ -1,5 +1,5 @@
 import { useRef, useEffect } from 'react'
-import '../style/Capelle.css'
+import '../style/Opere.css'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import type { Messaggio } from '../App'
@@ -41,7 +41,7 @@ interface Props {
   onApriAdmin: () => void
 }
 
-function Capelle({ opera, operaAttiva, onCambiaOpera, visitati, chatAperta, onApriChat, onChiudiChat, chatLarghezza, onResizeStart, isDragging, messaggi, inputTesto, onInputChange, onInvia, onHome, onVaiChiesa, onVaiAttivita, onApriAdmin }: Props) {
+function Opere({ opera, operaAttiva, onCambiaOpera, visitati, chatAperta, onApriChat, onChiudiChat, chatLarghezza, onResizeStart, isDragging, messaggi, inputTesto, onInputChange, onInvia, onHome, onVaiChiesa, onVaiAttivita, onApriAdmin }: Props) {
   const fineMessaggi = useRef<HTMLDivElement>(null)
 
   /* Scrolla in basso quando arriva un nuovo messaggio */
@@ -72,11 +72,11 @@ function Capelle({ opera, operaAttiva, onCambiaOpera, visitati, chatAperta, onAp
               </p>
             </div>
 
-            <hr className="separatore"/>
+            <hr className="separatore" />
 
             {/* Descrizione e immagine */}
             <div className="corpo">
-              <img className="immagine-opera" src={opera.immagine} alt={opera.titolo}/>
+              <img className="immagine-opera" src={opera.immagine} alt={opera.titolo} />
               <p className="descrizione">{opera.descrizione}</p>
             </div>
 
@@ -186,8 +186,8 @@ function Capelle({ opera, operaAttiva, onCambiaOpera, visitati, chatAperta, onAp
               />
               <button className="chat-invia" onClick={() => { if (inputTesto.trim()) onInvia(inputTesto.trim()) }}>
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="22" y1="2" x2="11" y2="13"/>
-                  <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                  <line x1="22" y1="2" x2="11" y2="13" />
+                  <polygon points="22 2 15 22 11 13 2 9 22 2" />
                 </svg>
               </button>
             </div>
@@ -200,7 +200,7 @@ function Capelle({ opera, operaAttiva, onCambiaOpera, visitati, chatAperta, onAp
       {!chatAperta && (
         <button className="bottone-chat" onClick={onApriChat}>
           <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
           </svg>
         </button>
       )}
@@ -208,4 +208,4 @@ function Capelle({ opera, operaAttiva, onCambiaOpera, visitati, chatAperta, onAp
   )
 }
 
-export default Capelle
+export default Opere

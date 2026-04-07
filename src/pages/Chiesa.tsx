@@ -1,8 +1,8 @@
-import { useState } from 'react'
 import '../style/Home.css'
 import '../style/Chiesa.css'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
+import CardOpera from '../components/CardOpera'
 
 interface Opera {
   pallino: number
@@ -30,8 +30,6 @@ interface Props {
 }
 
 function Chiesa({ opere, onApriOpera, onHome, onVaiChiesa, onVaiAttivita, onApriAdmin, isAdmin, onEliminaOpera, onAggiungiOpera }: Props) {
-  const [confermaElimina, setConfermaElimina] = useState<number | null>(null)
-
   return (
     <>
       {/* -------------------- NAVBAR -------------------- */}
@@ -39,7 +37,7 @@ function Chiesa({ opere, onApriOpera, onHome, onVaiChiesa, onVaiAttivita, onApri
 
       {/* -------------------- INTESTAZIONE PAGINA -------------------- */}
       <div className="chiesa-header">
-        <h1 className="chiesa-header-titolo">Le Chiesa e le cappelle</h1>
+        <h1 className="chiesa-header-titolo">Le Chiesa e le opere</h1>
         <p className="chiesa-header-sottotitolo">Chiesa Parrocchiale dei Santi Giacomo e Filippo · Taggia</p>
       </div>
 
@@ -116,35 +114,19 @@ function Chiesa({ opere, onApriOpera, onHome, onVaiChiesa, onVaiAttivita, onApri
         </p>
       </div>
 
-      {/* -------------------- CARD CAPPELLE -------------------- */}
+      {/* -------------------- CARD OPERE -------------------- */}
       <div className="chiesa-griglia-sezione">
-        <h2 className="chiesa-griglia-titolo">Esplora le cappelle</h2>
+        <h2 className="chiesa-griglia-titolo">Esplora le opere</h2>
         <div className="chiesa-griglia">
           {opere.map((opera, i) => (
-            <div key={i} className="cappella-card-wrapper">
-              <button
-                className="cappella-card"
-                onClick={() => onApriOpera(i)}
-              >
-                <img
-                  className="cappella-card-img"
-                  src={opera.immagine}
-                  alt={opera.titolo}
-                />
-                <div className="cappella-card-corpo">
-                  <p className="cappella-card-periodo">{opera.periodo}</p>
-                  <h3 className="cappella-card-titolo">{opera.titolo}</h3>
-                  <p className="cappella-card-autore">{opera.autore}</p>
-                  <p className="cappella-card-estratto">
-                    {opera.descrizione.slice(0, 120).trim()}…
-                  </p>
-                  <span className="cappella-card-link">Scopri di più →</span>
-                </div>
-              </button>
-              {isAdmin && (
-                <button className="card-elimina-btn" onClick={() => setConfermaElimina(i)} title="Elimina cappella">✕</button>
-              )}
-            </div>
+            <CardOpera
+              key={i}
+              opera={opera}
+              index={i}
+              onApriOpera={onApriOpera}
+              isAdmin={isAdmin}
+              onEliminaOpera={onEliminaOpera}
+            />
           ))}
           {isAdmin && (
             <button className="cappella-card cappella-card-aggiungi" onClick={onAggiungiOpera}>
@@ -153,19 +135,6 @@ function Chiesa({ opere, onApriOpera, onHome, onVaiChiesa, onVaiAttivita, onApri
           )}
         </div>
       </div>
-
-      {/* -------------------- CONFERMA ELIMINA -------------------- */}
-      {confermaElimina !== null && (
-        <div className="conferma-overlay" onClick={() => setConfermaElimina(null)}>
-          <div className="conferma-box" onClick={e => e.stopPropagation()}>
-            <p className="conferma-messaggio">Sicuro di voler eliminare la cappella?</p>
-            <div className="conferma-bottoni">
-              <button className="conferma-btn-no" onClick={() => setConfermaElimina(null)}>No</button>
-              <button className="conferma-btn-si" onClick={() => { onEliminaOpera(confermaElimina); setConfermaElimina(null) }}>Sì</button>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* -------------------- FOOTER -------------------- */}
       <Footer onApriAdmin={onApriAdmin} />
