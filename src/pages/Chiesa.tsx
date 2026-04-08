@@ -4,18 +4,7 @@ import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import CardOpera from '../components/CardOpera'
 
-interface Opera {
-  pallino: number
-  titolo: string
-  autore: string
-  periodo: string
-  anno: string
-  dimensioni: string
-  ubicazione: string
-  descrizione: string
-  immagine: string
-  domande: { testo: string; risposta: string }[]
-}
+import type { Opera } from '../api'
 
 interface Props {
   opere: Opera[]

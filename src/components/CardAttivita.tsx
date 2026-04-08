@@ -1,16 +1,9 @@
 import { useState } from 'react'
 import '../style/Opere.css'
-
-interface AttivitaItem {
-    titolo: string
-    icona: string
-    quando: string
-    chi: string
-    descrizione: string
-}
+import type { Attivita } from '../api'
 
 interface Props {
-    attivita: AttivitaItem
+    attivita: Attivita
     index: number
     isAdmin?: boolean
     onEliminaAttivita?: (index: number) => void
@@ -25,12 +18,11 @@ function CardAttivita({ attivita, index, isAdmin = false, onEliminaAttivita }: P
                 {isAdmin && (
                     <button className="card-elimina-btn" onClick={() => setConfermaElimina(true)} title="Elimina attività">✕</button>
                 )}
-                <div className="attivita-card-icona">{attivita.icona}</div>
                 <div className="attivita-card-corpo">
                     <h2 className="attivita-card-titolo">{attivita.titolo}</h2>
                     <div className="attivita-card-meta">
                         <span>🗓 {attivita.quando}</span>
-                        <span>👤 {attivita.chi}</span>
+                        <span>👤 {attivita.target}</span>
                     </div>
                     <p className="attivita-card-descrizione">{attivita.descrizione}</p>
                 </div>

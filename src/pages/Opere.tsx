@@ -3,6 +3,8 @@ import '../style/Opere.css'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import type { Messaggio } from '../App'
+import type { Opera } from '../api'
+import { getInfo } from '../api'
 
 const palliniSVG = [
   { cx: 109, cy: 25, operaIndex: 0 },
@@ -11,17 +13,7 @@ const palliniSVG = [
 ]
 
 interface Props {
-  opera: {
-    titolo: string
-    autore: string
-    periodo: string
-    anno: string
-    dimensioni: string
-    ubicazione: string
-    descrizione: string
-    immagine: string
-    domande: { testo: string; risposta: string }[]
-  }
+  opera: Opera
   operaAttiva: number
   onCambiaOpera: (i: number) => void
   visitati: Set<number>
@@ -68,7 +60,7 @@ function Opere({ opera, operaAttiva, onCambiaOpera, visitati, chatAperta, onApri
             <div className="intestazione">
               <h1 className="titolo-opera">{opera.titolo}</h1>
               <p className="sottotitolo">
-                {opera.periodo} · {opera.autore}
+                {getInfo(opera, 'Periodo')} · {getInfo(opera, 'Autore')}
               </p>
             </div>
 
@@ -85,26 +77,12 @@ function Opere({ opera, operaAttiva, onCambiaOpera, visitati, chatAperta, onApri
               <h3 className="riquadro-titolo">Informazioni sull'opera</h3>
               <table className="tabella-info">
                 <tbody>
-                  <tr>
-                    <td className="info-etichetta">Autore</td>
-                    <td className="info-valore">{opera.autore}</td>
-                  </tr>
-                  <tr>
-                    <td className="info-etichetta">Anno</td>
-                    <td className="info-valore">{opera.anno}</td>
-                  </tr>
-                  <tr>
-                    <td className="info-etichetta">Periodo</td>
-                    <td className="info-valore">{opera.periodo}</td>
-                  </tr>
-                  <tr>
-                    <td className="info-etichetta">Dimensioni</td>
-                    <td className="info-valore">{opera.dimensioni}</td>
-                  </tr>
-                  <tr>
-                    <td className="info-etichetta">Ubicazione</td>
-                    <td className="info-valore">{opera.ubicazione}</td>
-                  </tr>
+                  {opera.info.map(i => (
+                    <tr key={i.id}>
+                      <td className="info-etichetta">{i.nome}</td>
+                      <td className="info-valore">{i.valore}</td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>

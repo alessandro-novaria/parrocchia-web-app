@@ -1,18 +1,7 @@
 import { useState } from 'react'
 import '../style/Opere.css'
-
-interface Opera {
-    pallino: number
-    titolo: string
-    autore: string
-    periodo: string
-    anno: string
-    dimensioni: string
-    ubicazione: string
-    descrizione: string
-    immagine: string
-    domande: { testo: string; risposta: string }[]
-}
+import type { Opera } from '../api'
+import { getInfo } from '../api'
 
 interface Props {
     opera: Opera
@@ -31,9 +20,9 @@ function CardOpera({ opera, index, onApriOpera, isAdmin = false, onEliminaOpera 
                 <button className="cappella-card" onClick={() => onApriOpera(index)}>
                     <img className="cappella-card-img" src={opera.immagine} alt={opera.titolo} />
                     <div className="cappella-card-corpo">
-                        <p className="cappella-card-periodo">{opera.periodo}</p>
+                        <p className="cappella-card-periodo">{getInfo(opera, 'Periodo')}</p>
                         <h3 className="cappella-card-titolo">{opera.titolo}</h3>
-                        <p className="cappella-card-autore">{opera.autore}</p>
+                        <p className="cappella-card-autore">{getInfo(opera, 'Autore')}</p>
                         <p className="cappella-card-estratto">{opera.descrizione.slice(0, 120).trim()}…</p>
                         <span className="cappella-card-link">Scopri di più →</span>
                     </div>

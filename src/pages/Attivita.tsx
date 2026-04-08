@@ -4,16 +4,10 @@ import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import CardAttivita from '../components/CardAttivita'
 
-interface AttivitaItem {
-  titolo: string
-  icona: string
-  quando: string
-  chi: string
-  descrizione: string
-}
+import type { Attivita as AttivitaType } from '../api'
 
 interface Props {
-  attivita: AttivitaItem[]
+  attivita: AttivitaType[]
   isAdmin: boolean
   onEliminaAttivita: (index: number) => void
   onAggiungiAttivita: () => void
