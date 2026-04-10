@@ -1,8 +1,7 @@
-// Tipi che corrispondono esattamente ai dati che arrivano dal server
-
+// --------------------- Tipi per i dati che arrivano dal server ------------------
+// Per l'Opera
 export interface InfoOpera { id: number; nome: string; valore: string; ordine: number }
 export interface Domanda { id: number; testo: string; risposta: string }
-
 export interface Opera {
   id: number
   titolo: string
@@ -16,6 +15,7 @@ export interface Opera {
   domande: Domanda[]
 }
 
+// Per Attività
 export interface Attivita {
   id: number
   titolo: string
@@ -25,9 +25,7 @@ export interface Attivita {
   ordine: number
 }
 
-export interface RigaOrario { id: number; nome: string; fascia_oraria: string; ordine: number }
-export interface CardOrario { id: number; titolo: string; ordine: number; righe: RigaOrario[] }
-
+// Per l'hero
 export interface Hero {
   id: number
   titolo: string
@@ -36,6 +34,11 @@ export interface Hero {
   testo_bottone: string
 }
 
+// Per la card orario e le righe orario dentro 
+export interface CardOrario { id: number; titolo: string; ordine: number; righe: RigaOrario[] }
+export interface RigaOrario { id: number; nome: string; fascia_oraria: string; ordine: number }
+
+// Per le info della chiesa nel footer
 export interface InfoChiesa {
   id: number
   nome: string
@@ -46,54 +49,67 @@ export interface InfoChiesa {
   provincia: string
 }
 
+// Per gli orari di apertura nel footer
 export interface OrarioApertura { id: number; giorno: string; ore: string }
 
+// Per titoli, sottotitoli e descrizioni delle pagine Chiesa e Attività
+export interface PaginaChiesa { id: number; titolo: string; sottotitolo: string; descrizione: string }
+export interface PaginaAttivita { id: number; titolo: string; sottotitolo: string }
+
+// -------------------- Funzioni per chiamare le API del server --------------------
+// Indirizzo del server
 const BASE = import.meta.env.VITE_API_URL ?? "http://localhost:3001"
 
+// Lista di tutte le opere
 export async function fetchOpere(): Promise<Opera[]> {
   const res = await fetch(`${BASE}/api/opere`)
   return res.json()
 }
 
+// Pagina della singola opera
 export async function fetchOpera(slug: string): Promise<Opera | null> {
   const res = await fetch(`${BASE}/api/opere/${slug}`)
   if (!res.ok) return null
   return res.json()
 }
 
+// Lista di tutte le attività
 export async function fetchAttivita(): Promise<Attivita[]> {
   const res = await fetch(`${BASE}/api/attivita`)
   return res.json()
 }
 
+// Contenuto hero
 export async function fetchHero(): Promise<Hero | null> {
   const res = await fetch(`${BASE}/api/hero`)
   return res.json()
 }
 
+// Informazioni orari colonna sinistra
 export async function fetchOrari(): Promise<CardOrario[]> {
   const res = await fetch(`${BASE}/api/orari`)
   return res.json()
 }
 
+// Informazioni sulla chiesa footer
 export async function fetchInfoChiesa(): Promise<InfoChiesa | null> {
   const res = await fetch(`${BASE}/api/info-chiesa`)
   return res.json()
 }
 
+// Informazioni orari footer
 export async function fetchOrariApertura(): Promise<OrarioApertura[]> {
   const res = await fetch(`${BASE}/api/orari-apertura`)
   return res.json()
 }
 
-export interface PaginaChiesa { id: number; titolo: string; sottotitolo: string; descrizione: string }
-export interface PaginaAttivita { id: number; titolo: string; sottotitolo: string }
-
+// Titolo, sottotitolo e descrizione della pagina Chiesa
 export async function fetchPaginaChiesa(): Promise<PaginaChiesa | null> {
   const res = await fetch(`${BASE}/api/pagina-chiesa`)
   return res.json()
 }
 
+// Titolo e sottotitolo della pagina Attività
 export async function fetchPaginaAttivita(): Promise<PaginaAttivita | null> {
   const res = await fetch(`${BASE}/api/pagina-attivita`)
   return res.json()

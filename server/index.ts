@@ -6,18 +6,18 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import bcrypt from "bcrypt";
 
 // -------------------- SETUP --------------------
-
 const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL! });
 const prisma = new PrismaClient({ adapter });
 
+// Creo il server Express
 const app = express();
 const PORT = 3001;
 
-app.use(cors());         // permette richieste dal frontend (localhost:5173)
-app.use(express.json()); // permette di leggere il body delle richieste in JSON
+// Permetto le richieste del frontend col backend e di leggere il body
+app.use(cors());
+app.use(express.json());
 
 // -------------------- ROUTE GET --------------------
-
 // Hero della home
 app.get("/api/hero", async (req, res) => {
   const hero = await prisma.hero.findFirst();
@@ -44,6 +44,7 @@ app.get("/api/orari", async (req, res) => {
       righe: { orderBy: { ordine: "asc" } },
     },
   });
+
   res.json(cards);
 });
 
@@ -67,6 +68,7 @@ app.get("/api/opere", async (req, res) => {
       domande: true,
     },
   });
+
   res.json(opere);
 });
 
@@ -79,10 +81,12 @@ app.get("/api/opere/:slug", async (req, res) => {
       domande: true,
     },
   });
+
   if (!opera) {
     res.status(404).json({ errore: "Opera non trovata" });
     return;
   }
+
   res.json(opera);
 });
 
@@ -91,24 +95,24 @@ app.get("/api/attivita", async (req, res) => {
   const attivita = await prisma.attivita.findMany({
     orderBy: { ordine: "asc" },
   });
+
   res.json(attivita);
 });
 
 // -------------------- ROUTE POST --------------------
-
 // Login amministratore
 app.post("/api/login", async (req, res) => {
   const { username, password } = req.body;
 
   const utente = await prisma.utente.findUnique({ where: { username } });
   if (!utente) {
-    res.status(401).json({ errore: "Credenziali non valide" });
+    res.status(401).json({ errore: "Username non valido" });
     return;
   }
 
   const passwordCorretta = await bcrypt.compare(password, utente.password_hash);
   if (!passwordCorretta) {
-    res.status(401).json({ errore: "Credenziali non valide" });
+    res.status(401).json({ errore: "Password errata" });
     return;
   }
 
@@ -116,7 +120,6 @@ app.post("/api/login", async (req, res) => {
 });
 
 // -------------------- AVVIO --------------------
-
 app.listen(PORT, () => {
   console.log(`Server avviato su http://localhost:${PORT}`);
 });

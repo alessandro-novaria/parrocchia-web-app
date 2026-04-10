@@ -80,7 +80,7 @@ model Opera {
   domande     Domanda[]
 }
 
-// Punti dell'elenco puntato di ogni opera (es. "Autore" | "Marvaldi")
+// Punti dell'elenco puntato di ogni opera 
 model InfoOpera {
   id      Int    @id @default(autoincrement())
   nome    String
