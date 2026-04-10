@@ -6,6 +6,7 @@ import Footer from '../components/Footer'
 import { fetchOpera, getInfo } from '../api'
 import type { Opera } from '../api'
 
+// Definisce la fomra del messaggio nella chat: chi lo manda e il testo
 type Messaggio = { mittente: 'utente' | 'bot'; testo: string }
 
 const palliniSVG = [
@@ -15,9 +16,11 @@ const palliniSVG = [
 ]
 
 function Opere() {
+  // Lo slug dell'opera da mostrare, preso dall'URL
   const { slug } = useParams<{ slug: string }>()
   const navigate = useNavigate()
 
+  // Stato dell'opera, della chat e dei messaggi
   const [opera, setOpera] = useState<Opera | null>(null)
   const [chatAperta, setChatAperta] = useState(false)
   const [chatLarghezza, setChatLarghezza] = useState(50)
@@ -27,7 +30,9 @@ function Opere() {
   const [visitati, setVisitati] = useState<Set<string>>(new Set())
   const fineMessaggi = useRef<HTMLDivElement>(null)
 
-  /* Carica l'opera quando cambia lo slug nell'URL */
+  /* Carico i dati dell'opera quando cambia lo slug, puliso prima la chat, 
+  faccio la fetch, se l'opera non esiste ritorno la pagina chiesa, altrimenti 
+  salvo l'opera e la segno come visitata per i pallini sulla mappa */
   useEffect(() => {
     if (!slug) return
     setMessaggi([])
@@ -41,12 +46,12 @@ function Opere() {
     })
   }, [slug])
 
-  /* Scrolla in basso quando arriva un nuovo messaggio */
+  // Scrolla in basso all'arrivo di un nuovo messaggio
   useEffect(() => {
     fineMessaggi.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messaggi])
 
-  /* Resize della chat solo su desktop */
+  // Resize chat
   useEffect(() => {
     function onMove(e: MouseEvent) {
       const nuova = ((window.innerWidth - e.clientX) / window.innerWidth) * 100

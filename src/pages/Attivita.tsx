@@ -9,10 +9,14 @@ import type { Attivita as AttivitaType, PaginaAttivita } from '../api'
 import { useAdmin } from '../AdminContext'
 
 function Attivita() {
+  // Per vedere se l'utente è loggato e mostrare i pulsanti di modifica
   const { isAdmin } = useAdmin()
+
+  // Stato locale per le attività e i dati della pagina (titolo, sottotitolo)
   const [attivita, setAttivita] = useState<AttivitaType[]>([])
   const [pagina, setPagina] = useState<PaginaAttivita | null>(null)
 
+  // Carico titolo, sottotitolo e card delle attività
   useEffect(() => {
     fetchAttivita().then(setAttivita)
     fetchPaginaAttivita().then(setPagina)

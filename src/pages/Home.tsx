@@ -7,10 +7,14 @@ import { fetchHero, fetchOrari } from '../api'
 import type { Hero, CardOrario } from '../api'
 
 function Home() {
+  // Per navigare alla pagina Chiesa quando si clicca il bottone nell'hero
   const navigate = useNavigate()
+
+  // Stato per i dati dell'hero e degli orari
   const [hero, setHero] = useState<Hero | null>(null)
   const [orari, setOrari] = useState<CardOrario[]>([])
 
+  // Carico i dati dell'hero e degli orari nella home
   useEffect(() => {
     fetchHero().then(setHero)
     fetchOrari().then(setOrari)

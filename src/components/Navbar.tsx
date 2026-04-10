@@ -3,14 +3,18 @@ import { useNavigate, useLocation } from 'react-router-dom'
 import '../style/Navbar.css'
 
 function Navbar() {
+  // Stato per gestire l'apertura del menu laterale su mobile
   const [menuAperto, setMenuAperto] = useState(false)
   const navigate = useNavigate()
+
+  // Determina quale pagina è attiva in base al percorso
   const { pathname } = useLocation()
 
+  // Per evidenziare la voce della navbar attiva
   const paginaAttiva =
     pathname === '/' ? 'home' :
-    pathname.startsWith('/opera') ? 'opera' :
-    pathname.slice(1) // 'chiesa' o 'attivita'
+      pathname.startsWith('/opera') ? 'opera' :
+        pathname.slice(1) // 'chiesa' o 'attivita'
 
   return (
     <>
