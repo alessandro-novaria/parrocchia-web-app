@@ -1,124 +1,55 @@
+import { useState, useEffect } from 'react'
 import '../style/Home.css'
 import '../style/Chiesa.css'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import CardOpera from '../components/CardOpera'
+import { fetchOpere, fetchPaginaChiesa } from '../api'
+import type { Opera, PaginaChiesa } from '../api'
+import { useAdmin } from '../AdminContext'
 
-import type { Opera } from '../api'
+function Chiesa() {
+  const { isAdmin } = useAdmin()
+  const [opere, setOpere] = useState<Opera[]>([])
+  const [pagina, setPagina] = useState<PaginaChiesa | null>(null)
 
-interface Props {
-  opere: Opera[]
-  onApriOpera: (index: number) => void
-  onHome: () => void
-  onVaiChiesa: () => void
-  onVaiAttivita: () => void
-  onApriAdmin: () => void
-  isAdmin: boolean
-  onEliminaOpera: (index: number) => void
-  onAggiungiOpera: () => void
-}
+  useEffect(() => {
+    fetchOpere().then(setOpere)
+    fetchPaginaChiesa().then(setPagina)
+  }, [])
 
-function Chiesa({ opere, onApriOpera, onHome, onVaiChiesa, onVaiAttivita, onApriAdmin, isAdmin, onEliminaOpera, onAggiungiOpera }: Props) {
   return (
     <>
       {/* -------------------- NAVBAR -------------------- */}
-      <Navbar onHome={onHome} onVaiChiesa={onVaiChiesa} onVaiAttivita={onVaiAttivita} paginaAttiva="chiesa" />
+      <Navbar />
 
       {/* -------------------- INTESTAZIONE PAGINA -------------------- */}
       <div className="chiesa-header">
-        <h1 className="chiesa-header-titolo">Le Chiesa e le opere</h1>
-        <p className="chiesa-header-sottotitolo">Chiesa Parrocchiale dei Santi Giacomo e Filippo · Taggia</p>
+        <h1 className="chiesa-header-titolo">{pagina?.titolo}</h1>
+        <p className="chiesa-header-sottotitolo">{pagina?.sottotitolo}</p>
       </div>
 
       {/* -------------------- DESCRIZIONE -------------------- */}
       <div className="home-contenuto">
-        <p className="home-testo">
-          La Chiesa parrocchiale dei Santi Giacomo e Filippo si presenta, oggi, come il risultato del
-          profondo aggiornamento operato su di una più antica fabbrica medievale, avvenuto sullo
-          scorcio del XVII secolo.
-        </p>
-        <p className="home-testo">
-          Già costruito ai margini dell'abitato tardo-medievale sullo stesso sito ove sorge tuttora, il
-          vecchio edificio aveva la medesima intitolazione ai Santi Apostoli, intitolazione arcaica,
-          frutto forse di una scelta effettuata al tempo della prima cristianizzazione del Ponente
-          Ligure. La costruzione, di ragguardevoli dimensioni e munita di una semplificata facciata,
-          era scandita in tre navate. La volumetria imponente giustificherebbe altresì la presenza di
-          un collegio di canonici, attestato a Taggia dai documenti d'archivio, collegio all'origine
-          anche della fondazione dell'Ospedale di carità nel 1212. Alcuni elementi di questa fase
-          costruttiva più antica sono tuttora conservati in chiesa, mentre pochissimi altri furono poi
-          ricollocati nel tessuto urbano, seppure in maniera decontestualizzata.
-        </p>
-        <p className="home-testo">
-          L'edificio, nella sua fase quattrocentesca, per le sue caratteristiche di sobrietà e rigorosa
-          lavorazione della pietra, poteva essere riferito a maestranze lombarde, già ben attestate
-          nel Ponente della Liguria in quegli anni. La copertura del tetto in legno e lamina di pietra,
-          la tipica separazione degli ingressi e degli spazi dedicati a uomini e donne, nonché la
-          presenza di numerose cappelle dall'intitolazione quasi identica a quella attuale, ne
-          risultano le caratteristiche salienti evidenziate dai documenti d'archivio.
-        </p>
-        <p className="home-testo">
-          A seguito delle nuove disposizioni cultuali scaturite dal Concilio di Trento (1542–1563)
-          applicate ovunque con rigore, anche nella chiesa parrocchiale di Taggia si attuarono diversi
-          lavori di sistemazione, così divenuti necessari.
-        </p>
-        <p className="home-testo">
-          La radicale ricostruzione in forme barocche si allineò ai fermenti di rinnovamento che
-          attraversarono tutta la Liguria nel Seicento, espressa e giustificata da un contemporaneo
-          fiorire di nuovi cantieri un po' in tutti i paesi.
-        </p>
-        <p className="home-testo">
-          Principale sostenitore e finanziatore della nuova fabbrica, inaugurata il 23 maggio 1675,
-          fu il Cardinale Gastaldi, membro della curia Pontificia come Cardinale di Santa Prudenziana
-          e Santa Anastasia. Secondo quanto ipotizzato dal professor Fulvio Cervini, il nobile e
-          religioso mecenate tabiese avrebbe individuato nell'architetto romano Giuseppe Arcucci la
-          figura professionale adatta alla progettazione della nuova parrocchiale, che sarà
-          comunque messa in opera dal capomastro Girolamo Arlotti di Riva.
-        </p>
-        <p className="home-testo">
-          Dal nuovo cantiere emerse un edificio dalla volumetria paragonabile all'antico, forse
-          maggiorato in larghezza verso il lato sinistro della piazza.
-        </p>
-        <p className="home-testo">
-          La facciata, di gusto rigoroso, che tuttora si staglia imponente a chiudere ad est l'intima
-          piazza antistante la parrocchiale, è composta di due ordini di lesene e provvista in alto di
-          un timpano regolare; ospita, inoltre, la lapide in ricordo del munifico Cardinale Gastaldi. Tre
-          portali in marmo bianco venato danno accesso alla chiesa.
-        </p>
-        <p className="home-testo">
-          L'interno si rivela un'ampia aula unica rettangolare con accentuato presbiterio; lungo
-          ciascun lato si aprono sette cappelle con frontespizio arcuato o architravato, separate da
-          lesene binate e introdotte da balaustra. Nelle lunette della volta a botte ampie finestre
-          garantiscono l'approvvigionamento di luce.
-        </p>
-        <p className="home-testo">
-          I documenti d'archivio riferiscono che nei secoli il patrimonio di terre, rendite, paramenti
-          e oggetti relativi al culto, i donativi amministrati dal collegio dei canonici, si fecero davvero
-          ingenti. Le famiglie tabiesi più facoltose facevano a gara per testimoniare la propria fede
-          anche attraverso lasciti importanti.
-        </p>
-        <p className="home-testo">
-          Col tempo, la chiesa già di notevoli dimensioni, risulterà addirittura incapace di
-          contenere la popolazione dei fedeli. Esattamente sotto l'edificio si ricavò lo spazio dedicato
-          al cimitero (sepolture per i sacerdoti e i chierici, il popolo minuto, famiglie nobili etc).
-        </p>
+        {pagina?.descrizione.split('\n\n').map((paragrafo, i) => (
+          <p key={i} className="home-testo">{paragrafo}</p>
+        ))}
       </div>
 
       {/* -------------------- CARD OPERE -------------------- */}
       <div className="chiesa-griglia-sezione">
         <h2 className="chiesa-griglia-titolo">Esplora le opere</h2>
         <div className="chiesa-griglia">
-          {opere.map((opera, i) => (
+          {opere.map(opera => (
             <CardOpera
-              key={i}
+              key={opera.id}
               opera={opera}
-              index={i}
-              onApriOpera={onApriOpera}
               isAdmin={isAdmin}
-              onEliminaOpera={onEliminaOpera}
+              onEliminaOpera={() => setOpere(prev => prev.filter(o => o.id !== opera.id))}
             />
           ))}
           {isAdmin && (
-            <button className="cappella-card cappella-card-aggiungi" onClick={onAggiungiOpera}>
+            <button className="cappella-card cappella-card-aggiungi">
               <span className="card-aggiungi-plus">+</span>
             </button>
           )}
@@ -126,7 +57,7 @@ function Chiesa({ opere, onApriOpera, onHome, onVaiChiesa, onVaiAttivita, onApri
       </div>
 
       {/* -------------------- FOOTER -------------------- */}
-      <Footer onApriAdmin={onApriAdmin} />
+      <Footer />
     </>
   )
 }

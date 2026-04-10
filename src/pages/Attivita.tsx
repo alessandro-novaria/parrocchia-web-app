@@ -1,54 +1,54 @@
+import { useState, useEffect } from 'react'
 import '../style/Home.css'
 import '../style/Attivita.css'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import CardAttivita from '../components/CardAttivita'
+import { fetchAttivita, fetchPaginaAttivita } from '../api'
+import type { Attivita as AttivitaType, PaginaAttivita } from '../api'
+import { useAdmin } from '../AdminContext'
 
-import type { Attivita as AttivitaType } from '../api'
+function Attivita() {
+  const { isAdmin } = useAdmin()
+  const [attivita, setAttivita] = useState<AttivitaType[]>([])
+  const [pagina, setPagina] = useState<PaginaAttivita | null>(null)
 
-interface Props {
-  attivita: AttivitaType[]
-  isAdmin: boolean
-  onEliminaAttivita: (index: number) => void
-  onAggiungiAttivita: () => void
-  onHome: () => void
-  onVaiChiesa: () => void
-  onVaiAttivita: () => void
-  onApriAdmin: () => void
-}
+  useEffect(() => {
+    fetchAttivita().then(setAttivita)
+    fetchPaginaAttivita().then(setPagina)
+  }, [])
 
-function Attivita({ attivita, isAdmin, onEliminaAttivita, onAggiungiAttivita, onHome, onVaiChiesa, onVaiAttivita, onApriAdmin }: Props) {
   return (
     <>
       {/* -------------------- NAVBAR -------------------- */}
-      <Navbar onHome={onHome} onVaiChiesa={onVaiChiesa} onVaiAttivita={onVaiAttivita} paginaAttiva="attivita" />
+      <Navbar />
 
       {/* -------------------- INTESTAZIONE -------------------- */}
       <div className="chiesa-header">
-        <h1 className="chiesa-header-titolo">Attività parrocchiali</h1>
-        <p className="chiesa-header-sottotitolo">Chiesa Parrocchiale dei Santi Giacomo e Filippo · Taggia</p>
+        <h1 className="chiesa-header-titolo">{pagina?.titolo}</h1>
+        <p className="chiesa-header-sottotitolo">{pagina?.sottotitolo}</p>
       </div>
 
       {/* -------------------- CARDS -------------------- */}
       <div className="attivita-lista">
         {attivita.map((att, i) => (
           <CardAttivita
-            key={i}
+            key={att.id}
             attivita={att}
             index={i}
             isAdmin={isAdmin}
-            onEliminaAttivita={onEliminaAttivita}
+            onEliminaAttivita={() => setAttivita(prev => prev.filter(a => a.id !== att.id))}
           />
         ))}
         {isAdmin && (
-          <button className="attivita-card attivita-card-aggiungi" onClick={onAggiungiAttivita}>
+          <button className="attivita-card attivita-card-aggiungi">
             <span className="card-aggiungi-plus">+</span>
           </button>
         )}
       </div>
 
       {/* -------------------- FOOTER -------------------- */}
-      <Footer onApriAdmin={onApriAdmin} />
+      <Footer />
     </>
   )
 }

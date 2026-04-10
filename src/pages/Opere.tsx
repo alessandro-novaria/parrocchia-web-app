@@ -1,54 +1,79 @@
-import { useRef, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
+import { useParams, useNavigate } from 'react-router-dom'
 import '../style/Opere.css'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
-import type { Messaggio } from '../App'
+import { fetchOpera, getInfo } from '../api'
 import type { Opera } from '../api'
-import { getInfo } from '../api'
+
+type Messaggio = { mittente: 'utente' | 'bot'; testo: string }
 
 const palliniSVG = [
-  { cx: 109, cy: 25, operaIndex: 0 },
-  { cx: 121, cy: 50, operaIndex: -1 },
-  { cx: 109, cy: 75, operaIndex: 1 },
+  { cx: 109, cy: 25, slug: 'cappella-san-benedetto-revelli' },
+  { cx: 121, cy: 50, slug: null },
+  { cx: 109, cy: 75, slug: 'cappella-santi-andrea-giuseppe-eligio' },
 ]
 
-interface Props {
-  opera: Opera
-  operaAttiva: number
-  onCambiaOpera: (i: number) => void
-  visitati: Set<number>
-  chatAperta: boolean
-  onApriChat: () => void
-  onChiudiChat: () => void
-  chatLarghezza: number
-  onResizeStart: () => void
-  isDragging: boolean
-  messaggi: Messaggio[]
-  inputTesto: string
-  onInputChange: (v: string) => void
-  onInvia: (domanda: string, risposta?: string) => void
-  onHome: () => void
-  onVaiChiesa: () => void
-  onVaiAttivita: () => void
-  onApriAdmin: () => void
-}
+function Opere() {
+  const { slug } = useParams<{ slug: string }>()
+  const navigate = useNavigate()
 
-function Opere({ opera, operaAttiva, onCambiaOpera, visitati, chatAperta, onApriChat, onChiudiChat, chatLarghezza, onResizeStart, isDragging, messaggi, inputTesto, onInputChange, onInvia, onHome, onVaiChiesa, onVaiAttivita, onApriAdmin }: Props) {
+  const [opera, setOpera] = useState<Opera | null>(null)
+  const [chatAperta, setChatAperta] = useState(false)
+  const [chatLarghezza, setChatLarghezza] = useState(50)
+  const [isDragging, setIsDragging] = useState(false)
+  const [messaggi, setMessaggi] = useState<Messaggio[]>([])
+  const [inputTesto, setInputTesto] = useState('')
+  const [visitati, setVisitati] = useState<Set<string>>(new Set())
   const fineMessaggi = useRef<HTMLDivElement>(null)
+
+  /* Carica l'opera quando cambia lo slug nell'URL */
+  useEffect(() => {
+    if (!slug) return
+    setMessaggi([])
+    setInputTesto('')
+    fetchOpera(slug).then(op => {
+      if (!op) navigate('/chiesa')
+      else {
+        setOpera(op)
+        setVisitati(prev => new Set(prev).add(slug))
+      }
+    })
+  }, [slug])
 
   /* Scrolla in basso quando arriva un nuovo messaggio */
   useEffect(() => {
     fineMessaggi.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messaggi])
 
+  /* Resize della chat solo su desktop */
+  useEffect(() => {
+    function onMove(e: MouseEvent) {
+      const nuova = ((window.innerWidth - e.clientX) / window.innerWidth) * 100
+      setChatLarghezza(Math.max(25, Math.min(70, nuova)))
+    }
+    function onUp() { setIsDragging(false) }
+    if (isDragging) {
+      document.addEventListener('mousemove', onMove)
+      document.addEventListener('mouseup', onUp)
+    }
+    return () => {
+      document.removeEventListener('mousemove', onMove)
+      document.removeEventListener('mouseup', onUp)
+    }
+  }, [isDragging])
+
+  function invia(domanda: string, risposta?: string) {
+    const rispostaBot = risposta ?? "Risposta default generica"
+    setMessaggi(prev => [...prev, { mittente: 'utente', testo: domanda }, { mittente: 'bot', testo: rispostaBot }])
+    setInputTesto('')
+  }
+
+  if (!opera) return null
+
   return (
     <>
-      <Navbar
-        onHome={onHome}
-        onVaiChiesa={onVaiChiesa}
-        onVaiAttivita={onVaiAttivita}
-        paginaAttiva="opera"
-      />
+      <Navbar />
 
       <div className={`layout-contenitore${chatAperta ? ' chat-aperta' : ''}`}>
 
@@ -89,20 +114,20 @@ function Opere({ opera, operaAttiva, onCambiaOpera, visitati, chatAperta, onApri
 
             {/* -------------------- MAPPA -------------------- */}
             <div className="mappa-contenitore">
-              <img className="mappa-immagine" src="public/img/planimetria.png" alt="Planimetria della chiesa" />
+              <img className="mappa-immagine" src="/img/planimetria.png" alt="Planimetria della chiesa" />
               <svg className="mappa-svg" viewBox="0 0 190 100" preserveAspectRatio="none">
                 <polyline points="109,25  109,75" fill="none" stroke="black" strokeWidth="0.6" />
                 <line x1="119" y1="50" x2="109" y2="50" stroke="black" strokeWidth="0.6" />
 
                 {palliniSVG.map((p, i) => {
-                  const isAttivo = operaAttiva === p.operaIndex
-                  const isVisitato = p.operaIndex >= 0 && visitati.has(p.operaIndex)
+                  const isAttivo = slug === p.slug
+                  const isVisitato = p.slug !== null && visitati.has(p.slug)
                   const fill = (isAttivo || isVisitato) ? '#47de83' : 'white'
                   return (
                     <g
                       key={i}
-                      style={{ cursor: p.operaIndex >= 0 ? 'pointer' : 'default' }}
-                      onClick={() => { if (p.operaIndex >= 0) onCambiaOpera(p.operaIndex) }}
+                      style={{ cursor: p.slug ? 'pointer' : 'default' }}
+                      onClick={() => { if (p.slug) navigate(`/opera/${p.slug}`) }}
                     >
                       <circle cx={p.cx} cy={p.cy} r="2" fill={fill} stroke="black" strokeWidth="0.8" />
                       {isAttivo && <circle cx={p.cx} cy={p.cy} r="0.85" fill="white" />}
@@ -115,7 +140,7 @@ function Opere({ opera, operaAttiva, onCambiaOpera, visitati, chatAperta, onApri
           </div>
 
           {/* -------------------- FOOTER -------------------- */}
-          <Footer onApriAdmin={onApriAdmin} />
+          <Footer />
 
         </div>
 
@@ -123,7 +148,7 @@ function Opere({ opera, operaAttiva, onCambiaOpera, visitati, chatAperta, onApri
         {chatAperta && (
           <div
             className={`resize-handle${isDragging ? ' dragging' : ''}`}
-            onMouseDown={onResizeStart}
+            onMouseDown={() => setIsDragging(true)}
           />
         )}
 
@@ -132,14 +157,14 @@ function Opere({ opera, operaAttiva, onCambiaOpera, visitati, chatAperta, onApri
           <div className="pannello-chat" style={{ '--chat-larghezza': `${chatLarghezza}%` } as React.CSSProperties}>
             <div className="chat-intestazione">
               <span>Assistente AI</span>
-              <button className="chat-chiudi" onClick={onChiudiChat}>✕</button>
+              <button className="chat-chiudi" onClick={() => setChatAperta(false)}>✕</button>
             </div>
 
             <div className="chat-corpo">
               <div className="chat-domande-suggerite">
                 <p className="chat-suggerite-titolo">Domande suggerite</p>
                 {opera.domande.map((d, i) => (
-                  <button key={i} className="chat-domanda-btn" onClick={() => onInvia(d.testo, d.risposta)}>
+                  <button key={i} className="chat-domanda-btn" onClick={() => invia(d.testo, d.risposta)}>
                     {d.testo}
                   </button>
                 ))}
@@ -159,10 +184,10 @@ function Opere({ opera, operaAttiva, onCambiaOpera, visitati, chatAperta, onApri
                 type="text"
                 placeholder="Scrivi una domanda..."
                 value={inputTesto}
-                onChange={e => onInputChange(e.target.value)}
-                onKeyDown={e => { if (e.key === 'Enter' && inputTesto.trim()) onInvia(inputTesto.trim()) }}
+                onChange={e => setInputTesto(e.target.value)}
+                onKeyDown={e => { if (e.key === 'Enter' && inputTesto.trim()) invia(inputTesto.trim()) }}
               />
-              <button className="chat-invia" onClick={() => { if (inputTesto.trim()) onInvia(inputTesto.trim()) }}>
+              <button className="chat-invia" onClick={() => { if (inputTesto.trim()) invia(inputTesto.trim()) }}>
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <line x1="22" y1="2" x2="11" y2="13" />
                   <polygon points="22 2 15 22 11 13 2 9 22 2" />
@@ -176,7 +201,7 @@ function Opere({ opera, operaAttiva, onCambiaOpera, visitati, chatAperta, onApri
 
       {/* Bottone chat (sempre visibile, fuori dal layout) */}
       {!chatAperta && (
-        <button className="bottone-chat" onClick={onApriChat}>
+        <button className="bottone-chat" onClick={() => setChatAperta(true)}>
           <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
           </svg>

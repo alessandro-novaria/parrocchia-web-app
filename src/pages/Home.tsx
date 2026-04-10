@@ -1,27 +1,35 @@
+import { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import '../style/Home.css'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
+import { fetchHero, fetchOrari } from '../api'
+import type { Hero, CardOrario } from '../api'
 
-interface Props {
-  onVaiChiesa: () => void
-  onHome: () => void
-  onVaiAttivita: () => void
-  onApriAdmin: () => void
-}
+function Home() {
+  const navigate = useNavigate()
+  const [hero, setHero] = useState<Hero | null>(null)
+  const [orari, setOrari] = useState<CardOrario[]>([])
 
-function Home({ onHome, onVaiChiesa, onVaiAttivita, onApriAdmin }: Props) {
+  useEffect(() => {
+    fetchHero().then(setHero)
+    fetchOrari().then(setOrari)
+  }, [])
+
   return (
     <>
       {/* -------------------- NAVBAR -------------------- */}
-      <Navbar onHome={onHome} onVaiChiesa={onVaiChiesa} onVaiAttivita={onVaiAttivita} paginaAttiva="home" />
+      <Navbar />
 
       {/* -------------------- HERO -------------------- */}
       <div className="home-hero">
-        <img src="/img/internoTaggia.jpg" alt="Interno della chiesa" className="home-hero-img" />
+        <img src={hero?.immagine ?? '/img/internoTaggia.jpg'} alt="Interno della chiesa" className="home-hero-img" />
         <div className="home-hero-overlay">
-          <h1 className="home-hero-titolo">Chiesa Parrocchiale dei Santi Giacomo e Filippo</h1>
-          <p className="home-hero-luogo">Taggia, Liguria</p>
-          <button className="home-hero-btn" onClick={onVaiChiesa}>Esplora la storia e le opere</button>
+          <h1 className="home-hero-titolo">{hero?.titolo}</h1>
+          <p className="home-hero-luogo">{hero?.sottotitolo}</p>
+          <button className="home-hero-btn" onClick={() => navigate('/chiesa')}>
+            {hero?.testo_bottone}
+          </button>
         </div>
       </div>
 
@@ -31,62 +39,21 @@ function Home({ onHome, onVaiChiesa, onVaiAttivita, onApriAdmin }: Props) {
         {/* Colonna sinistra: orari */}
         <div className="home-orari">
           <h2 className="home-sezione-titolo">Orari</h2>
-
-          <h3 className="home-orari-categoria">Orario Sante Messe</h3>
-          <table className="home-orari-tabella">
-            <tbody>
-              <tr>
-                <td className="home-orari-giorno">Giorni feriali</td>
-                <td className="home-orari-ore">08:30 &nbsp; 18:30 <span className="home-orari-nota">(sospesa in luglio e agosto)</span></td>
-              </tr>
-              <tr>
-                <td className="home-orari-giorno">Giorni prefestivi</td>
-                <td className="home-orari-ore">17:00 &nbsp; 18:30</td>
-              </tr>
-              <tr>
-                <td className="home-orari-giorno">Giorni festivi</td>
-                <td className="home-orari-ore">08:30 &nbsp; 10:30 &nbsp; 18:30</td>
-              </tr>
-            </tbody>
-          </table>
-
-          <h3 className="home-orari-categoria">Altre Celebrazioni</h3>
-          <table className="home-orari-tabella">
-            <tbody>
-              <tr>
-                <td className="home-orari-giorno">Preghiera delle Lodi</td>
-                <td className="home-orari-ore">Lun – Sab &nbsp; 08:15</td>
-              </tr>
-              <tr>
-                <td className="home-orari-giorno">Adorazione Eucaristica</td>
-                <td className="home-orari-ore">Giovedì &nbsp; 17:30</td>
-              </tr>
-            </tbody>
-          </table>
-
-          <h3 className="home-orari-categoria">Confessioni</h3>
-          <p className="home-orari-sacerdote">Don Jean Marie</p>
-          <table className="home-orari-tabella">
-            <tbody>
-              <tr>
-                <td className="home-orari-giorno">Giovedì</td>
-                <td className="home-orari-ore">20:30 – 21:30</td>
-              </tr>
-              <tr>
-                <td className="home-orari-giorno">Sabato</td>
-                <td className="home-orari-ore">10:00 – 11:00</td>
-              </tr>
-            </tbody>
-          </table>
-          <p className="home-orari-sacerdote">Don Andrea</p>
-          <table className="home-orari-tabella">
-            <tbody>
-              <tr>
-                <td className="home-orari-giorno">Giovedì</td>
-                <td className="home-orari-ore">17:30 – 18:30</td>
-              </tr>
-            </tbody>
-          </table>
+          {orari.map(card => (
+            <div key={card.id}>
+              <h3 className="home-orari-categoria">{card.titolo}</h3>
+              <table className="home-orari-tabella">
+                <tbody>
+                  {card.righe.map(riga => (
+                    <tr key={riga.id}>
+                      <td className="home-orari-giorno">{riga.nome}</td>
+                      <td className="home-orari-ore">{riga.fascia_oraria}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ))}
         </div>
 
         {/* Colonna destra: mappa */}
@@ -111,7 +78,7 @@ function Home({ onHome, onVaiChiesa, onVaiAttivita, onApriAdmin }: Props) {
       </div>
 
       {/* -------------------- FOOTER -------------------- */}
-      <Footer onApriAdmin={onApriAdmin} />
+      <Footer />
     </>
   )
 }
