@@ -1,17 +1,46 @@
 import { useState, useEffect } from 'react'
-import { Routes, Route, useLocation } from 'react-router-dom'
+import { Routes, Route, useLocation, useNavigate } from 'react-router-dom'
 import './style/App.css'
 import Home from './pages/Home'
 import Chiesa from './pages/Chiesa'
+import PaginaFormChiesa from './pages/PaginaFormChiesa'
 import Attivita from './pages/Attivita'
 import Opere from './pages/Opere'
-import { AdminContext } from './AdminContext'
+import PaginaFormOpera from './pages/PaginaFormOpera'
+import { AdminContext, useAdmin } from './AdminContext'
+import { loginAdmin } from './api'
 
 /* Scrolla in cima ad ogni cambio di pagina */
 function ScrollToTop() {
   const { pathname } = useLocation()
   useEffect(() => { window.scrollTo(0, 0) }, [pathname])
   return null
+}
+
+/* Pulsante matita admin — contestuale alla pagina corrente */
+function MatitaBtn() {
+  const location = useLocation()
+  const navigate = useNavigate()
+  const { isAdmin } = useAdmin()
+
+  // Non mostrare sulle pagine di modifica o creazione
+  if (!isAdmin || /\/(modifica|nuova)$/.test(location.pathname)) return null
+
+  function handleClick() {
+    const path = location.pathname
+    const operaMatch = path.match(/^\/opera\/([^/]+)$/)
+    if (operaMatch) { navigate(`/opera/${operaMatch[1]}/modifica`); return }
+    if (path === '/chiesa') { navigate('/chiesa/modifica'); return }
+  }
+
+  return (
+    <button className="matita-btn" title="Modifica pagina" onClick={handleClick}>
+      <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7a5a5a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+      </svg>
+    </button>
+  )
 }
 
 function App() {
@@ -21,8 +50,9 @@ function App() {
   const [loginPassword, setLoginPassword] = useState('')
   const [loginErrore, setLoginErrore] = useState(false)
 
-  function handleLogin() {
-    if (loginUtente === 'a' && loginPassword === 'n') {
+  async function handleLogin() {
+    const ok = await loginAdmin(loginUtente, loginPassword)
+    if (ok) {
       setIsAdmin(true)
       setMostraLogin(false)
       setLoginErrore(false)
@@ -40,7 +70,10 @@ function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/chiesa" element={<Chiesa />} />
+        <Route path="/chiesa/modifica" element={<PaginaFormChiesa />} />
         <Route path="/attivita" element={<Attivita />} />
+        <Route path="/opera/nuova" element={<PaginaFormOpera />} />
+        <Route path="/opera/:slug/modifica" element={<PaginaFormOpera />} />
         <Route path="/opera/:slug" element={<Opere />} />
       </Routes>
 
@@ -75,14 +108,7 @@ function App() {
       )}
 
       {/* Bottone matita admin — sovrapposto a qualsiasi pagina */}
-      {isAdmin && (
-        <button className="matita-btn" title="Modifica pagina">
-          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7a5a5a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
-          </svg>
-        </button>
-      )}
+      <MatitaBtn />
     </AdminContext.Provider>
   )
 }

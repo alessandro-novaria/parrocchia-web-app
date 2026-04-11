@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import '../style/Opere.css'
 import type { Opera } from '../api'
-import { getInfo } from '../api'
+import { getInfo, eliminaOpera } from '../api'
 
 interface Props {
   opera: Opera
@@ -38,7 +38,11 @@ function CardOpera({ opera, isAdmin = false, onEliminaOpera }: Props) {
             <p className="conferma-messaggio">Sicuro di voler eliminare l'opera?</p>
             <div className="conferma-bottoni">
               <button className="conferma-btn-no" onClick={() => setConfermaElimina(false)}>No</button>
-              <button className="conferma-btn-si" onClick={() => { onEliminaOpera?.(); setConfermaElimina(false) }}>Sì</button>
+              <button className="conferma-btn-si" onClick={async () => {
+                await eliminaOpera(opera.id)
+                onEliminaOpera?.()
+                setConfermaElimina(false)
+              }}>Sì</button>
             </div>
           </div>
         </div>

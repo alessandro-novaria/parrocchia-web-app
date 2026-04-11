@@ -1,0 +1,258 @@
+import { useState, useEffect, useRef } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
+import '../style/Opere.css'
+import Navbar from '../components/Navbar'
+import Footer from '../components/Footer'
+import { fetchOpera, creaOpera, modificaOpera } from '../api'
+import type { Opera } from '../api'
+
+const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3001'
+
+type InfoRow = { nome: string; valore: string }
+
+// Converte il titolo in slug URL (es. "Cappella San Benedetto" → "cappella-san-benedetto")
+function toSlug(str: string): string {
+  return str
+    .toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9\s-]/g, '')
+    .trim()
+    .replace(/\s+/g, '-')
+}
+
+function PaginaFormOpera() {
+  // Se c'è uno slug nei parametri siamo in modalità modifica, altrimenti in aggiunta
+  const { slug } = useParams<{ slug?: string }>()
+  const navigate = useNavigate()
+  const fileInputRef = useRef<HTMLInputElement>(null)
+
+  const [opera, setOpera] = useState<Opera | null>(null)
+  const [titolo, setTitolo] = useState('')
+  const [sottotitolo, setSottotitolo] = useState('')
+  const [descrizione, setDescrizione] = useState('')
+  const [qrSlug, setQrSlug] = useState('')
+  const [slugManuale, setSlugManuale] = useState(false)
+  const [anteprima, setAnteprima] = useState('')       // URL per mostrare l'immagine
+  const [fileImmagine, setFileImmagine] = useState<File | null>(null)
+  const [info, setInfo] = useState<InfoRow[]>([])
+  const [errore, setErrore] = useState('')
+  const [caricamento, setCaricamento] = useState(false)
+
+  // Carica l'opera esistente se siamo in modalità modifica
+  useEffect(() => {
+    if (!slug) return
+    fetchOpera(slug).then(op => {
+      if (!op) { navigate('/chiesa'); return }
+      setOpera(op)
+      setTitolo(op.titolo)
+      setSottotitolo(op.sottotitolo ?? '')
+      setDescrizione(op.descrizione)
+      setQrSlug(op.qr_slug)
+      setAnteprima(op.immagine)
+      setInfo(op.info.map(i => ({ nome: i.nome, valore: i.valore })))
+    })
+  }, [slug])
+
+  // Aggiorna lo slug automaticamente dal titolo (a meno che l'utente non l'abbia toccato)
+  function handleTitoloChange(val: string) {
+    setTitolo(val)
+    if (!slugManuale) setQrSlug(toSlug(val))
+  }
+
+  function handleImmagineClick() {
+    fileInputRef.current?.click()
+  }
+
+  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setFileImmagine(file)
+    setAnteprima(URL.createObjectURL(file))
+  }
+
+  function aggiungiInfo() {
+    setInfo(prev => [...prev, { nome: '', valore: '' }])
+  }
+
+  function rimuoviInfo(idx: number) {
+    setInfo(prev => prev.filter((_, i) => i !== idx))
+  }
+
+  function aggiornaInfo(idx: number, campo: 'nome' | 'valore', valore: string) {
+    setInfo(prev => prev.map((r, i) => i === idx ? { ...r, [campo]: valore } : r))
+  }
+
+  async function salva() {
+    if (!titolo.trim() || !descrizione.trim() || !qrSlug.trim()) {
+      setErrore('Titolo, descrizione e slug sono obbligatori.')
+      return
+    }
+    if (!anteprima) {
+      setErrore("Inserisci un'immagine.")
+      return
+    }
+    setCaricamento(true)
+    setErrore('')
+    try {
+      let immaginePath = opera?.immagine ?? ''
+
+      // Se l'utente ha scelto un file nuovo, lo carico sul server
+      if (fileImmagine) {
+        const formData = new FormData()
+        formData.append('immagine', fileImmagine)
+        const res = await fetch(`${BASE_URL}/api/upload`, { method: 'POST', body: formData })
+        const data = await res.json()
+        immaginePath = data.path
+      }
+
+      const dati = {
+        titolo: titolo.trim(),
+        sottotitolo: sottotitolo.trim() || null,
+        immagine: immaginePath,
+        descrizione: descrizione.trim(),
+        qr_slug: qrSlug.trim(),
+        mappa_x: opera?.mappa_x ?? null,
+        mappa_y: opera?.mappa_y ?? null,
+        info: info.filter(r => r.nome.trim()),
+      }
+
+      if (opera) {
+        await modificaOpera(opera.id, dati)
+      } else {
+        await creaOpera(dati)
+      }
+
+      navigate('/chiesa')
+    } catch {
+      setErrore('Errore durante il salvataggio.')
+    } finally {
+      setCaricamento(false)
+    }
+  }
+
+  return (
+    <>
+      <Navbar />
+
+      <div className="pagina-opera">
+
+        {/* -------------------- INTESTAZIONE EDITABILE -------------------- */}
+        <div className="intestazione">
+          <input
+            className="form-opera-titolo"
+            placeholder="Titolo..."
+            value={titolo}
+            onChange={e => handleTitoloChange(e.target.value)}
+          />
+          <input
+            className="form-opera-sottotitolo"
+            placeholder="Sottotitolo... (opzionale)"
+            value={sottotitolo}
+            onChange={e => setSottotitolo(e.target.value)}
+          />
+        </div>
+
+        <hr className="separatore" />
+
+        {/* -------------------- IMMAGINE -------------------- */}
+        <div className="corpo">
+          {/* Input file nascosto — viene aperto dal click sull'area immagine */}
+          <input
+            type="file"
+            accept="image/*"
+            ref={fileInputRef}
+            style={{ display: 'none' }}
+            onChange={handleFileChange}
+          />
+
+          {anteprima ? (
+            <img
+              className="immagine-opera form-opera-img-cliccabile"
+              src={anteprima}
+              alt="Anteprima"
+              onClick={handleImmagineClick}
+              title="Clicca per cambiare immagine"
+            />
+          ) : (
+            <div className="form-opera-img-placeholder" onClick={handleImmagineClick}>
+              <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <polyline points="21 15 16 10 5 21" />
+              </svg>
+              <p>Inserisci immagine</p>
+            </div>
+          )}
+
+          {/* Descrizione editabile */}
+          <textarea
+            className="form-opera-descrizione"
+            placeholder="Descrizione..."
+            value={descrizione}
+            onChange={e => setDescrizione(e.target.value)}
+            rows={8}
+          />
+        </div>
+
+        {/* -------------------- RIQUADRO INFO -------------------- */}
+        <div className="riquadro-info">
+          <h3 className="riquadro-titolo">Informazioni sull'opera</h3>
+          <table className="tabella-info">
+            <tbody>
+              {info.map((riga, i) => (
+                <tr key={i}>
+                  <td className="info-etichetta">
+                    <input
+                      className="form-opera-info-input"
+                      placeholder="Nome (es. Autore)"
+                      value={riga.nome}
+                      onChange={e => aggiornaInfo(i, 'nome', e.target.value)}
+                    />
+                  </td>
+                  <td className="info-valore">
+                    <input
+                      className="form-opera-info-input"
+                      placeholder="Valore"
+                      value={riga.valore}
+                      onChange={e => aggiornaInfo(i, 'valore', e.target.value)}
+                    />
+                  </td>
+                  <td style={{ width: '32px', verticalAlign: 'middle' }}>
+                    <button className="form-opera-rimuovi-info" onClick={() => rimuoviInfo(i)}>✕</button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <button className="form-opera-aggiungi-info" onClick={aggiungiInfo} title="Aggiungi campo">+</button>
+        </div>
+
+        {/* -------------------- SLUG (campo tecnico, piccolo) -------------------- */}
+        <div className="form-opera-slug-area">
+          <span>Slug URL:</span>
+          <input
+            className="form-opera-slug-input"
+            value={qrSlug}
+            onChange={e => { setQrSlug(e.target.value); setSlugManuale(true) }}
+            placeholder="es. cappella-san-benedetto"
+          />
+        </div>
+
+        {/* -------------------- ERRORE E AZIONI -------------------- */}
+        {errore && <p className="modal-errore" style={{ marginTop: '1rem' }}>{errore}</p>}
+
+        <div className="form-opera-azioni">
+          <button className="modal-btn-annulla" onClick={() => navigate('/chiesa')}>Annulla</button>
+          <button className="modal-btn-accedi" onClick={salva} disabled={caricamento}>
+            {caricamento ? 'Salvataggio…' : 'Salva'}
+          </button>
+        </div>
+
+      </div>
+
+      <Footer />
+    </>
+  )
+}
+
+export default PaginaFormOpera

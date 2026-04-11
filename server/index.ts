@@ -1,6 +1,8 @@
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
+import multer from "multer";
+import path from "path";
 import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import bcrypt from "bcrypt";
@@ -12,6 +14,16 @@ const prisma = new PrismaClient({ adapter });
 // Creo il server Express
 const app = express();
 const PORT = 3001;
+
+// Configurazione multer: salva le immagini caricate in public/img/
+const storage = multer.diskStorage({
+  destination: path.join(__dirname, "../public/img"),
+  filename: (_req, file, cb) => {
+    const unique = Date.now() + "-" + Math.round(Math.random() * 1e9);
+    cb(null, unique + path.extname(file.originalname));
+  },
+});
+const upload = multer({ storage });
 
 // Permetto le richieste del frontend col backend e di leggere il body
 app.use(cors());
@@ -99,6 +111,18 @@ app.get("/api/attivita", async (req, res) => {
   res.json(attivita);
 });
 
+// -------------------- ROUTE PUT --------------------
+// Modifica il contenuto della pagina Chiesa
+app.put("/api/pagina-chiesa/:id", async (req, res) => {
+  const id = Number(req.params.id)
+  const { titolo, sottotitolo, descrizione } = req.body
+  const pagina = await prisma.paginaChiesa.update({
+    where: { id },
+    data: { titolo, sottotitolo, descrizione }
+  })
+  res.json(pagina)
+})
+
 // -------------------- ROUTE POST --------------------
 // Login amministratore
 app.post("/api/login", async (req, res) => {
@@ -118,6 +142,61 @@ app.post("/api/login", async (req, res) => {
 
   res.json({ ok: true, username: utente.username });
 });
+
+// Upload immagine opera
+app.post("/api/upload", upload.single("immagine"), (req, res) => {
+  if (!req.file) {
+    res.status(400).json({ errore: "Nessun file ricevuto" });
+    return;
+  }
+  res.json({ path: `/img/${req.file.filename}` });
+});
+
+// Elimina un'opera
+app.delete("/api/opere/:id", async (req, res) => {
+  await prisma.opera.delete({ where: { id: Number(req.params.id) } })
+  res.json({ ok: true })
+})
+
+// Crea una nuova opera
+app.post("/api/opere", async (req, res) => {
+  const { titolo, sottotitolo, immagine, descrizione, qr_slug, mappa_x, mappa_y, info } = req.body
+  const opera = await prisma.opera.create({
+    data: {
+      titolo, sottotitolo, immagine, descrizione, qr_slug, mappa_x, mappa_y,
+      info: {
+        create: (info ?? []).map((r: { nome: string; valore: string }, i: number) => ({
+          nome: r.nome, valore: r.valore, ordine: i
+        }))
+      }
+    },
+    include: { info: { orderBy: { ordine: "asc" } }, domande: true }
+  })
+  res.json(opera)
+})
+
+// Modifica un'opera esistente
+app.put("/api/opere/:id", async (req, res) => {
+  const id = Number(req.params.id)
+  const { titolo, sottotitolo, immagine, descrizione, qr_slug, mappa_x, mappa_y, info } = req.body
+
+  // Cancello le info vecchie e le ricreo
+  await prisma.infoOpera.deleteMany({ where: { opera_id: id } })
+
+  const opera = await prisma.opera.update({
+    where: { id },
+    data: {
+      titolo, sottotitolo, immagine, descrizione, qr_slug, mappa_x, mappa_y,
+      info: {
+        create: (info ?? []).map((r: { nome: string; valore: string }, i: number) => ({
+          nome: r.nome, valore: r.valore, ordine: i
+        }))
+      }
+    },
+    include: { info: { orderBy: { ordine: "asc" } }, domande: true }
+  })
+  res.json(opera)
+})
 
 // -------------------- AVVIO --------------------
 app.listen(PORT, () => {

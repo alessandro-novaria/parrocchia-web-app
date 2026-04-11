@@ -119,3 +119,61 @@ export async function fetchPaginaAttivita(): Promise<PaginaAttivita | null> {
 export function getInfo(opera: Opera, nome: string): string {
   return opera.info.find(i => i.nome === nome)?.valore ?? ""
 }
+
+// -------------------- Tipo per i dati di input opera --------------------
+export interface OperaInput {
+  titolo: string
+  sottotitolo: string | null
+  immagine: string
+  descrizione: string
+  qr_slug: string
+  mappa_x: number | null
+  mappa_y: number | null
+  info: { nome: string; valore: string }[]
+}
+
+// -------------------- Funzioni di scrittura (admin) --------------------
+// Login amministratore
+export async function loginAdmin(username: string, password: string): Promise<boolean> {
+  const res = await fetch(`${BASE}/api/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username, password })
+  })
+  return res.ok
+}
+
+// Elimina un'opera per id
+export async function eliminaOpera(id: number): Promise<void> {
+  await fetch(`${BASE}/api/opere/${id}`, { method: 'DELETE' })
+}
+
+// Crea una nuova opera
+export async function creaOpera(dati: OperaInput): Promise<Opera> {
+  const res = await fetch(`${BASE}/api/opere`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(dati)
+  })
+  return res.json()
+}
+
+// Modifica un'opera esistente
+export async function modificaOpera(id: number, dati: OperaInput): Promise<Opera> {
+  const res = await fetch(`${BASE}/api/opere/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(dati)
+  })
+  return res.json()
+}
+
+// Modifica il contenuto testuale della pagina Chiesa
+export async function modificaChiesa(id: number, dati: { titolo: string; sottotitolo: string; descrizione: string }): Promise<PaginaChiesa> {
+  const res = await fetch(`${BASE}/api/pagina-chiesa/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(dati)
+  })
+  return res.json()
+}

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import '../style/Home.css'
 import '../style/Chiesa.css'
 import Navbar from '../components/Navbar'
@@ -10,6 +11,7 @@ import { useAdmin } from '../AdminContext'
 
 function Chiesa() {
   const { isAdmin } = useAdmin()
+  const navigate = useNavigate()
 
   // Stato per le opere e i dati della pagina
   const [opere, setOpere] = useState<Opera[]>([])
@@ -52,7 +54,7 @@ function Chiesa() {
             />
           ))}
           {isAdmin && (
-            <button className="cappella-card cappella-card-aggiungi">
+            <button className="cappella-card cappella-card-aggiungi" onClick={() => navigate('/opera/nuova')}>
               <span className="card-aggiungi-plus">+</span>
             </button>
           )}

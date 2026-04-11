@@ -131,6 +131,93 @@
   line-height: 1;
 }
 
+/* -------------------- BOTTONE MODIFICA CARD -------------------- */
+.card-modifica-btn {
+  position: absolute;
+  top: 8px;
+  right: 38px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(146, 109, 109, 0.15);
+  color: #926d6d;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+  transition: background 0.15s, color 0.15s;
+}
+.card-modifica-btn:hover {
+  background: #926d6d;
+  color: white;
+}
+.card-modifica-btn svg { stroke: currentColor; }
+
+/* -------------------- FORM OPERA -------------------- */
+.modal-box-grande {
+  width: min(90vw, 560px);
+  max-height: 85vh;
+  overflow-y: auto;
+}
+
+.modal-textarea {
+  resize: vertical;
+  min-height: 90px;
+  font-family: inherit;
+}
+
+.modal-sezione {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.modal-sezione-titolo {
+  margin: 0;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #7a5a5a;
+  font-weight: 600;
+}
+
+.modal-info-riga {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.modal-campo-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.modal-btn-rimuovi {
+  background: none;
+  border: none;
+  color: #926d6d;
+  cursor: pointer;
+  font-size: 0.85rem;
+  padding: 0.2rem 0.4rem;
+  flex-shrink: 0;
+}
+.modal-btn-rimuovi:hover { color: #c0392b; }
+
+.modal-btn-aggiungi-info {
+  background: none;
+  border: 1px dashed #c9c4bc;
+  border-radius: 6px;
+  padding: 0.4rem 0.8rem;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.85rem;
+  color: #7a5a5a;
+  width: fit-content;
+}
+.modal-btn-aggiungi-info:hover { border-color: #926d6d; background: #f8f5f0; }
+
 /* -------------------- CONFERMA ELIMINA -------------------- */
 .conferma-overlay {
   position: fixed;

@@ -142,6 +142,65 @@
   box-shadow: none;
 }
 
+/* -------------------- FORM MODIFICA CHIESA -------------------- */
+.form-chiesa-titolo {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 2.4rem;
+  font-weight: 300;
+  color: #ffffff;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px dashed rgba(255, 255, 255, 0.4);
+  outline: none;
+  width: 100%;
+  max-width: 800px;
+  text-align: center;
+  margin: 0 0 0.5rem 0;
+  padding: 0 0 0.3rem 0;
+  box-sizing: border-box;
+}
+.form-chiesa-titolo::placeholder { color: rgba(255, 255, 255, 0.35); }
+.form-chiesa-titolo:focus { border-bottom-color: #c8a96e; }
+
+.form-chiesa-sottotitolo {
+  font-size: 1rem;
+  color: rgba(255, 255, 255, 0.7);
+  font-style: italic;
+  font-family: Georgia, serif;
+  background: transparent;
+  border: none;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.3);
+  outline: none;
+  width: 100%;
+  max-width: 600px;
+  text-align: center;
+  padding: 0 0 0.2rem 0;
+  box-sizing: border-box;
+}
+.form-chiesa-sottotitolo::placeholder { color: rgba(255, 255, 255, 0.3); }
+.form-chiesa-sottotitolo:focus { border-bottom-color: #c8a96e; }
+
+.form-chiesa-descrizione {
+  width: 100%;
+  font-size: 1rem;
+  line-height: 1.8;
+  color: #555;
+  font-family: Georgia, 'Times New Roman', serif;
+  border: 1.5px dashed #c9c4bc;
+  border-radius: 6px;
+  background: transparent;
+  outline: none;
+  padding: 0.8rem 1rem;
+  resize: vertical;
+  min-height: 200px;
+  box-sizing: border-box;
+  display: block;
+}
+.form-chiesa-descrizione::placeholder { color: #ccc; }
+.form-chiesa-descrizione:focus { border-color: #926d6d; }
+
 /* -------------------- RESPONSIVE MOBILE -------------------- */
 @media (max-width: 767px) {
   .chiesa-header {
