@@ -177,3 +177,57 @@ export async function modificaChiesa(id: number, dati: { titolo: string; sottoti
   })
   return res.json()
 }
+
+// Modifica il contenuto testuale della pagina Attività
+export async function modificaPaginaAttivita(id: number, dati: { titolo: string; sottotitolo: string }): Promise<PaginaAttivita> {
+  const res = await fetch(`${BASE}/api/pagina-attivita/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(dati)
+  })
+  return res.json()
+}
+
+// Modifica l'hero della home
+export async function modificaHero(id: number, dati: { titolo: string; sottotitolo: string; immagine: string; testo_bottone: string }): Promise<Hero> {
+  const res = await fetch(`${BASE}/api/hero/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(dati)
+  })
+  return res.json()
+}
+
+// -------------------- Tipo per i dati di input attività --------------------
+export interface AttivitaInput {
+  titolo: string
+  quando: string
+  target: string
+  descrizione: string
+  ordine: number
+}
+
+// Elimina un'attività per id
+export async function eliminaAttivita(id: number): Promise<void> {
+  await fetch(`${BASE}/api/attivita/${id}`, { method: 'DELETE' })
+}
+
+// Crea una nuova attività
+export async function creaAttivita(dati: AttivitaInput): Promise<Attivita> {
+  const res = await fetch(`${BASE}/api/attivita`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(dati)
+  })
+  return res.json()
+}
+
+// Modifica un'attività esistente
+export async function modificaAttivita(id: number, dati: AttivitaInput): Promise<Attivita> {
+  const res = await fetch(`${BASE}/api/attivita/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(dati)
+  })
+  return res.json()
+}

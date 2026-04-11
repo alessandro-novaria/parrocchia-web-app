@@ -2,9 +2,11 @@ import { useState, useEffect } from 'react'
 import { Routes, Route, useLocation, useNavigate } from 'react-router-dom'
 import './style/App.css'
 import Home from './pages/Home'
+import PaginaFormHome from './pages/PaginaFormHome'
 import Chiesa from './pages/Chiesa'
 import PaginaFormChiesa from './pages/PaginaFormChiesa'
 import Attivita from './pages/Attivita'
+import PaginaFormAttivita from './pages/PaginaFormAttivita'
 import Opere from './pages/Opere'
 import PaginaFormOpera from './pages/PaginaFormOpera'
 import { AdminContext, useAdmin } from './AdminContext'
@@ -24,13 +26,16 @@ function MatitaBtn() {
   const { isAdmin } = useAdmin()
 
   // Non mostrare sulle pagine di modifica o creazione
-  if (!isAdmin || /\/(modifica|nuova)$/.test(location.pathname)) return null
+  const isEditPage = location.pathname === '/modifica' || /\/(modifica|nuova)$/.test(location.pathname)
+  if (!isAdmin || isEditPage) return null
 
   function handleClick() {
     const path = location.pathname
+    if (path === '/') { navigate('/modifica'); return }
+    if (path === '/chiesa') { navigate('/chiesa/modifica'); return }
+    if (path === '/attivita') { navigate('/attivita/modifica'); return }
     const operaMatch = path.match(/^\/opera\/([^/]+)$/)
     if (operaMatch) { navigate(`/opera/${operaMatch[1]}/modifica`); return }
-    if (path === '/chiesa') { navigate('/chiesa/modifica'); return }
   }
 
   return (
@@ -69,9 +74,11 @@ function App() {
 
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/modifica" element={<PaginaFormHome />} />
         <Route path="/chiesa" element={<Chiesa />} />
         <Route path="/chiesa/modifica" element={<PaginaFormChiesa />} />
         <Route path="/attivita" element={<Attivita />} />
+        <Route path="/attivita/modifica" element={<PaginaFormAttivita />} />
         <Route path="/opera/nuova" element={<PaginaFormOpera />} />
         <Route path="/opera/:slug/modifica" element={<PaginaFormOpera />} />
         <Route path="/opera/:slug" element={<Opere />} />

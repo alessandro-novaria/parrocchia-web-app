@@ -75,6 +75,62 @@
   background: #e4e0da;
 }
 
+/* -------------------- MODAL ATTIVITÀ (form card) -------------------- */
+.form-att-modal {
+  max-width: 700px;
+  width: 90%;
+  cursor: default;
+}
+
+.form-att-titolo {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 1.2rem;
+  font-weight: 400;
+  color: #3a2a1a;
+  background: transparent;
+  border: none;
+  border-bottom: 1px dashed #c9c4bc;
+  outline: none;
+  width: 100%;
+  padding: 0 0 0.2rem 0;
+  margin: 0;
+  box-sizing: border-box;
+}
+.form-att-titolo::placeholder { color: #bbb; }
+.form-att-titolo:focus { border-bottom-color: #926d6d; }
+
+.form-att-meta-input {
+  background: transparent;
+  border: none;
+  border-bottom: 1px dashed #c9c4bc;
+  outline: none;
+  font-size: 0.85rem;
+  color: #7a6a5a;
+  font-family: inherit;
+  padding: 0 0 0.1rem 0;
+}
+.form-att-meta-input::placeholder { color: #bbb; }
+.form-att-meta-input:focus { border-bottom-color: #926d6d; }
+
+.form-att-descrizione {
+  width: 100%;
+  font-size: 0.95rem;
+  color: #4a3a2a;
+  line-height: 1.75;
+  font-family: Georgia, 'Times New Roman', serif;
+  background: transparent;
+  border: 1px dashed #c9c4bc;
+  border-radius: 4px;
+  outline: none;
+  padding: 0.4rem 0.6rem;
+  resize: vertical;
+  min-height: 80px;
+  box-sizing: border-box;
+  margin: 0;
+}
+.form-att-descrizione::placeholder { color: #bbb; }
+.form-att-descrizione:focus { border-color: #926d6d; }
+
 /* -------------------- RESPONSIVE -------------------- */
 @media (max-width: 600px) {
   .attivita-card {

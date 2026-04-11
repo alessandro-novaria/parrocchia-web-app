@@ -123,7 +123,49 @@ app.put("/api/pagina-chiesa/:id", async (req, res) => {
   res.json(pagina)
 })
 
+// Modifica il contenuto della pagina Attività
+app.put("/api/pagina-attivita/:id", async (req, res) => {
+  const id = Number(req.params.id)
+  const { titolo, sottotitolo } = req.body
+  const pagina = await prisma.paginaAttivita.update({
+    where: { id },
+    data: { titolo, sottotitolo }
+  })
+  res.json(pagina)
+})
+
+// Modifica l'hero della home
+app.put("/api/hero/:id", async (req, res) => {
+  const id = Number(req.params.id)
+  const { titolo, sottotitolo, immagine, testo_bottone } = req.body
+  const hero = await prisma.hero.update({
+    where: { id },
+    data: { titolo, sottotitolo, immagine, testo_bottone }
+  })
+  res.json(hero)
+})
+
+// Modifica un'attività esistente
+app.put("/api/attivita/:id", async (req, res) => {
+  const id = Number(req.params.id)
+  const { titolo, quando, target, descrizione, ordine } = req.body
+  const attivita = await prisma.attivita.update({
+    where: { id },
+    data: { titolo, quando, target, descrizione, ordine }
+  })
+  res.json(attivita)
+})
+
 // -------------------- ROUTE POST --------------------
+// Crea una nuova attività
+app.post("/api/attivita", async (req, res) => {
+  const { titolo, quando, target, descrizione, ordine } = req.body
+  const attivita = await prisma.attivita.create({
+    data: { titolo, quando, target, descrizione, ordine }
+  })
+  res.json(attivita)
+})
+
 // Login amministratore
 app.post("/api/login", async (req, res) => {
   const { username, password } = req.body;
@@ -151,6 +193,12 @@ app.post("/api/upload", upload.single("immagine"), (req, res) => {
   }
   res.json({ path: `/img/${req.file.filename}` });
 });
+
+// Elimina un'attività
+app.delete("/api/attivita/:id", async (req, res) => {
+  await prisma.attivita.delete({ where: { id: Number(req.params.id) } })
+  res.json({ ok: true })
+})
 
 // Elimina un'opera
 app.delete("/api/opere/:id", async (req, res) => {

@@ -1,20 +1,30 @@
 import { useState } from 'react'
 import '../style/Opere.css'
 import type { Attivita } from '../api'
+import { eliminaAttivita } from '../api'
 
 interface Props {
     attivita: Attivita
     index: number
     isAdmin?: boolean
-    onEliminaAttivita?: (index: number) => void
+    onEliminaAttivita?: () => void
+    onModificaAttivita?: () => void
 }
 
-function CardAttivita({ attivita, index, isAdmin = false, onEliminaAttivita }: Props) {
+function CardAttivita({ attivita, index, isAdmin = false, onEliminaAttivita, onModificaAttivita }: Props) {
     const [confermaElimina, setConfermaElimina] = useState(false)
 
     return (
         <>
             <div key={index} className="attivita-card">
+                {isAdmin && onModificaAttivita && (
+                    <button className="card-modifica-btn" onClick={onModificaAttivita} title="Modifica attività">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                        </svg>
+                    </button>
+                )}
                 {isAdmin && (
                     <button className="card-elimina-btn" onClick={() => setConfermaElimina(true)} title="Elimina attività">✕</button>
                 )}
@@ -35,7 +45,11 @@ function CardAttivita({ attivita, index, isAdmin = false, onEliminaAttivita }: P
                         <p className="conferma-messaggio">Sicuro di voler eliminare l'attività?</p>
                         <div className="conferma-bottoni">
                             <button className="conferma-btn-no" onClick={() => setConfermaElimina(false)}>No</button>
-                            <button className="conferma-btn-si" onClick={() => { onEliminaAttivita?.(index); setConfermaElimina(false) }}>Sì</button>
+                            <button className="conferma-btn-si" onClick={async () => {
+                                await eliminaAttivita(attivita.id)
+                                onEliminaAttivita?.()
+                                setConfermaElimina(false)
+                            }}>Sì</button>
                         </div>
                     </div>
                 </div>

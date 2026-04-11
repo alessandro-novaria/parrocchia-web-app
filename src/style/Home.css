@@ -168,8 +168,67 @@
 }
 .home-mappa-link:hover { text-decoration: underline; }
 
+/* -------------------- FORM MODIFICA HERO -------------------- */
+.form-hero-titolo {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 2.8rem;
+  font-weight: 300;
+  color: white;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  line-height: 1.2;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px dashed rgba(255, 255, 255, 0.45);
+  outline: none;
+  width: 100%;
+  max-width: 800px;
+  text-align: center;
+  margin: 0 0 0.5rem 0;
+  padding: 0 0 0.3rem 0;
+  box-sizing: border-box;
+}
+.form-hero-titolo::placeholder { color: rgba(255, 255, 255, 0.4); }
+.form-hero-titolo:focus { border-bottom-color: #c8a96e; }
+
+.form-hero-sottotitolo {
+  font-size: 1rem;
+  color: rgba(255, 255, 255, 0.8);
+  font-style: italic;
+  font-family: Georgia, serif;
+  background: transparent;
+  border: none;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.35);
+  outline: none;
+  width: 100%;
+  max-width: 600px;
+  text-align: center;
+  margin: 0 0 2rem 0;
+  padding: 0 0 0.2rem 0;
+  box-sizing: border-box;
+}
+.form-hero-sottotitolo::placeholder { color: rgba(255, 255, 255, 0.35); }
+.form-hero-sottotitolo:focus { border-bottom-color: #c8a96e; }
+
+.form-hero-bottone {
+  background-color: rgba(146, 109, 109, 0.5);
+  color: white;
+  border: 2px dashed rgba(255, 255, 255, 0.5);
+  padding: 0.8rem 2.2rem;
+  border-radius: 28px;
+  font-size: 1rem;
+  font-family: Georgia, serif;
+  text-align: center;
+  outline: none;
+  cursor: text;
+}
+.form-hero-bottone::placeholder { color: rgba(255, 255, 255, 0.5); }
+.form-hero-bottone:focus { border-color: #c8a96e; }
+
 /* -------------------- RESPONSIVE MOBILE -------------------- */
 @media (max-width: 767px) {
+  .form-hero-titolo { font-size: 1.6rem; }
   .home-hero-titolo { font-size: 1.6rem; }
 
   .home-info-sezione {
