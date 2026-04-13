@@ -6,6 +6,7 @@ import '../style/Attivita.css'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import CardAttivita from '../components/CardAttivita'
+import EditorRichText from '../components/EditorRichText'
 import { fetchAttivita, fetchPaginaAttivita, modificaPaginaAttivita, creaAttivita, modificaAttivita } from '../api'
 import type { Attivita as AttivitaType, PaginaAttivita } from '../api'
 
@@ -170,12 +171,11 @@ function PaginaFormAttivita() {
                 <span>🗓 <input className="form-att-meta-input" value={formQuando} onChange={e => setFormQuando(e.target.value)} placeholder="Quando..." /></span>
                 <span>👤 <input className="form-att-meta-input" value={formTarget} onChange={e => setFormTarget(e.target.value)} placeholder="Per chi..." /></span>
               </div>
-              <textarea
-                className="form-att-descrizione"
+              <EditorRichText
                 value={formDescrizione}
-                onChange={e => setFormDescrizione(e.target.value)}
+                onChange={setFormDescrizione}
                 placeholder="Descrizione..."
-                rows={4}
+                minHeight="100px"
               />
             </div>
             {formErrore && <p className="modal-errore" style={{ padding: '0 2rem' }}>{formErrore}</p>}

@@ -1,0 +1,98 @@
+/* ============================================================
+   EDITOR RICH TEXT (TipTap)
+   ============================================================ */
+
+.rich-editor {
+  border: 1px dashed #c8a96e;
+  border-radius: 4px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.04);
+  width: 100%;
+}
+
+/* ---- Toolbar ---- */
+.rich-editor-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 10px;
+  border-bottom: 1px solid rgba(200, 169, 110, 0.35);
+  background: rgba(255, 255, 255, 0.06);
+  flex-wrap: wrap;
+}
+
+.rich-editor-toolbar button {
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  padding: 3px 8px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  color: inherit;
+  min-width: 28px;
+  line-height: 1.4;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.rich-editor-toolbar button:hover {
+  background: rgba(200, 169, 110, 0.2);
+  border-color: #c8a96e;
+}
+
+.rich-editor-toolbar button.active {
+  background: #c8a96e;
+  color: #fff;
+  border-color: #c8a96e;
+}
+
+.rich-editor-sep {
+  width: 1px;
+  height: 18px;
+  background: rgba(200, 169, 110, 0.4);
+  margin: 0 4px;
+  flex-shrink: 0;
+}
+
+/* ---- Area contenuto ProseMirror ---- */
+.rich-editor .ProseMirror {
+  padding: 10px 14px;
+  min-height: var(--rich-min-height, 140px);
+  outline: none;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: 1.7;
+  color: inherit;
+}
+
+.rich-editor .ProseMirror p {
+  margin: 0 0 0.5em;
+}
+
+.rich-editor .ProseMirror p:last-child {
+  margin-bottom: 0;
+}
+
+.rich-editor .ProseMirror h2 {
+  margin: 0.9em 0 0.4em;
+  font-size: 1.2em;
+}
+
+.rich-editor .ProseMirror h3 {
+  margin: 0.8em 0 0.35em;
+  font-size: 1.05em;
+}
+
+.rich-editor .ProseMirror ul,
+.rich-editor .ProseMirror ol {
+  padding-left: 1.5em;
+  margin: 0.3em 0 0.5em;
+}
+
+/* Placeholder */
+.rich-editor .ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: rgba(150, 130, 110, 0.6);
+  pointer-events: none;
+  height: 0;
+}

@@ -36,9 +36,7 @@ function Chiesa() {
 
       {/* -------------------- DESCRIZIONE -------------------- */}
       <div className="home-contenuto">
-        {pagina?.descrizione.split('\n\n').map((paragrafo, i) => (
-          <p key={i} className="home-testo">{paragrafo}</p>
-        ))}
+        {pagina && <div className="home-testo" dangerouslySetInnerHTML={{ __html: pagina.descrizione }} />}
       </div>
 
       {/* -------------------- CARD OPERE -------------------- */}

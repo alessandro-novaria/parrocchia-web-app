@@ -4,6 +4,7 @@ import '../style/Home.css'
 import '../style/Chiesa.css'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
+import EditorRichText from '../components/EditorRichText'
 import { fetchPaginaChiesa, modificaChiesa } from '../api'
 import type { PaginaChiesa } from '../api'
 
@@ -27,7 +28,8 @@ function PaginaFormChiesa() {
   }, [])
 
   async function salva() {
-    if (!titolo.trim() || !descrizione.trim()) {
+    const descrizioneTesto = descrizione.replace(/<[^>]*>/g, '').trim()
+    if (!titolo.trim() || !descrizioneTesto) {
       setErrore('Titolo e descrizione sono obbligatori.')
       return
     }
@@ -66,12 +68,11 @@ function PaginaFormChiesa() {
 
       {/* -------------------- DESCRIZIONE EDITABILE -------------------- */}
       <div className="home-contenuto">
-        <textarea
-          className="form-chiesa-descrizione"
+        <EditorRichText
           value={descrizione}
-          onChange={e => setDescrizione(e.target.value)}
+          onChange={setDescrizione}
           placeholder="Descrizione..."
-          rows={12}
+          minHeight="280px"
         />
       </div>
 

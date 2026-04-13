@@ -99,7 +99,7 @@ function Opere() {
             {/* Descrizione e immagine */}
             <div className="corpo">
               <img className="immagine-opera" src={opera.immagine} alt={opera.titolo} />
-              <p className="descrizione">{opera.descrizione}</p>
+              <div className="descrizione" dangerouslySetInnerHTML={{ __html: opera.descrizione }} />
             </div>
 
             {/* Riquadro con le info principali */}

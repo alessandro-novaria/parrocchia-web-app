@@ -34,7 +34,7 @@ function CardAttivita({ attivita, index, isAdmin = false, onEliminaAttivita, onM
                         <span>🗓 {attivita.quando}</span>
                         <span>👤 {attivita.target}</span>
                     </div>
-                    <p className="attivita-card-descrizione">{attivita.descrizione}</p>
+                    <div className="attivita-card-descrizione" dangerouslySetInnerHTML={{ __html: attivita.descrizione }} />
                 </div>
             </div>
 

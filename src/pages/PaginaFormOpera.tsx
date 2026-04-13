@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import '../style/Opere.css'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
+import EditorRichText from '../components/EditorRichText'
 import { fetchOpera, creaOpera, modificaOpera } from '../api'
 import type { Opera } from '../api'
 
@@ -83,7 +84,8 @@ function PaginaFormOpera() {
   }
 
   async function salva() {
-    if (!titolo.trim() || !descrizione.trim() || !qrSlug.trim()) {
+    const descrizioneTesto = descrizione.replace(/<[^>]*>/g, '').trim()
+    if (!titolo.trim() || !descrizioneTesto || !qrSlug.trim()) {
       setErrore('Titolo, descrizione e slug sono obbligatori.')
       return
     }
@@ -185,12 +187,11 @@ function PaginaFormOpera() {
           )}
 
           {/* Descrizione editabile */}
-          <textarea
-            className="form-opera-descrizione"
-            placeholder="Descrizione..."
+          <EditorRichText
             value={descrizione}
-            onChange={e => setDescrizione(e.target.value)}
-            rows={8}
+            onChange={setDescrizione}
+            placeholder="Descrizione..."
+            minHeight="200px"
           />
         </div>
 
