@@ -13,6 +13,7 @@ model Hero {
   sottotitolo    String
   immagine       String
   testo_bottone  String
+  descrizione    String @default("")
 }
 
 // Info della chiesa (colonna sinistra del footer)

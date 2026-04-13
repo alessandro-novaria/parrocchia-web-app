@@ -137,10 +137,10 @@ app.put("/api/pagina-attivita/:id", async (req, res) => {
 // Modifica l'hero della home
 app.put("/api/hero/:id", async (req, res) => {
   const id = Number(req.params.id)
-  const { titolo, sottotitolo, immagine, testo_bottone } = req.body
+  const { titolo, sottotitolo, immagine, testo_bottone, descrizione } = req.body
   const hero = await prisma.hero.update({
     where: { id },
-    data: { titolo, sottotitolo, immagine, testo_bottone }
+    data: { titolo, sottotitolo, immagine, testo_bottone, descrizione }
   })
   res.json(hero)
 })

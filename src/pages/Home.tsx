@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import '../style/Home.css'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
+import EditorRichText from '../components/EditorRichText'
 import { fetchHero, fetchOrari, modificaHero } from '../api'
 import type { Hero, CardOrario } from '../api'
 import { useAdmin } from '../AdminContext'
@@ -21,6 +22,7 @@ function Home() {
   const [formTitolo, setFormTitolo] = useState('')
   const [formSottotitolo, setFormSottotitolo] = useState('')
   const [formBottone, setFormBottone] = useState('')
+  const [formDescrizione, setFormDescrizione] = useState('')
   const [formAnteprima, setFormAnteprima] = useState('')
   const [formFileImmagine, setFormFileImmagine] = useState<File | null>(null)
   const [caricamento, setCaricamento] = useState(false)
@@ -36,6 +38,7 @@ function Home() {
       setFormTitolo(hero.titolo)
       setFormSottotitolo(hero.sottotitolo)
       setFormBottone(hero.testo_bottone)
+      setFormDescrizione(hero.descrizione)
       setFormAnteprima(hero.immagine)
       setFormFileImmagine(null)
     }
@@ -65,6 +68,7 @@ function Home() {
         sottotitolo: formSottotitolo.trim(),
         immagine: immaginePath,
         testo_bottone: formBottone.trim(),
+        descrizione: formDescrizione,
       })
       setHero(aggiornato)
       setIsEditMode(false)
@@ -130,6 +134,24 @@ function Home() {
           )}
         </div>
       </div>
+
+      {/* -------------------- DESCRIZIONE -------------------- */}
+      {isEditMode ? (
+        <div className="home-contenuto">
+          <EditorRichText
+            value={formDescrizione}
+            onChange={setFormDescrizione}
+            placeholder="Descrizione della home (lascia vuoto per non mostrare nulla)…"
+            minHeight="180px"
+          />
+        </div>
+      ) : (
+        hero?.descrizione && (
+          <div className="home-contenuto">
+            <div className="home-testo" dangerouslySetInnerHTML={{ __html: hero.descrizione }} />
+          </div>
+        )
+      )}
 
       {/* -------------------- AZIONI SALVA/ANNULLA -------------------- */}
       {isEditMode && (

@@ -23,7 +23,7 @@ function CardOpera({ opera, isAdmin = false, onEliminaOpera }: Props) {
             <p className="cappella-card-periodo">{getInfo(opera, 'Periodo')}</p>
             <h3 className="cappella-card-titolo">{opera.titolo}</h3>
             <p className="cappella-card-autore">{getInfo(opera, 'Autore')}</p>
-            <p className="cappella-card-estratto">{opera.descrizione.slice(0, 120).trim()}…</p>
+            <p className="cappella-card-estratto">{opera.descrizione.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120)}…</p>
             <span className="cappella-card-link">Scopri di più →</span>
           </div>
         </button>

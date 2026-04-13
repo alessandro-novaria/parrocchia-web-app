@@ -32,6 +32,7 @@ export interface Hero {
   sottotitolo: string
   immagine: string
   testo_bottone: string
+  descrizione: string
 }
 
 // Per la card orario e le righe orario dentro 
@@ -196,7 +197,7 @@ export async function modificaPaginaAttivita(id: number, dati: { titolo: string;
 }
 
 // Modifica l'hero della home
-export async function modificaHero(id: number, dati: { titolo: string; sottotitolo: string; immagine: string; testo_bottone: string }): Promise<Hero> {
+export async function modificaHero(id: number, dati: { titolo: string; sottotitolo: string; immagine: string; testo_bottone: string; descrizione: string }): Promise<Hero> {
   const res = await fetch(`${BASE}/api/hero/${id}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
