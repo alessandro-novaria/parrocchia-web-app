@@ -43,28 +43,35 @@ function MatitaBtn() {
 }
 
 function App() {
-  const [isAdmin, setIsAdmin] = useState(false)
+  const [isAdmin, setIsAdmin] = useState(() => localStorage.getItem('isAdmin') === '1')
   const [isEditMode, setIsEditMode] = useState(false)
   const [mostraLogin, setMostraLogin] = useState(false)
   const [loginUtente, setLoginUtente] = useState('')
   const [loginPassword, setLoginPassword] = useState('')
-  const [loginErrore, setLoginErrore] = useState(false)
+  const [loginErrore, setLoginErrore] = useState<'credenziali' | 'errore' | null>(null)
 
   async function handleLogin() {
-    const ok = await loginAdmin(loginUtente, loginPassword)
-    if (ok) {
+    const esito = await loginAdmin(loginUtente, loginPassword)
+    if (esito === 'ok') {
+      localStorage.setItem('isAdmin', '1')
       setIsAdmin(true)
       setMostraLogin(false)
-      setLoginErrore(false)
+      setLoginErrore(null)
       setLoginUtente('')
       setLoginPassword('')
     } else {
-      setLoginErrore(true)
+      setLoginErrore(esito)
     }
   }
 
+  function handleLogout() {
+    localStorage.removeItem('isAdmin')
+    setIsAdmin(false)
+    setIsEditMode(false)
+  }
+
   return (
-    <AdminContext.Provider value={{ isAdmin, onApriAdmin: () => setMostraLogin(true), isEditMode, setIsEditMode }}>
+    <AdminContext.Provider value={{ isAdmin, onApriAdmin: () => setMostraLogin(true), onLogout: handleLogout, isEditMode, setIsEditMode }}>
       <ScrollToTop />
 
       <Routes>
@@ -77,7 +84,7 @@ function App() {
 
       {/* Modal login — sovrapposto a qualsiasi pagina */}
       {mostraLogin && (
-        <div className="modal-overlay" onClick={() => { setMostraLogin(false); setLoginErrore(false) }}>
+        <div className="modal-overlay" onClick={() => { setMostraLogin(false); setLoginErrore(null) }}>
           <div className="modal-box" onClick={e => e.stopPropagation()}>
             <h2 className="modal-titolo">Accesso amministratori</h2>
             <input
@@ -96,9 +103,10 @@ function App() {
               onChange={e => setLoginPassword(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter') handleLogin() }}
             />
-            {loginErrore && <p className="modal-errore">Credenziali non valide.</p>}
+            {loginErrore === 'credenziali' && <p className="modal-errore">Credenziali non valide.</p>}
+            {loginErrore === 'errore' && <p className="modal-errore">Errore di connessione, riprova.</p>}
             <div className="modal-bottoni">
-              <button className="modal-btn-annulla" onClick={() => { setMostraLogin(false); setLoginErrore(false) }}>Annulla</button>
+              <button className="modal-btn-annulla" onClick={() => { setMostraLogin(false); setLoginErrore(null) }}>Annulla</button>
               <button className="modal-btn-accedi" onClick={handleLogin}>Accedi</button>
             </div>
           </div>

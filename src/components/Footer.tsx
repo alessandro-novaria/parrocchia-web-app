@@ -5,9 +5,10 @@ import type { InfoChiesa, OrarioApertura } from '../api'
 import { useAdmin } from '../AdminContext'
 
 function Footer() {
-  const { onApriAdmin } = useAdmin()
+  const { isAdmin, onApriAdmin, onLogout } = useAdmin()
   const [info, setInfo] = useState<InfoChiesa | null>(null)
   const [orari, setOrari] = useState<OrarioApertura[]>([])
+  const [mostraConfermaLogout, setMostraConfermaLogout] = useState(false)
 
   useEffect(() => {
     fetchInfoChiesa().then(setInfo)
@@ -43,7 +44,27 @@ function Footer() {
 
       </div>
       <p className="footer-copyright">© {new Date().getFullYear()} Santuario della Madonna Miracolosa – Taggia</p>
-      <button className="footer-admin-link" onClick={onApriAdmin}>Accesso amministratori</button>
+      {isAdmin ? (
+        <button className="footer-admin-link" onClick={() => setMostraConfermaLogout(true)}>Logout</button>
+      ) : (
+        <button className="footer-admin-link" onClick={onApriAdmin}>Accesso amministratori</button>
+      )}
+
+      {/* Modal conferma logout */}
+      {mostraConfermaLogout && (
+        <div className="modal-overlay" onClick={() => setMostraConfermaLogout(false)}>
+          <div className="modal-box" onClick={e => e.stopPropagation()}>
+            <h2 className="modal-titolo">Conferma logout</h2>
+            <p style={{ textAlign: 'center', color: '#5a4a3a', margin: '0.5rem 0 1.2rem' }}>
+              Sei sicuro di voler uscire dalla modalità amministratore?
+            </p>
+            <div className="modal-bottoni">
+              <button className="modal-btn-annulla" onClick={() => setMostraConfermaLogout(false)}>Annulla</button>
+              <button className="modal-btn-accedi" onClick={() => { onLogout(); setMostraConfermaLogout(false) }}>Logout</button>
+            </div>
+          </div>
+        </div>
+      )}
     </footer>
   )
 }

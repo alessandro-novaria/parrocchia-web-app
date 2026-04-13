@@ -225,63 +225,65 @@ function Opere() {
               )}
             </div>
 
-            {/* Riquadro con le info principali */}
-            <div className="riquadro-info">
-              <h3 className="riquadro-titolo">Informazioni sull'opera</h3>
-              {isEditMode ? (
-                <>
+            {/* Riquadro con le info principali — visibile solo in modifica o se ci sono dati */}
+            {(isEditMode || opera.info.length > 0) && (
+              <div className="riquadro-info">
+                <h3 className="riquadro-titolo">Informazioni sull'opera</h3>
+                {isEditMode ? (
+                  <>
+                    <table className="tabella-info">
+                      <tbody>
+                        {formInfo.map((riga, i) => (
+                          <tr key={i}>
+                            <td className="info-etichetta">
+                              <input
+                                className="form-opera-info-input"
+                                placeholder="Nome (es. Autore)"
+                                value={riga.nome}
+                                onChange={e => aggiornaInfo(i, 'nome', e.target.value)}
+                              />
+                            </td>
+                            <td className="info-valore">
+                              <input
+                                className="form-opera-info-input"
+                                placeholder="Valore"
+                                value={riga.valore}
+                                onChange={e => aggiornaInfo(i, 'valore', e.target.value)}
+                              />
+                            </td>
+                            <td style={{ width: '32px', verticalAlign: 'middle' }}>
+                              <button className="form-opera-rimuovi-info" onClick={() => rimuoviInfo(i)}>✕</button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                    <button className="form-opera-aggiungi-info" onClick={aggiungiInfo} title="Aggiungi campo">+</button>
+                    {/* Slug — campo tecnico */}
+                    <div className="form-opera-slug-area">
+                      <span>Slug URL:</span>
+                      <input
+                        className="form-opera-slug-input"
+                        value={formQrSlug}
+                        onChange={e => setFormQrSlug(e.target.value)}
+                        placeholder="es. cappella-san-benedetto"
+                      />
+                    </div>
+                  </>
+                ) : (
                   <table className="tabella-info">
                     <tbody>
-                      {formInfo.map((riga, i) => (
-                        <tr key={i}>
-                          <td className="info-etichetta">
-                            <input
-                              className="form-opera-info-input"
-                              placeholder="Nome (es. Autore)"
-                              value={riga.nome}
-                              onChange={e => aggiornaInfo(i, 'nome', e.target.value)}
-                            />
-                          </td>
-                          <td className="info-valore">
-                            <input
-                              className="form-opera-info-input"
-                              placeholder="Valore"
-                              value={riga.valore}
-                              onChange={e => aggiornaInfo(i, 'valore', e.target.value)}
-                            />
-                          </td>
-                          <td style={{ width: '32px', verticalAlign: 'middle' }}>
-                            <button className="form-opera-rimuovi-info" onClick={() => rimuoviInfo(i)}>✕</button>
-                          </td>
+                      {opera.info.map(i => (
+                        <tr key={i.id}>
+                          <td className="info-etichetta">{i.nome}</td>
+                          <td className="info-valore">{i.valore}</td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
-                  <button className="form-opera-aggiungi-info" onClick={aggiungiInfo} title="Aggiungi campo">+</button>
-                  {/* Slug — campo tecnico */}
-                  <div className="form-opera-slug-area">
-                    <span>Slug URL:</span>
-                    <input
-                      className="form-opera-slug-input"
-                      value={formQrSlug}
-                      onChange={e => setFormQrSlug(e.target.value)}
-                      placeholder="es. cappella-san-benedetto"
-                    />
-                  </div>
-                </>
-              ) : (
-                <table className="tabella-info">
-                  <tbody>
-                    {opera.info.map(i => (
-                      <tr key={i.id}>
-                        <td className="info-etichetta">{i.nome}</td>
-                        <td className="info-valore">{i.valore}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              )}
-            </div>
+                )}
+              </div>
+            )}
 
             {/* -------------------- AZIONI SALVA/ANNULLA -------------------- */}
             {isEditMode && (

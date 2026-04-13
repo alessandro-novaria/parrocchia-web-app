@@ -13,7 +13,9 @@
   z-index: 200;
 }
 
-.navbar-logo { flex-shrink: 0; }
+.navbar-logo {
+  flex-shrink: 0;
+}
 
 .navbar-logo-img {
   height: 150px;
@@ -61,14 +63,18 @@
   white-space: nowrap;
 }
 
-.navbar-voce-btn:hover { background-color: #f0ede8; }
+.navbar-voce-btn:hover {
+  background-color: #f0ede8;
+}
 
 .navbar-voce-btn.attiva {
-  background-color: #926d6d;
+  background-color: #7a5a5a;
   color: #fff;
 }
 
-.navbar-voce-btn.attiva:hover { background-color: #7a5a5a; }
+.navbar-voce-btn.attiva:hover {
+  background-color: #604848;
+}
 
 /* ---------- HAMBURGER RESPONSIVE ---------- */
 .navbar-hamburger {
@@ -106,7 +112,9 @@
   box-shadow: -4px 0 20px rgba(0, 0, 0, 0.1);
 }
 
-.menu-laterale.aperto { right: 0; }
+.menu-laterale.aperto {
+  right: 0;
+}
 
 .menu-chiudi {
   background: none;
@@ -133,7 +141,9 @@
   width: 100%;
 }
 
-.menu-voce:hover { background-color: #f0ede8; }
+.menu-voce:hover {
+  background-color: #f0ede8;
+}
 
 .menu-voce.attiva {
   background-color: #926d6d;
@@ -147,7 +157,17 @@
     gap: 0.75rem;
     padding: 0 1rem;
   }
-  .navbar-logo-img { height: 50px; }
-  .navbar-voci { display: none; }
-  .navbar-hamburger { display: flex; align-items: center; }
+
+  .navbar-logo-img {
+    height: 50px;
+  }
+
+  .navbar-voci {
+    display: none;
+  }
+
+  .navbar-hamburger {
+    display: flex;
+    align-items: center;
+  }
 }

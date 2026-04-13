@@ -170,19 +170,24 @@ app.post("/api/attivita", async (req, res) => {
 app.post("/api/login", async (req, res) => {
   const { username, password } = req.body;
 
-  const utente = await prisma.utente.findUnique({ where: { username } });
-  if (!utente) {
-    res.status(401).json({ errore: "Username non valido" });
-    return;
-  }
+  try {
+    const utente = await prisma.utente.findUnique({ where: { username } });
+    if (!utente) {
+      res.status(401).json({ errore: "Username non valido" });
+      return;
+    }
 
-  const passwordCorretta = await bcrypt.compare(password, utente.password_hash);
-  if (!passwordCorretta) {
-    res.status(401).json({ errore: "Password errata" });
-    return;
-  }
+    const passwordCorretta = await bcrypt.compare(password, utente.password_hash);
+    if (!passwordCorretta) {
+      res.status(401).json({ errore: "Password errata" });
+      return;
+    }
 
-  res.json({ ok: true, username: utente.username });
+    res.json({ ok: true, username: utente.username });
+  } catch (err) {
+    console.error("Errore login:", err);
+    res.status(503).json({ errore: "Errore del server, riprova" });
+  }
 });
 
 // Upload immagine opera

@@ -37,7 +37,10 @@
   background: #fff;
   outline: none;
 }
-.modal-campo:focus { border-color: #926d6d; }
+
+.modal-campo:focus {
+  border-color: #7a5a5a;
+}
 
 .modal-errore {
   margin: 0;
@@ -63,10 +66,13 @@
   font-size: 0.9rem;
   color: #555;
 }
-.modal-btn-annulla:hover { background: #f0ede8; }
+
+.modal-btn-annulla:hover {
+  background: #f0ede8;
+}
 
 .modal-btn-accedi {
-  background: #926d6d;
+  background: #7a5a5a;
   border: none;
   border-radius: 6px;
   padding: 0.45rem 1rem;
@@ -75,15 +81,18 @@
   font-size: 0.9rem;
   color: white;
 }
-.modal-btn-accedi:hover { background: #7a5a5a; }
+
+.modal-btn-accedi:hover {
+  background: #604848;
+}
 
 /* -------------------- MATITA ADMIN -------------------- */
 .matita-btn {
   position: fixed;
   bottom: 1.5rem;
   left: 1.5rem;
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   background: #f0ede8;
   border: none;
@@ -95,8 +104,14 @@
   z-index: 500;
   transition: background 0.2s;
 }
-.matita-btn:hover { background: #7a5a5a; }
-.matita-btn:hover svg { stroke: #f0ede8; }
+
+.matita-btn:hover {
+  background: #7a5a5a;
+}
+
+.matita-btn:hover svg {
+  stroke: #f0ede8;
+}
 
 /* -------------------- BOTTONE ELIMINA CARD -------------------- */
 .card-elimina-btn {
@@ -108,7 +123,7 @@
   border-radius: 50%;
   border: none;
   background: rgba(146, 109, 109, 0.15);
-  color: #926d6d;
+  color: #7a5a5a;
   font-size: 0.9rem;
   line-height: 1;
   cursor: pointer;
@@ -118,8 +133,9 @@
   z-index: 2;
   transition: background 0.15s, color 0.15s;
 }
+
 .card-elimina-btn:hover {
-  background: #926d6d;
+  background: #7a5a5a;
   color: white;
 }
 
@@ -141,7 +157,7 @@
   border-radius: 50%;
   border: none;
   background: rgba(146, 109, 109, 0.15);
-  color: #926d6d;
+  color: #7a5a5a;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -149,11 +165,15 @@
   z-index: 2;
   transition: background 0.15s, color 0.15s;
 }
+
 .card-modifica-btn:hover {
-  background: #926d6d;
+  background: #7a5a5a;
   color: white;
 }
-.card-modifica-btn svg { stroke: currentColor; }
+
+.card-modifica-btn svg {
+  stroke: currentColor;
+}
 
 /* -------------------- FORM OPERA -------------------- */
 .modal-box-grande {
@@ -197,13 +217,16 @@
 .modal-btn-rimuovi {
   background: none;
   border: none;
-  color: #926d6d;
+  color: #7a5a5a;
   cursor: pointer;
   font-size: 0.85rem;
   padding: 0.2rem 0.4rem;
   flex-shrink: 0;
 }
-.modal-btn-rimuovi:hover { color: #c0392b; }
+
+.modal-btn-rimuovi:hover {
+  color: #c0392b;
+}
 
 .modal-btn-aggiungi-info {
   background: none;
@@ -216,7 +239,11 @@
   color: #7a5a5a;
   width: fit-content;
 }
-.modal-btn-aggiungi-info:hover { border-color: #926d6d; background: #f8f5f0; }
+
+.modal-btn-aggiungi-info:hover {
+  border-color: #7a5a5a;
+  background: #f8f5f0;
+}
 
 /* -------------------- CONFERMA ELIMINA -------------------- */
 .conferma-overlay {
@@ -263,16 +290,22 @@
   font-size: 0.95rem;
   cursor: pointer;
 }
-.conferma-btn-no:hover { background: #f0ede8; }
+
+.conferma-btn-no:hover {
+  background: #f0ede8;
+}
 
 .conferma-btn-si {
   padding: 0.5rem 1.4rem;
   border-radius: 6px;
   border: none;
-  background: #926d6d;
+  background: #7a5a5a;
   color: white;
   font-family: inherit;
   font-size: 0.95rem;
   cursor: pointer;
 }
-.conferma-btn-si:hover { background: #7a5a5a; }
+
+.conferma-btn-si:hover {
+  background: #604848;
+}

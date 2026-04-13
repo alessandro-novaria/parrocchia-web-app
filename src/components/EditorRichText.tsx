@@ -152,6 +152,7 @@ function EditorRichText({ value, onChange, placeholder = 'Scrivi qui...', minHei
   const colorDropRef = useRef<HTMLDivElement>(null)
   const colorCustomRef = useRef<HTMLInputElement>(null)
   const [paletteAperta, setPaletteAperta] = useState(false)
+  const [, setTick] = useState(0)
 
   const editor = useEditor({
     extensions: [
@@ -166,6 +167,7 @@ function EditorRichText({ value, onChange, placeholder = 'Scrivi qui...', minHei
     ],
     content: value,
     onUpdate({ editor }) { onChange(editor.getHTML()) },
+    onTransaction() { setTick(t => t + 1) },
   })
 
   // Sincronizza valore esterno (es. fetch iniziale)
@@ -346,8 +348,19 @@ function EditorRichText({ value, onChange, placeholder = 'Scrivi qui...', minHei
                 <input
                   ref={colorCustomRef}
                   type="color"
-                  value={coloreCorrente}
-                  style={{ display: 'none' }}
+                  defaultValue={coloreCorrente}
+                  style={{
+                    position: 'fixed',
+                    top: '50%',
+                    left: '50%',
+                    opacity: 0,
+                    width: '1px',
+                    height: '1px',
+                    pointerEvents: 'none',
+                    border: 'none',
+                    padding: 0,
+                  }}
+                  onInput={e => editor.chain().focus().setColor((e.target as HTMLInputElement).value).run()}
                   onChange={e => editor.chain().focus().setColor(e.target.value).run()}
                 />
               </div>

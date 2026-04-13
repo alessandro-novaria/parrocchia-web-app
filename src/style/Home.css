@@ -16,7 +16,7 @@
 .home-hero-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to bottom, rgba(0,0,0,0.15), rgba(0,0,0,0.55));
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.55));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -36,18 +36,18 @@
   letter-spacing: 0.05em;
   margin: 0 0 0.5rem 0;
   line-height: 1.2;
-  text-shadow: 0 2px 8px rgba(0,0,0,0.4);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
 }
 
 .home-hero-luogo {
   font-size: 1rem;
-  color: rgba(255,255,255,0.8);
+  color: rgba(255, 255, 255, 0.8);
   font-style: italic;
   margin: 0 0 2rem 0;
 }
 
 .home-hero-btn {
-  background-color: #926d6d;
+  background-color: #7a5a5a;
   color: white;
   border: none;
   padding: 0.8rem 2.2rem;
@@ -57,7 +57,10 @@
   cursor: pointer;
   transition: background-color 0.2s;
 }
-.home-hero-btn:hover { background-color: #7a5a5a; }
+
+.home-hero-btn:hover {
+  background-color: #604848;
+}
 
 /* -------------------- DESCRIZIONE -------------------- */
 .home-contenuto {
@@ -87,7 +90,9 @@
   align-items: flex-start;
 }
 
-.home-orari { flex: 1; }
+.home-orari {
+  flex: 1;
+}
 
 .home-mappa {
   flex: 1;
@@ -129,7 +134,7 @@
   border-collapse: collapse;
 }
 
-.home-orari-tabella tr + tr td {
+.home-orari-tabella tr+tr td {
   border-top: 1px solid #e0dbd4;
 }
 
@@ -166,7 +171,10 @@
   text-decoration: none;
   align-self: flex-end;
 }
-.home-mappa-link:hover { text-decoration: underline; }
+
+.home-mappa-link:hover {
+  text-decoration: underline;
+}
 
 /* -------------------- FORM MODIFICA HERO -------------------- */
 .form-hero-titolo {
@@ -189,8 +197,14 @@
   padding: 0 0 0.3rem 0;
   box-sizing: border-box;
 }
-.form-hero-titolo::placeholder { color: rgba(255, 255, 255, 0.4); }
-.form-hero-titolo:focus { border-bottom-color: #c8a96e; }
+
+.form-hero-titolo::placeholder {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.form-hero-titolo:focus {
+  border-bottom-color: #c8a96e;
+}
 
 .form-hero-sottotitolo {
   font-size: 1rem;
@@ -208,8 +222,14 @@
   padding: 0 0 0.2rem 0;
   box-sizing: border-box;
 }
-.form-hero-sottotitolo::placeholder { color: rgba(255, 255, 255, 0.35); }
-.form-hero-sottotitolo:focus { border-bottom-color: #c8a96e; }
+
+.form-hero-sottotitolo::placeholder {
+  color: rgba(255, 255, 255, 0.35);
+}
+
+.form-hero-sottotitolo:focus {
+  border-bottom-color: #c8a96e;
+}
 
 .form-hero-bottone {
   background-color: rgba(146, 109, 109, 0.5);
@@ -223,13 +243,24 @@
   outline: none;
   cursor: text;
 }
-.form-hero-bottone::placeholder { color: rgba(255, 255, 255, 0.5); }
-.form-hero-bottone:focus { border-color: #c8a96e; }
+
+.form-hero-bottone::placeholder {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.form-hero-bottone:focus {
+  border-color: #c8a96e;
+}
 
 /* -------------------- RESPONSIVE MOBILE -------------------- */
 @media (max-width: 767px) {
-  .form-hero-titolo { font-size: 1.6rem; }
-  .home-hero-titolo { font-size: 1.6rem; }
+  .form-hero-titolo {
+    font-size: 1.6rem;
+  }
+
+  .home-hero-titolo {
+    font-size: 1.6rem;
+  }
 
   .home-info-sezione {
     flex-direction: column;
@@ -237,5 +268,7 @@
     gap: 2rem;
   }
 
-  .home-mappa-iframe { height: 280px; }
+  .home-mappa-iframe {
+    height: 280px;
+  }
 }

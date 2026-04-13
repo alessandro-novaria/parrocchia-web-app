@@ -1,7 +1,11 @@
 /* -------------------- LAYOUT OPERA + CHAT -------------------- */
-.layout-contenitore { width: 100%; }
+.layout-contenitore {
+  width: 100%;
+}
 
-.resize-handle { display: none; }
+.resize-handle {
+  display: none;
+}
 
 @media (min-width: 768px) {
   .layout-contenitore.chat-aperta {
@@ -29,7 +33,9 @@
   }
 
   .resize-handle:hover,
-  .resize-handle.dragging { background-color: #926d6d; }
+  .resize-handle.dragging {
+    background-color: #926d6d;
+  }
 
   .layout-contenitore.chat-aperta .pannello-chat {
     position: relative;
@@ -61,7 +67,9 @@
   min-height: 100vh;
 }
 
-.intestazione { margin-bottom: 1rem; }
+.intestazione {
+  margin-bottom: 1rem;
+}
 
 .titolo-opera {
   font-family: 'Cinzel', Georgia, serif;
@@ -86,7 +94,9 @@
   margin: 1.2rem 0 1.8rem 0;
 }
 
-.corpo { margin-bottom: 2rem; }
+.corpo {
+  margin-bottom: 2rem;
+}
 
 .immagine-opera {
   width: 100%;
@@ -128,9 +138,9 @@
 /* -------------------- RIQUADRO INFO -------------------- */
 .riquadro-info {
   background-color: #f0ede8;
-  border-left: 4px solid #926d6d;
+  border-left: 4px solid #7a5a5a;
   border-radius: 6px;
-  color: #926d6d;
+  color: #7a5a5a;
   padding: 1.2rem 1.5rem;
   margin-top: 2rem;
 }
@@ -140,7 +150,7 @@
   font-weight: bold;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: #926d6d;
+  color: #7a5a5a;
   margin: 0 0 1rem 0;
 }
 
@@ -149,7 +159,9 @@
   border-collapse: collapse;
 }
 
-.tabella-info tr + tr td { border-top: 1px solid #aca69c; }
+.tabella-info tr+tr td {
+  border-top: 1px solid #aca69c;
+}
 
 .info-etichetta {
   font-size: 0.88rem;
@@ -199,10 +211,10 @@
   position: fixed;
   bottom: 1.5rem;
   right: 1.5rem;
-  width: 56px;
-  height: 56px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  background-color: #926d6d;
+  background-color: #7a5a5a;
   color: white;
   font-size: 1.5rem;
   border: none;
@@ -233,7 +245,7 @@
   justify-content: space-between;
   align-items: center;
   padding: 0.9rem 1.2rem;
-  background-color: #926d6d;
+  background-color: #7a5a5a;
   padding-top: calc(80px + 2rem);
   color: white;
   font-family: 'Cinzel', Georgia, serif;
@@ -274,13 +286,16 @@
   background-color: white;
   outline: none;
 }
-.chat-input:focus { border-color: #926d6d; }
+
+.chat-input:focus {
+  border-color: #7a5a5a;
+}
 
 .chat-invia {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background-color: #926d6d;
+  background-color: #7a5a5a;
   border: none;
   cursor: pointer;
   display: flex;
@@ -310,6 +325,7 @@
   color: #353535;
   cursor: pointer;
 }
+
 .chat-domanda-btn:hover {
   border-color: #926d6d;
   background-color: #f0ede8;
@@ -357,8 +373,14 @@
   padding: 0 0 0.2rem 0;
   box-sizing: border-box;
 }
-.form-opera-titolo::placeholder { color: #ccc; }
-.form-opera-titolo:focus { border-bottom-color: #926d6d; }
+
+.form-opera-titolo::placeholder {
+  color: #ccc;
+}
+
+.form-opera-titolo:focus {
+  border-bottom-color: #926d6d;
+}
 
 /* Sottotitolo editabile */
 .form-opera-sottotitolo {
@@ -374,8 +396,14 @@
   padding: 0 0 0.2rem 0;
   box-sizing: border-box;
 }
-.form-opera-sottotitolo::placeholder { color: #ccc; }
-.form-opera-sottotitolo:focus { border-bottom-color: #926d6d; }
+
+.form-opera-sottotitolo::placeholder {
+  color: #ccc;
+}
+
+.form-opera-sottotitolo:focus {
+  border-bottom-color: #926d6d;
+}
 
 /* Area immagine vuota — cliccabile per aprire il file picker */
 .form-opera-img-placeholder {
@@ -396,12 +424,25 @@
   background-color: #f8f5f0;
   transition: border-color 0.2s, color 0.2s;
 }
-.form-opera-img-placeholder p { margin: 0; }
-.form-opera-img-placeholder:hover { border-color: #926d6d; color: #926d6d; }
+
+.form-opera-img-placeholder p {
+  margin: 0;
+}
+
+.form-opera-img-placeholder:hover {
+  border-color: #926d6d;
+  color: #926d6d;
+}
 
 /* Immagine già inserita — mostra cursore pointer per permettere il cambio */
-.form-opera-img-cliccabile { cursor: pointer; transition: opacity 0.2s; }
-.form-opera-img-cliccabile:hover { opacity: 0.82; }
+.form-opera-img-cliccabile {
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.form-opera-img-cliccabile:hover {
+  opacity: 0.82;
+}
 
 /* Textarea descrizione */
 .form-opera-descrizione {
@@ -420,8 +461,14 @@
   box-sizing: border-box;
   margin: 0 0 2rem 0;
 }
-.form-opera-descrizione::placeholder { color: #ccc; }
-.form-opera-descrizione:focus { border-color: #926d6d; }
+
+.form-opera-descrizione::placeholder {
+  color: #ccc;
+}
+
+.form-opera-descrizione:focus {
+  border-color: #926d6d;
+}
 
 /* Input dentro le celle della tabella info */
 .form-opera-info-input {
@@ -435,8 +482,14 @@
   width: 100%;
   padding: 0;
 }
-.form-opera-info-input::placeholder { color: #bbb; }
-.form-opera-info-input:focus { border-bottom-color: #926d6d; }
+
+.form-opera-info-input::placeholder {
+  color: #bbb;
+}
+
+.form-opera-info-input:focus {
+  border-bottom-color: #926d6d;
+}
 
 /* Pulsante + per aggiungere una riga info */
 .form-opera-aggiungi-info {
@@ -455,7 +508,11 @@
   margin-top: 1rem;
   transition: background 0.15s;
 }
-.form-opera-aggiungi-info:hover { background: #926d6d; color: white; }
+
+.form-opera-aggiungi-info:hover {
+  background: #926d6d;
+  color: white;
+}
 
 /* Pulsante ✕ per rimuovere una riga info */
 .form-opera-rimuovi-info {
@@ -467,7 +524,10 @@
   padding: 0.2rem 0.3rem;
   line-height: 1;
 }
-.form-opera-rimuovi-info:hover { color: #c0392b; }
+
+.form-opera-rimuovi-info:hover {
+  color: #c0392b;
+}
 
 /* Sezione slug URL (campo tecnico, piccolo, sotto tutto) */
 .form-opera-slug-area {
@@ -479,6 +539,7 @@
   color: #aaa;
   font-family: Georgia, serif;
 }
+
 .form-opera-slug-input {
   border: 1px dashed #c9c4bc;
   border-radius: 4px;
@@ -490,7 +551,10 @@
   flex: 1;
   font-family: monospace;
 }
-.form-opera-slug-input:focus { border-color: #926d6d; }
+
+.form-opera-slug-input:focus {
+  border-color: #926d6d;
+}
 
 /* Pulsanti Annulla / Salva in fondo alla pagina */
 .form-opera-azioni {
@@ -505,9 +569,13 @@
 
 /* -------------------- RESPONSIVE MOBILE -------------------- */
 @media (max-width: 767px) {
-  .pagina-opera { padding-top: calc(64px + 1.5rem); }
+  .pagina-opera {
+    padding-top: calc(64px + 1.5rem);
+  }
 
-  .titolo-opera { font-size: 1.6rem; }
+  .titolo-opera {
+    font-size: 1.6rem;
+  }
 
   .pannello-chat {
     inset: 0;
@@ -519,7 +587,9 @@
     border-radius: 16px;
   }
 
-  .chat-intestazione { padding-top: 1rem; }
+  .chat-intestazione {
+    padding-top: 1rem;
+  }
 
   .bottone-chat {
     bottom: calc(1.5rem + env(safe-area-inset-bottom, 20px));

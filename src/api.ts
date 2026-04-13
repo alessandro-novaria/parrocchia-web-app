@@ -134,13 +134,20 @@ export interface OperaInput {
 
 // -------------------- Funzioni di scrittura (admin) --------------------
 // Login amministratore
-export async function loginAdmin(username: string, password: string): Promise<boolean> {
-  const res = await fetch(`${BASE}/api/login`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username, password })
-  })
-  return res.ok
+// Ritorna 'ok', 'credenziali' (401) o 'errore' (rete/server)
+export async function loginAdmin(username: string, password: string): Promise<'ok' | 'credenziali' | 'errore'> {
+  try {
+    const res = await fetch(`${BASE}/api/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password })
+    })
+    if (res.ok) return 'ok'
+    if (res.status === 401) return 'credenziali'
+    return 'errore'
+  } catch {
+    return 'errore'
+  }
 }
 
 // Elimina un'opera per id
