@@ -239,3 +239,48 @@ export async function modificaAttivita(id: number, dati: AttivitaInput): Promise
   })
   return res.json()
 }
+
+// -------------------- Orari CRUD (admin) --------------------
+export async function creaCardOrario(dati: { titolo: string; ordine: number }): Promise<CardOrario> {
+  const res = await fetch(`${BASE}/api/card-orario`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(dati)
+  })
+  return res.json()
+}
+
+export async function modificaCardOrario(id: number, dati: { titolo: string }): Promise<CardOrario> {
+  const res = await fetch(`${BASE}/api/card-orario/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(dati)
+  })
+  return res.json()
+}
+
+export async function eliminaCardOrario(id: number): Promise<void> {
+  await fetch(`${BASE}/api/card-orario/${id}`, { method: 'DELETE' })
+}
+
+export async function creaRigaOrario(dati: { card_id: number; nome: string; fascia_oraria: string; ordine: number }): Promise<RigaOrario> {
+  const res = await fetch(`${BASE}/api/riga-orario`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(dati)
+  })
+  return res.json()
+}
+
+export async function modificaRigaOrario(id: number, dati: { nome: string; fascia_oraria: string }): Promise<RigaOrario> {
+  const res = await fetch(`${BASE}/api/riga-orario/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(dati)
+  })
+  return res.json()
+}
+
+export async function eliminaRigaOrario(id: number): Promise<void> {
+  await fetch(`${BASE}/api/riga-orario/${id}`, { method: 'DELETE' })
+}

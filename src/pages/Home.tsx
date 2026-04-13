@@ -4,7 +4,7 @@ import '../style/Home.css'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import EditorRichText from '../components/EditorRichText'
-import { fetchHero, fetchOrari, modificaHero } from '../api'
+import { fetchHero, fetchOrari, modificaHero, modificaCardOrario, eliminaCardOrario, creaCardOrario, modificaRigaOrario, eliminaRigaOrario, creaRigaOrario } from '../api'
 import type { Hero, CardOrario } from '../api'
 import { useAdmin } from '../AdminContext'
 
@@ -49,6 +49,59 @@ function Home() {
     if (!file) return
     setFormFileImmagine(file)
     setFormAnteprima(URL.createObjectURL(file))
+  }
+
+  // -------------------- Orari CRUD --------------------
+  function updateCardTitolo(cardId: number, titolo: string) {
+    setOrari(prev => prev.map(c => c.id === cardId ? { ...c, titolo } : c))
+  }
+
+  function updateRigaNome(cardId: number, rigaId: number, nome: string) {
+    setOrari(prev => prev.map(c => c.id === cardId ? {
+      ...c, righe: c.righe.map(r => r.id === rigaId ? { ...r, nome } : r)
+    } : c))
+  }
+
+  function updateRigaFascia(cardId: number, rigaId: number, fascia_oraria: string) {
+    setOrari(prev => prev.map(c => c.id === cardId ? {
+      ...c, righe: c.righe.map(r => r.id === rigaId ? { ...r, fascia_oraria } : r)
+    } : c))
+  }
+
+  async function salvaCardTitolo(cardId: number) {
+    const card = orari.find(c => c.id === cardId)
+    if (!card) return
+    await modificaCardOrario(cardId, { titolo: card.titolo })
+  }
+
+  async function salvaRiga(cardId: number, rigaId: number) {
+    const riga = orari.find(c => c.id === cardId)?.righe.find(r => r.id === rigaId)
+    if (!riga) return
+    await modificaRigaOrario(rigaId, { nome: riga.nome, fascia_oraria: riga.fascia_oraria })
+  }
+
+  async function aggiungiCard() {
+    const ordine = orari.length > 0 ? Math.max(...orari.map(c => c.ordine)) + 1 : 0
+    const nuova = await creaCardOrario({ titolo: 'Nuova categoria', ordine })
+    setOrari(prev => [...prev, nuova])
+  }
+
+  async function eliminaCardHandler(cardId: number) {
+    await eliminaCardOrario(cardId)
+    setOrari(prev => prev.filter(c => c.id !== cardId))
+  }
+
+  async function aggiungiRiga(cardId: number) {
+    const card = orari.find(c => c.id === cardId)
+    if (!card) return
+    const ordine = card.righe.length > 0 ? Math.max(...card.righe.map(r => r.ordine)) + 1 : 0
+    const nuova = await creaRigaOrario({ card_id: cardId, nome: '', fascia_oraria: '', ordine })
+    setOrari(prev => prev.map(c => c.id === cardId ? { ...c, righe: [...c.righe, nuova] } : c))
+  }
+
+  async function eliminaRigaHandler(cardId: number, rigaId: number) {
+    await eliminaRigaOrario(rigaId)
+    setOrari(prev => prev.map(c => c.id === cardId ? { ...c, righe: c.righe.filter(r => r.id !== rigaId) } : c))
   }
 
   async function salva() {
@@ -97,9 +150,7 @@ function Home() {
         <img
           src={isEditMode ? formAnteprima : (hero?.immagine ?? '/img/internoTaggia.jpg')}
           alt="Interno della chiesa"
-          className={`home-hero-img${isEditMode ? ' form-opera-img-cliccabile' : ''}`}
-          onClick={isEditMode ? () => fileInputRef.current?.click() : undefined}
-          title={isEditMode ? 'Clicca per cambiare immagine' : undefined}
+          className="home-hero-img"
         />
         <div className="home-hero-overlay">
           {isEditMode ? (
@@ -133,6 +184,15 @@ function Home() {
             </>
           )}
         </div>
+        {/* Bottone cambia immagine — dopo l'overlay (z-index superiore) */}
+        {isEditMode && (
+          <button
+            className="hero-cambia-immagine-btn"
+            onClick={() => fileInputRef.current?.click()}
+          >
+            Cambia immagine
+          </button>
+        )}
       </div>
 
       {/* -------------------- DESCRIZIONE -------------------- */}
@@ -167,24 +227,86 @@ function Home() {
       <div className="home-info-sezione">
 
         {/* Colonna sinistra: orari */}
-        <div className="home-orari">
-          <h2 className="home-sezione-titolo">Orari</h2>
-          {orari.map(card => (
-            <div key={card.id}>
-              <h3 className="home-orari-categoria">{card.titolo}</h3>
-              <table className="home-orari-tabella">
-                <tbody>
-                  {card.righe.map(riga => (
-                    <tr key={riga.id}>
-                      <td className="home-orari-giorno">{riga.nome}</td>
-                      <td className="home-orari-ore">{riga.fascia_oraria}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ))}
-        </div>
+        {isEditMode ? (
+          <div className="home-orari">
+            <h2 className="home-sezione-titolo">Orari</h2>
+            {orari.map(card => (
+              <div key={card.id} className="orari-card-edit">
+                <div className="orari-card-intestazione">
+                  <input
+                    className="orari-card-titolo-input"
+                    value={card.titolo}
+                    onChange={e => updateCardTitolo(card.id, e.target.value)}
+                    onBlur={() => salvaCardTitolo(card.id)}
+                  />
+                  <button
+                    className="orari-elimina-btn"
+                    onClick={() => eliminaCardHandler(card.id)}
+                    title="Elimina categoria"
+                  >✕</button>
+                </div>
+                <table className="home-orari-tabella">
+                  <tbody>
+                    {card.righe.map(riga => (
+                      <tr key={riga.id}>
+                        <td className="home-orari-giorno">
+                          <input
+                            className="orari-riga-input"
+                            value={riga.nome}
+                            onChange={e => updateRigaNome(card.id, riga.id, e.target.value)}
+                            onBlur={() => salvaRiga(card.id, riga.id)}
+                            placeholder="Giorno / occasione"
+                          />
+                        </td>
+                        <td className="home-orari-ore">
+                          <input
+                            className="orari-riga-input"
+                            value={riga.fascia_oraria}
+                            onChange={e => updateRigaFascia(card.id, riga.id, e.target.value)}
+                            onBlur={() => salvaRiga(card.id, riga.id)}
+                            placeholder="Orario"
+                          />
+                        </td>
+                        <td style={{ width: '2rem' }}>
+                          <button
+                            className="orari-elimina-btn"
+                            onClick={() => eliminaRigaHandler(card.id, riga.id)}
+                            title="Elimina riga"
+                          >✕</button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <button className="orari-aggiungi-btn" onClick={() => aggiungiRiga(card.id)}>
+                  + Riga
+                </button>
+              </div>
+            ))}
+            <button className="orari-aggiungi-card-btn" onClick={aggiungiCard}>
+              + Categoria
+            </button>
+          </div>
+        ) : (
+          <div className="home-orari">
+            <h2 className="home-sezione-titolo">Orari</h2>
+            {orari.map(card => (
+              <div key={card.id}>
+                <h3 className="home-orari-categoria">{card.titolo}</h3>
+                <table className="home-orari-tabella">
+                  <tbody>
+                    {card.righe.map(riga => (
+                      <tr key={riga.id}>
+                        <td className="home-orari-giorno">{riga.nome}</td>
+                        <td className="home-orari-ore">{riga.fascia_oraria}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ))}
+          </div>
+        )}
 
         {/* Colonna destra: mappa */}
         <div className="home-mappa">

@@ -251,6 +251,56 @@ app.put("/api/opere/:id", async (req, res) => {
   res.json(opera)
 })
 
+// -------------------- ROUTE CARD ORARIO --------------------
+app.post("/api/card-orario", async (req, res) => {
+  const { titolo, ordine } = req.body
+  const card = await prisma.cardOrario.create({
+    data: { titolo, ordine },
+    include: { righe: { orderBy: { ordine: 'asc' } } }
+  })
+  res.json(card)
+})
+
+app.put("/api/card-orario/:id", async (req, res) => {
+  const id = Number(req.params.id)
+  const { titolo } = req.body
+  const card = await prisma.cardOrario.update({
+    where: { id },
+    data: { titolo },
+    include: { righe: { orderBy: { ordine: 'asc' } } }
+  })
+  res.json(card)
+})
+
+app.delete("/api/card-orario/:id", async (req, res) => {
+  await prisma.cardOrario.delete({ where: { id: Number(req.params.id) } })
+  res.json({ ok: true })
+})
+
+// -------------------- ROUTE RIGA ORARIO --------------------
+app.post("/api/riga-orario", async (req, res) => {
+  const { card_id, nome, fascia_oraria, ordine } = req.body
+  const riga = await prisma.rigaOrario.create({
+    data: { card_id, nome, fascia_oraria, ordine }
+  })
+  res.json(riga)
+})
+
+app.put("/api/riga-orario/:id", async (req, res) => {
+  const id = Number(req.params.id)
+  const { nome, fascia_oraria } = req.body
+  const riga = await prisma.rigaOrario.update({
+    where: { id },
+    data: { nome, fascia_oraria }
+  })
+  res.json(riga)
+})
+
+app.delete("/api/riga-orario/:id", async (req, res) => {
+  await prisma.rigaOrario.delete({ where: { id: Number(req.params.id) } })
+  res.json({ ok: true })
+})
+
 // -------------------- AVVIO --------------------
 app.listen(PORT, () => {
   console.log(`Server avviato su http://localhost:${PORT}`);

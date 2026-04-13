@@ -252,6 +252,131 @@
   border-color: #c8a96e;
 }
 
+/* -------------------- BOTTONE CAMBIA IMMAGINE HERO -------------------- */
+.hero-cambia-immagine-btn {
+  position: absolute;
+  top: 160px; /* sotto la navbar (~150px) */
+  right: 1.5rem;
+  background: rgba(0, 0, 0, 0.5);
+  color: white;
+  border: 1.5px dashed rgba(255, 255, 255, 0.65);
+  border-radius: 8px;
+  padding: 0.5rem 1rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+  font-family: Georgia, serif;
+  z-index: 2;
+  transition: background 0.2s;
+}
+
+.hero-cambia-immagine-btn:hover {
+  background: rgba(0, 0, 0, 0.7);
+}
+
+/* -------------------- ORARI EDIT MODE -------------------- */
+.orari-card-edit {
+  margin-bottom: 1.5rem;
+}
+
+.orari-card-intestazione {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1.4rem 0 0.5rem 0;
+}
+
+.orari-card-titolo-input {
+  font-size: 0.85rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: #926d6d;
+  font-family: Georgia, serif;
+  border: none;
+  border-bottom: 1px dashed #c9c4bc;
+  background: transparent;
+  outline: none;
+  flex: 1;
+  padding: 0 0 0.2rem 0;
+}
+
+.orari-card-titolo-input:focus {
+  border-bottom-color: #926d6d;
+}
+
+.orari-riga-input {
+  border: none;
+  border-bottom: 1px dashed transparent;
+  background: transparent;
+  outline: none;
+  font-family: Georgia, serif;
+  font-size: inherit;
+  color: inherit;
+  width: 100%;
+  padding: 0;
+}
+
+.orari-riga-input::placeholder {
+  color: #bbb;
+}
+
+.orari-riga-input:focus {
+  border-bottom-color: #c9c4bc;
+}
+
+.orari-elimina-btn {
+  background: none;
+  border: none;
+  color: #ccc;
+  cursor: pointer;
+  font-size: 0.75rem;
+  padding: 0.2rem 0.3rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.orari-elimina-btn:hover {
+  color: #c0392b;
+}
+
+.orari-aggiungi-btn {
+  background: none;
+  border: 1px dashed #c9c4bc;
+  border-radius: 4px;
+  color: #926d6d;
+  font-size: 0.8rem;
+  font-family: Georgia, serif;
+  padding: 0.3rem 0.7rem;
+  cursor: pointer;
+  margin-top: 0.5rem;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.orari-aggiungi-btn:hover {
+  border-color: #926d6d;
+  background: #f5f0eb;
+}
+
+.orari-aggiungi-card-btn {
+  display: block;
+  width: 100%;
+  background: none;
+  border: 1.5px dashed #c9c4bc;
+  border-radius: 6px;
+  color: #926d6d;
+  font-size: 0.88rem;
+  font-family: Georgia, serif;
+  padding: 0.6rem;
+  cursor: pointer;
+  margin-top: 1.5rem;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.orari-aggiungi-card-btn:hover {
+  border-color: #926d6d;
+  background: #f5f0eb;
+}
+
 /* -------------------- RESPONSIVE MOBILE -------------------- */
 @media (max-width: 767px) {
   .form-hero-titolo {
