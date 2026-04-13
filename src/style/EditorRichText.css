@@ -3,69 +3,127 @@
    ============================================================ */
 
 .rich-editor {
-  border: 1px dashed #c8a96e;
-  border-radius: 4px;
+  border: 1px solid #c8a96e;
+  border-radius: 6px;
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.04);
+  background: #fff;
   width: 100%;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
 }
 
 /* ---- Toolbar ---- */
 .rich-editor-toolbar {
   display: flex;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
   padding: 6px 10px;
-  border-bottom: 1px solid rgba(200, 169, 110, 0.35);
-  background: rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid #e8dfc8;
+  background: #faf7f2;
   flex-wrap: wrap;
+  min-height: 38px;
 }
 
-.rich-editor-toolbar button {
+/* Gruppo di bottoni nella toolbar */
+.re-group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+/* Separatore verticale */
+.re-sep {
+  width: 1px;
+  height: 20px;
+  background: #ddd3bb;
+  margin: 0 3px;
+  flex-shrink: 0;
+}
+
+/* Bottone generico toolbar */
+.re-btn {
   background: none;
   border: 1px solid transparent;
-  border-radius: 3px;
-  padding: 3px 8px;
+  border-radius: 4px;
+  padding: 4px 7px;
   cursor: pointer;
-  font-size: 0.8rem;
-  color: inherit;
+  font-size: 0.82rem;
+  color: #3a3028;
+  line-height: 1;
   min-width: 28px;
-  line-height: 1.4;
-  transition: background 0.15s, border-color 0.15s;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.12s, border-color 0.12s;
+  flex-shrink: 0;
 }
 
-.rich-editor-toolbar button:hover {
-  background: rgba(200, 169, 110, 0.2);
+.re-btn:hover {
+  background: rgba(200, 169, 110, 0.18);
   border-color: #c8a96e;
 }
 
-.rich-editor-toolbar button.active {
+.re-btn.active {
   background: #c8a96e;
   color: #fff;
+  border-color: #b8955a;
+}
+
+/* Select font */
+.re-select {
+  height: 28px;
+  padding: 0 6px;
+  border: 1px solid #d4c8a8;
+  border-radius: 4px;
+  background: #fff;
+  font-size: 0.8rem;
+  color: #3a3028;
+  cursor: pointer;
+  outline: none;
+  max-width: 110px;
+  transition: border-color 0.12s;
+}
+
+.re-select:hover,
+.re-select:focus {
   border-color: #c8a96e;
 }
 
-.rich-editor-sep {
-  width: 1px;
-  height: 18px;
-  background: rgba(200, 169, 110, 0.4);
-  margin: 0 4px;
-  flex-shrink: 0;
+/* Bottone colore: lettera A + swatch sotto */
+.re-color-btn {
+  flex-direction: column;
+  gap: 1px;
+  padding: 3px 6px;
+  min-width: 28px;
+}
+
+.re-color-letter {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #3a3028;
+  line-height: 1;
+}
+
+.re-color-swatch {
+  width: 18px;
+  height: 4px;
+  border-radius: 2px;
+  display: block;
 }
 
 /* ---- Area contenuto ProseMirror ---- */
 .rich-editor .ProseMirror {
-  padding: 10px 14px;
+  padding: 12px 16px;
   min-height: var(--rich-min-height, 140px);
   outline: none;
   font-family: inherit;
   font-size: inherit;
-  line-height: 1.7;
+  line-height: 1.75;
   color: inherit;
 }
 
 .rich-editor .ProseMirror p {
-  margin: 0 0 0.5em;
+  margin: 0 0 0.55em;
 }
 
 .rich-editor .ProseMirror p:last-child {
@@ -73,26 +131,93 @@
 }
 
 .rich-editor .ProseMirror h2 {
-  margin: 0.9em 0 0.4em;
-  font-size: 1.2em;
+  margin: 1em 0 0.4em;
+  font-size: 1.22em;
+  font-weight: 600;
 }
 
 .rich-editor .ProseMirror h3 {
-  margin: 0.8em 0 0.35em;
-  font-size: 1.05em;
+  margin: 0.9em 0 0.35em;
+  font-size: 1.07em;
+  font-weight: 600;
 }
 
 .rich-editor .ProseMirror ul,
 .rich-editor .ProseMirror ol {
-  padding-left: 1.5em;
-  margin: 0.3em 0 0.5em;
+  padding-left: 1.6em;
+  margin: 0.3em 0 0.6em;
+}
+
+.rich-editor .ProseMirror li {
+  margin-bottom: 0.15em;
+}
+
+/* Clearfix per immagini con float */
+.rich-editor .ProseMirror::after {
+  content: '';
+  display: table;
+  clear: both;
 }
 
 /* Placeholder */
 .rich-editor .ProseMirror p.is-editor-empty:first-child::before {
   content: attr(data-placeholder);
   float: left;
-  color: rgba(150, 130, 110, 0.6);
+  color: rgba(130, 110, 85, 0.5);
   pointer-events: none;
   height: 0;
+}
+
+/* ---- NodeView immagine ---- */
+.img-node-wrap {
+  position: relative;
+  display: block;
+  line-height: 0;
+  border-radius: 3px;
+  transition: outline 0.1s;
+}
+
+.img-node-wrap.selected {
+  outline: 2px solid #c8a96e;
+  outline-offset: 1px;
+}
+
+/* Pulsante elimina (in alto a destra) */
+.img-node-delete {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 22px;
+  height: 22px;
+  background: rgba(20, 10, 0, 0.6);
+  color: #fff;
+  border: none;
+  border-radius: 50%;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  z-index: 10;
+  transition: background 0.12s;
+}
+
+.img-node-delete:hover {
+  background: rgba(180, 40, 20, 0.85);
+}
+
+/* Handle ridimensionamento (in basso a destra) */
+.img-node-resize {
+  position: absolute;
+  bottom: 3px;
+  right: 3px;
+  width: 13px;
+  height: 13px;
+  background: #c8a96e;
+  border: 2px solid #fff;
+  border-radius: 2px;
+  cursor: nwse-resize;
+  z-index: 10;
 }
