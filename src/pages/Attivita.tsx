@@ -4,23 +4,110 @@ import '../style/Attivita.css'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import CardAttivita from '../components/CardAttivita'
-import { fetchAttivita, fetchPaginaAttivita } from '../api'
+import EditorRichText from '../components/EditorRichText'
+import { fetchAttivita, fetchPaginaAttivita, modificaPaginaAttivita, creaAttivita, modificaAttivita } from '../api'
 import type { Attivita as AttivitaType, PaginaAttivita } from '../api'
 import { useAdmin } from '../AdminContext'
 
 function Attivita() {
-  // Per vedere se l'utente è loggato e mostrare i pulsanti di modifica
-  const { isAdmin } = useAdmin()
+  const { isAdmin, isEditMode, setIsEditMode } = useAdmin()
 
-  // Stato locale per le attività e i dati della pagina (titolo, sottotitolo)
   const [attivita, setAttivita] = useState<AttivitaType[]>([])
   const [pagina, setPagina] = useState<PaginaAttivita | null>(null)
 
-  // Carico titolo, sottotitolo e card delle attività
+  // Campi form header (usati solo in modalità modifica)
+  const [formTitoloP, setFormTitoloP] = useState('')
+  const [formSottotitoloP, setFormSottotitoloP] = useState('')
+  const [caricamento, setCaricamento] = useState(false)
+
+  // Stato modal aggiungi/modifica attività
+  const [modalAperto, setModalAperto] = useState(false)
+  const [attivitaInModifica, setAttivitaInModifica] = useState<AttivitaType | null>(null)
+  const [formTitolo, setFormTitolo] = useState('')
+  const [formQuando, setFormQuando] = useState('')
+  const [formTarget, setFormTarget] = useState('')
+  const [formDescrizione, setFormDescrizione] = useState('')
+  const [formErrore, setFormErrore] = useState('')
+  const [formCaricamento, setFormCaricamento] = useState(false)
+
   useEffect(() => {
     fetchAttivita().then(setAttivita)
-    fetchPaginaAttivita().then(setPagina)
+    fetchPaginaAttivita().then(p => {
+      if (!p) return
+      setPagina(p)
+      setFormTitoloP(p.titolo)
+      setFormSottotitoloP(p.sottotitolo)
+    })
   }, [])
+
+  // Quando si entra in modalità modifica, sincronizza i campi header
+  useEffect(() => {
+    if (isEditMode && pagina) {
+      setFormTitoloP(pagina.titolo)
+      setFormSottotitoloP(pagina.sottotitolo)
+    }
+  }, [isEditMode])
+
+  // Apre il modal per modificare (att definita) o aggiungere (att undefined) un'attività
+  function apriModal(att?: AttivitaType) {
+    setAttivitaInModifica(att ?? null)
+    setFormTitolo(att?.titolo ?? '')
+    setFormQuando(att?.quando ?? '')
+    setFormTarget(att?.target ?? '')
+    setFormDescrizione(att?.descrizione ?? '')
+    setFormErrore('')
+    setModalAperto(true)
+  }
+
+  function chiudiModal() {
+    setModalAperto(false)
+    setAttivitaInModifica(null)
+  }
+
+  async function salvaAttivita() {
+    if (!formTitolo.trim()) {
+      setFormErrore('Il titolo è obbligatorio.')
+      return
+    }
+    setFormCaricamento(true)
+    setFormErrore('')
+    try {
+      const dati = {
+        titolo: formTitolo.trim(),
+        quando: formQuando.trim(),
+        target: formTarget.trim(),
+        descrizione: formDescrizione,
+        ordine: attivitaInModifica?.ordine ?? attivita.length,
+      }
+      if (attivitaInModifica) {
+        const aggiornata = await modificaAttivita(attivitaInModifica.id, dati)
+        setAttivita(prev => prev.map(a => a.id === aggiornata.id ? aggiornata : a))
+      } else {
+        const nuova = await creaAttivita(dati)
+        setAttivita(prev => [...prev, nuova])
+      }
+      chiudiModal()
+    } catch {
+      setFormErrore('Errore durante il salvataggio.')
+    } finally {
+      setFormCaricamento(false)
+    }
+  }
+
+  async function salvaHeader() {
+    if (!pagina) return
+    setCaricamento(true)
+    try {
+      const aggiornata = await modificaPaginaAttivita(pagina.id, {
+        titolo: formTitoloP.trim(),
+        sottotitolo: formSottotitoloP.trim(),
+      })
+      setPagina(aggiornata)
+      setIsEditMode(false)
+    } finally {
+      setCaricamento(false)
+    }
+  }
 
   return (
     <>
@@ -29,8 +116,27 @@ function Attivita() {
 
       {/* -------------------- INTESTAZIONE -------------------- */}
       <div className="chiesa-header">
-        <h1 className="chiesa-header-titolo">{pagina?.titolo}</h1>
-        <p className="chiesa-header-sottotitolo">{pagina?.sottotitolo}</p>
+        {isEditMode ? (
+          <>
+            <input
+              className="form-chiesa-titolo"
+              value={formTitoloP}
+              onChange={e => setFormTitoloP(e.target.value)}
+              placeholder="Titolo..."
+            />
+            <input
+              className="form-chiesa-sottotitolo"
+              value={formSottotitoloP}
+              onChange={e => setFormSottotitoloP(e.target.value)}
+              placeholder="Sottotitolo..."
+            />
+          </>
+        ) : (
+          <>
+            <h1 className="chiesa-header-titolo">{pagina?.titolo}</h1>
+            <p className="chiesa-header-sottotitolo">{pagina?.sottotitolo}</p>
+          </>
+        )}
       </div>
 
       {/* -------------------- CARDS -------------------- */}
@@ -42,14 +148,58 @@ function Attivita() {
             index={i}
             isAdmin={isAdmin}
             onEliminaAttivita={() => setAttivita(prev => prev.filter(a => a.id !== att.id))}
+            onModificaAttivita={isAdmin ? () => apriModal(att) : undefined}
           />
         ))}
         {isAdmin && (
-          <button className="attivita-card attivita-card-aggiungi">
+          <button className="attivita-card attivita-card-aggiungi" onClick={() => apriModal()}>
             <span className="card-aggiungi-plus">+</span>
           </button>
         )}
       </div>
+
+      {/* -------------------- AZIONI HEADER -------------------- */}
+      {isEditMode && (
+        <div className="form-opera-azioni" style={{ maxWidth: '900px', margin: '0 auto 3rem', padding: '1.2rem 1.5rem 0' }}>
+          <button className="modal-btn-annulla" onClick={() => setIsEditMode(false)}>Annulla</button>
+          <button className="modal-btn-accedi" onClick={salvaHeader} disabled={caricamento}>
+            {caricamento ? 'Salvataggio…' : 'Salva'}
+          </button>
+        </div>
+      )}
+
+      {/* -------------------- MODAL AGGIUNGI/MODIFICA ATTIVITÀ -------------------- */}
+      {modalAperto && (
+        <div className="modal-overlay" onClick={chiudiModal}>
+          <div className="attivita-card form-att-modal" onClick={e => e.stopPropagation()}>
+            <div className="attivita-card-corpo">
+              <input
+                className="form-att-titolo"
+                value={formTitolo}
+                onChange={e => setFormTitolo(e.target.value)}
+                placeholder="Titolo attività..."
+              />
+              <div className="attivita-card-meta">
+                <span>🗓 <input className="form-att-meta-input" value={formQuando} onChange={e => setFormQuando(e.target.value)} placeholder="Quando..." /></span>
+                <span>👤 <input className="form-att-meta-input" value={formTarget} onChange={e => setFormTarget(e.target.value)} placeholder="Per chi..." /></span>
+              </div>
+              <EditorRichText
+                value={formDescrizione}
+                onChange={setFormDescrizione}
+                placeholder="Descrizione..."
+                minHeight="100px"
+              />
+            </div>
+            {formErrore && <p className="modal-errore" style={{ padding: '0 2rem' }}>{formErrore}</p>}
+            <div className="form-opera-azioni" style={{ margin: 0, padding: '0.8rem 2rem 1.5rem', borderTop: '1px solid #e0dbd3' }}>
+              <button className="modal-btn-annulla" onClick={chiudiModal}>Annulla</button>
+              <button className="modal-btn-accedi" onClick={salvaAttivita} disabled={formCaricamento}>
+                {formCaricamento ? 'Salvataggio…' : 'Salva'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* -------------------- FOOTER -------------------- */}
       <Footer />

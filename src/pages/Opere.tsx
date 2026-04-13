@@ -3,10 +3,17 @@ import { useParams, useNavigate } from 'react-router-dom'
 import '../style/Opere.css'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
-import { fetchOpera, getInfo } from '../api'
+import EditorRichText from '../components/EditorRichText'
+import { fetchOpera, modificaOpera, getInfo } from '../api'
 import type { Opera } from '../api'
+import { useAdmin } from '../AdminContext'
 
-// Definisce la fomra del messaggio nella chat: chi lo manda e il testo
+const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3001'
+
+// Tipo per le righe della tabella info
+type InfoRow = { nome: string; valore: string }
+
+// Definisce la forma del messaggio nella chat: chi lo manda e il testo
 type Messaggio = { mittente: 'utente' | 'bot'; testo: string }
 
 const palliniSVG = [
@@ -16,11 +23,12 @@ const palliniSVG = [
 ]
 
 function Opere() {
-  // Lo slug dell'opera da mostrare, preso dall'URL
   const { slug } = useParams<{ slug: string }>()
   const navigate = useNavigate()
+  const { isEditMode, setIsEditMode } = useAdmin()
+  const fileInputRef = useRef<HTMLInputElement>(null)
 
-  // Stato dell'opera, della chat e dei messaggi
+  // Stato opera e chat
   const [opera, setOpera] = useState<Opera | null>(null)
   const [chatAperta, setChatAperta] = useState(false)
   const [chatLarghezza, setChatLarghezza] = useState(50)
@@ -30,9 +38,17 @@ function Opere() {
   const [visitati, setVisitati] = useState<Set<string>>(new Set())
   const fineMessaggi = useRef<HTMLDivElement>(null)
 
-  /* Carico i dati dell'opera quando cambia lo slug, puliso prima la chat, 
-  faccio la fetch, se l'opera non esiste ritorno la pagina chiesa, altrimenti 
-  salvo l'opera e la segno come visitata per i pallini sulla mappa */
+  // Campi form (usati solo in modalità modifica)
+  const [formTitolo, setFormTitolo] = useState('')
+  const [formSottotitolo, setFormSottotitolo] = useState('')
+  const [formDescrizione, setFormDescrizione] = useState('')
+  const [formQrSlug, setFormQrSlug] = useState('')
+  const [formInfo, setFormInfo] = useState<InfoRow[]>([])
+  const [formAnteprima, setFormAnteprima] = useState('')
+  const [formFileImmagine, setFormFileImmagine] = useState<File | null>(null)
+  const [caricamento, setCaricamento] = useState(false)
+
+  /* Carico i dati dell'opera quando cambia lo slug */
   useEffect(() => {
     if (!slug) return
     setMessaggi([])
@@ -45,6 +61,19 @@ function Opere() {
       }
     })
   }, [slug])
+
+  // Quando si entra in modalità modifica, pre-riempie il form con i dati correnti
+  useEffect(() => {
+    if (isEditMode && opera) {
+      setFormTitolo(opera.titolo)
+      setFormSottotitolo(opera.sottotitolo ?? '')
+      setFormDescrizione(opera.descrizione)
+      setFormQrSlug(opera.qr_slug)
+      setFormInfo(opera.info.map(i => ({ nome: i.nome, valore: i.valore })))
+      setFormAnteprima(opera.immagine)
+      setFormFileImmagine(null)
+    }
+  }, [isEditMode])
 
   // Scrolla in basso all'arrivo di un nuovo messaggio
   useEffect(() => {
@@ -68,8 +97,58 @@ function Opere() {
     }
   }, [isDragging])
 
+  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setFormFileImmagine(file)
+    setFormAnteprima(URL.createObjectURL(file))
+  }
+
+  function aggiungiInfo() {
+    setFormInfo(prev => [...prev, { nome: '', valore: '' }])
+  }
+
+  function rimuoviInfo(idx: number) {
+    setFormInfo(prev => prev.filter((_, i) => i !== idx))
+  }
+
+  function aggiornaInfo(idx: number, campo: 'nome' | 'valore', valore: string) {
+    setFormInfo(prev => prev.map((r, i) => i === idx ? { ...r, [campo]: valore } : r))
+  }
+
+  async function salva() {
+    if (!opera) return
+    setCaricamento(true)
+    try {
+      let immaginePath = opera.immagine
+      if (formFileImmagine) {
+        const fd = new FormData()
+        fd.append('immagine', formFileImmagine)
+        const res = await fetch(`${BASE_URL}/api/upload`, { method: 'POST', body: fd })
+        const data = await res.json()
+        immaginePath = data.path
+      }
+      const aggiornata = await modificaOpera(opera.id, {
+        titolo: formTitolo.trim(),
+        sottotitolo: formSottotitolo.trim() || null,
+        immagine: immaginePath,
+        descrizione: formDescrizione,
+        qr_slug: formQrSlug.trim(),
+        mappa_x: opera.mappa_x,
+        mappa_y: opera.mappa_y,
+        info: formInfo.filter(r => r.nome.trim()),
+      })
+      setOpera(aggiornata)
+      setIsEditMode(false)
+      // Se lo slug è cambiato, naviga al nuovo URL
+      if (aggiornata.qr_slug !== slug) navigate(`/opera/${aggiornata.qr_slug}`)
+    } finally {
+      setCaricamento(false)
+    }
+  }
+
   function invia(domanda: string, risposta?: string) {
-    const rispostaBot = risposta ?? "Risposta default generica"
+    const rispostaBot = risposta ?? 'Risposta default generica'
     setMessaggi(prev => [...prev, { mittente: 'utente', testo: domanda }, { mittente: 'bot', testo: rispostaBot }])
     setInputTesto('')
   }
@@ -88,59 +167,158 @@ function Opere() {
 
             {/* Titolo e sottotitolo */}
             <div className="intestazione">
-              <h1 className="titolo-opera">{opera.titolo}</h1>
-              <p className="sottotitolo">
-                {getInfo(opera, 'Periodo')} · {getInfo(opera, 'Autore')}
-              </p>
+              {isEditMode ? (
+                <>
+                  <input
+                    className="form-opera-titolo"
+                    placeholder="Titolo..."
+                    value={formTitolo}
+                    onChange={e => setFormTitolo(e.target.value)}
+                  />
+                  <input
+                    className="form-opera-sottotitolo"
+                    placeholder="Sottotitolo... (opzionale)"
+                    value={formSottotitolo}
+                    onChange={e => setFormSottotitolo(e.target.value)}
+                  />
+                </>
+              ) : (
+                <>
+                  <h1 className="titolo-opera">{opera.titolo}</h1>
+                  <p className="sottotitolo">
+                    {getInfo(opera, 'Periodo')} · {getInfo(opera, 'Autore')}
+                  </p>
+                </>
+              )}
             </div>
 
             <hr className="separatore" />
 
             {/* Descrizione e immagine */}
             <div className="corpo">
-              <img className="immagine-opera" src={opera.immagine} alt={opera.titolo} />
-              <div className="descrizione" dangerouslySetInnerHTML={{ __html: opera.descrizione }} />
+              {/* Input file nascosto per cambio immagine */}
+              {isEditMode && (
+                <input
+                  type="file"
+                  accept="image/*"
+                  ref={fileInputRef}
+                  style={{ display: 'none' }}
+                  onChange={handleFileChange}
+                />
+              )}
+              <img
+                className={`immagine-opera${isEditMode ? ' form-opera-img-cliccabile' : ''}`}
+                src={isEditMode ? formAnteprima : opera.immagine}
+                alt={opera.titolo}
+                onClick={isEditMode ? () => fileInputRef.current?.click() : undefined}
+                title={isEditMode ? 'Clicca per cambiare immagine' : undefined}
+              />
+              {isEditMode ? (
+                <EditorRichText
+                  value={formDescrizione}
+                  onChange={setFormDescrizione}
+                  placeholder="Descrizione..."
+                  minHeight="200px"
+                />
+              ) : (
+                <div className="descrizione" dangerouslySetInnerHTML={{ __html: opera.descrizione }} />
+              )}
             </div>
 
             {/* Riquadro con le info principali */}
             <div className="riquadro-info">
               <h3 className="riquadro-titolo">Informazioni sull'opera</h3>
-              <table className="tabella-info">
-                <tbody>
-                  {opera.info.map(i => (
-                    <tr key={i.id}>
-                      <td className="info-etichetta">{i.nome}</td>
-                      <td className="info-valore">{i.valore}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              {isEditMode ? (
+                <>
+                  <table className="tabella-info">
+                    <tbody>
+                      {formInfo.map((riga, i) => (
+                        <tr key={i}>
+                          <td className="info-etichetta">
+                            <input
+                              className="form-opera-info-input"
+                              placeholder="Nome (es. Autore)"
+                              value={riga.nome}
+                              onChange={e => aggiornaInfo(i, 'nome', e.target.value)}
+                            />
+                          </td>
+                          <td className="info-valore">
+                            <input
+                              className="form-opera-info-input"
+                              placeholder="Valore"
+                              value={riga.valore}
+                              onChange={e => aggiornaInfo(i, 'valore', e.target.value)}
+                            />
+                          </td>
+                          <td style={{ width: '32px', verticalAlign: 'middle' }}>
+                            <button className="form-opera-rimuovi-info" onClick={() => rimuoviInfo(i)}>✕</button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <button className="form-opera-aggiungi-info" onClick={aggiungiInfo} title="Aggiungi campo">+</button>
+                  {/* Slug — campo tecnico */}
+                  <div className="form-opera-slug-area">
+                    <span>Slug URL:</span>
+                    <input
+                      className="form-opera-slug-input"
+                      value={formQrSlug}
+                      onChange={e => setFormQrSlug(e.target.value)}
+                      placeholder="es. cappella-san-benedetto"
+                    />
+                  </div>
+                </>
+              ) : (
+                <table className="tabella-info">
+                  <tbody>
+                    {opera.info.map(i => (
+                      <tr key={i.id}>
+                        <td className="info-etichetta">{i.nome}</td>
+                        <td className="info-valore">{i.valore}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
             </div>
+
+            {/* -------------------- AZIONI SALVA/ANNULLA -------------------- */}
+            {isEditMode && (
+              <div className="form-opera-azioni">
+                <button className="modal-btn-annulla" onClick={() => setIsEditMode(false)}>Annulla</button>
+                <button className="modal-btn-accedi" onClick={salva} disabled={caricamento}>
+                  {caricamento ? 'Salvataggio…' : 'Salva'}
+                </button>
+              </div>
+            )}
 
             {/* -------------------- MAPPA -------------------- */}
-            <div className="mappa-contenitore">
-              <img className="mappa-immagine" src="/img/planimetria.png" alt="Planimetria della chiesa" />
-              <svg className="mappa-svg" viewBox="0 0 190 100" preserveAspectRatio="none">
-                <polyline points="109,25  109,75" fill="none" stroke="black" strokeWidth="0.6" />
-                <line x1="119" y1="50" x2="109" y2="50" stroke="black" strokeWidth="0.6" />
+            {!isEditMode && (
+              <div className="mappa-contenitore">
+                <img className="mappa-immagine" src="/img/planimetria.png" alt="Planimetria della chiesa" />
+                <svg className="mappa-svg" viewBox="0 0 190 100" preserveAspectRatio="none">
+                  <polyline points="109,25  109,75" fill="none" stroke="black" strokeWidth="0.6" />
+                  <line x1="119" y1="50" x2="109" y2="50" stroke="black" strokeWidth="0.6" />
 
-                {palliniSVG.map((p, i) => {
-                  const isAttivo = slug === p.slug
-                  const isVisitato = p.slug !== null && visitati.has(p.slug)
-                  const fill = (isAttivo || isVisitato) ? '#47de83' : 'white'
-                  return (
-                    <g
-                      key={i}
-                      style={{ cursor: p.slug ? 'pointer' : 'default' }}
-                      onClick={() => { if (p.slug) navigate(`/opera/${p.slug}`) }}
-                    >
-                      <circle cx={p.cx} cy={p.cy} r="2" fill={fill} stroke="black" strokeWidth="0.8" />
-                      {isAttivo && <circle cx={p.cx} cy={p.cy} r="0.85" fill="white" />}
-                    </g>
-                  )
-                })}
-              </svg>
-            </div>
+                  {palliniSVG.map((p, i) => {
+                    const isAttivo = slug === p.slug
+                    const isVisitato = p.slug !== null && visitati.has(p.slug)
+                    const fill = (isAttivo || isVisitato) ? '#47de83' : 'white'
+                    return (
+                      <g
+                        key={i}
+                        style={{ cursor: p.slug ? 'pointer' : 'default' }}
+                        onClick={() => { if (p.slug) navigate(`/opera/${p.slug}`) }}
+                      >
+                        <circle cx={p.cx} cy={p.cy} r="2" fill={fill} stroke="black" strokeWidth="0.8" />
+                        {isAttivo && <circle cx={p.cx} cy={p.cy} r="0.85" fill="white" />}
+                      </g>
+                    )
+                  })}
+                </svg>
+              </div>
+            )}
 
           </div>
 
@@ -205,7 +383,7 @@ function Opere() {
       </div>
 
       {/* Bottone chat (sempre visibile, fuori dal layout) */}
-      {!chatAperta && (
+      {!chatAperta && !isEditMode && (
         <button className="bottone-chat" onClick={() => setChatAperta(true)}>
           <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />

@@ -1,11 +1,10 @@
-import { useState, useEffect, useRef } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useState, useRef } from 'react'
+import { useNavigate } from 'react-router-dom'
 import '../style/Opere.css'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import EditorRichText from '../components/EditorRichText'
-import { fetchOpera, creaOpera, modificaOpera } from '../api'
-import type { Opera } from '../api'
+import { creaOpera } from '../api'
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3001'
 
@@ -22,37 +21,19 @@ function toSlug(str: string): string {
 }
 
 function PaginaFormOpera() {
-  // Se c'è uno slug nei parametri siamo in modalità modifica, altrimenti in aggiunta
-  const { slug } = useParams<{ slug?: string }>()
   const navigate = useNavigate()
   const fileInputRef = useRef<HTMLInputElement>(null)
 
-  const [opera, setOpera] = useState<Opera | null>(null)
   const [titolo, setTitolo] = useState('')
   const [sottotitolo, setSottotitolo] = useState('')
   const [descrizione, setDescrizione] = useState('')
   const [qrSlug, setQrSlug] = useState('')
   const [slugManuale, setSlugManuale] = useState(false)
-  const [anteprima, setAnteprima] = useState('')       // URL per mostrare l'immagine
+  const [anteprima, setAnteprima] = useState('')
   const [fileImmagine, setFileImmagine] = useState<File | null>(null)
   const [info, setInfo] = useState<InfoRow[]>([])
   const [errore, setErrore] = useState('')
   const [caricamento, setCaricamento] = useState(false)
-
-  // Carica l'opera esistente se siamo in modalità modifica
-  useEffect(() => {
-    if (!slug) return
-    fetchOpera(slug).then(op => {
-      if (!op) { navigate('/chiesa'); return }
-      setOpera(op)
-      setTitolo(op.titolo)
-      setSottotitolo(op.sottotitolo ?? '')
-      setDescrizione(op.descrizione)
-      setQrSlug(op.qr_slug)
-      setAnteprima(op.immagine)
-      setInfo(op.info.map(i => ({ nome: i.nome, valore: i.valore })))
-    })
-  }, [slug])
 
   // Aggiorna lo slug automaticamente dal titolo (a meno che l'utente non l'abbia toccato)
   function handleTitoloChange(val: string) {
@@ -96,9 +77,7 @@ function PaginaFormOpera() {
     setCaricamento(true)
     setErrore('')
     try {
-      let immaginePath = opera?.immagine ?? ''
-
-      // Se l'utente ha scelto un file nuovo, lo carico sul server
+      let immaginePath = ''
       if (fileImmagine) {
         const formData = new FormData()
         formData.append('immagine', fileImmagine)
@@ -106,24 +85,16 @@ function PaginaFormOpera() {
         const data = await res.json()
         immaginePath = data.path
       }
-
-      const dati = {
+      await creaOpera({
         titolo: titolo.trim(),
         sottotitolo: sottotitolo.trim() || null,
         immagine: immaginePath,
-        descrizione: descrizione.trim(),
+        descrizione,
         qr_slug: qrSlug.trim(),
-        mappa_x: opera?.mappa_x ?? null,
-        mappa_y: opera?.mappa_y ?? null,
+        mappa_x: null,
+        mappa_y: null,
         info: info.filter(r => r.nome.trim()),
-      }
-
-      if (opera) {
-        await modificaOpera(opera.id, dati)
-      } else {
-        await creaOpera(dati)
-      }
-
+      })
       navigate('/chiesa')
     } catch {
       setErrore('Errore durante il salvataggio.')
@@ -158,7 +129,6 @@ function PaginaFormOpera() {
 
         {/* -------------------- IMMAGINE -------------------- */}
         <div className="corpo">
-          {/* Input file nascosto — viene aperto dal click sull'area immagine */}
           <input
             type="file"
             accept="image/*"
@@ -228,7 +198,7 @@ function PaginaFormOpera() {
           <button className="form-opera-aggiungi-info" onClick={aggiungiInfo} title="Aggiungi campo">+</button>
         </div>
 
-        {/* -------------------- SLUG (campo tecnico, piccolo) -------------------- */}
+        {/* -------------------- SLUG -------------------- */}
         <div className="form-opera-slug-area">
           <span>Slug URL:</span>
           <input
