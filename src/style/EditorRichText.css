@@ -89,12 +89,21 @@
   border-color: #c8a96e;
 }
 
+/* Select dimensione font */
+.re-size-select {
+  max-width: 60px;
+}
+
 /* Bottone colore: lettera A + swatch sotto */
+.re-color-picker-wrap {
+  position: relative;
+}
+
 .re-color-btn {
   flex-direction: column;
   gap: 1px;
-  padding: 3px 6px;
-  min-width: 28px;
+  padding: 3px 7px;
+  min-width: 30px;
 }
 
 .re-color-letter {
@@ -109,6 +118,75 @@
   height: 4px;
   border-radius: 2px;
   display: block;
+}
+
+/* Dropdown palette colori */
+.re-color-drop {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #fff;
+  border: 1px solid #d4c8a8;
+  border-radius: 8px;
+  padding: 10px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.18);
+  z-index: 200;
+  min-width: 210px;
+}
+
+.re-color-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.re-color-row {
+  display: flex;
+  gap: 3px;
+}
+
+.re-color-cell {
+  width: 18px;
+  height: 18px;
+  border-radius: 3px;
+  border: 1px solid rgba(0,0,0,0.15);
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+  transition: transform 0.08s, box-shadow 0.08s;
+  position: relative;
+}
+
+.re-color-cell:hover {
+  transform: scale(1.3);
+  box-shadow: 0 1px 5px rgba(0,0,0,0.25);
+  z-index: 1;
+  border-color: rgba(0,0,0,0.4);
+}
+
+.re-color-custom {
+  margin-top: 8px;
+  border-top: 1px solid #ecdfc5;
+  padding-top: 7px;
+}
+
+.re-color-custom-btn {
+  width: 100%;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 5px 8px;
+  font-size: 0.78rem;
+  color: #4a3d28;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.12s;
+}
+
+.re-color-custom-btn:hover {
+  background: rgba(200, 169, 110, 0.15);
+  border-color: #c8a96e;
 }
 
 /* ---- Area contenuto ProseMirror ---- */
