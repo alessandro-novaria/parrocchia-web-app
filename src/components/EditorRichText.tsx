@@ -27,16 +27,16 @@ const SIZES = ['', '10', '12', '14', '16', '18', '20', '24', '28', '32', '36', '
 
 // Palette colori stile Word (7 righe × 10 colonne)
 const COLOR_PALETTE: string[][] = [
-  ['#000000','#404040','#595959','#7f7f7f','#a5a5a5','#bfbfbf','#d9d9d9','#ebebeb','#f5f5f5','#ffffff'],
-  ['#c00000','#ff0000','#ffc000','#ffff00','#92d050','#00b050','#00b0f0','#0070c0','#002060','#7030a0'],
-  ['#f4cccc','#fce5cd','#fff2cc','#d9ead3','#d0e0e3','#cfe2f3','#ead1dc','#d9d2e9','#c9daf8','#e6b8a2'],
-  ['#ea9999','#f9cb9c','#ffe599','#b6d7a8','#a2c4c9','#9fc5e8','#d5a6bd','#b4a7d6','#a4c2f4','#dd7e6b'],
-  ['#e06666','#f6b26b','#ffd966','#93c47d','#76a5af','#6fa8dc','#c27ba0','#8e7cc3','#6c9eec','#c9513c'],
-  ['#cc0000','#e69138','#f1c232','#6aa84f','#45818e','#3c78d8','#a64d79','#674ea7','#1155cc','#a61c00'],
-  ['#990000','#b45f06','#7f6000','#274e13','#0c343d','#1c4587','#4c1130','#20124d','#1b4f72','#660000'],
+  ['#000000', '#404040', '#595959', '#7f7f7f', '#a5a5a5', '#bfbfbf', '#d9d9d9', '#ebebeb', '#f5f5f5', '#ffffff'],
+  ['#c00000', '#ff0000', '#ffc000', '#ffff00', '#92d050', '#00b050', '#00b0f0', '#0070c0', '#002060', '#7030a0'],
+  ['#f4cccc', '#fce5cd', '#fff2cc', '#d9ead3', '#d0e0e3', '#cfe2f3', '#ead1dc', '#d9d2e9', '#c9daf8', '#e6b8a2'],
+  ['#ea9999', '#f9cb9c', '#ffe599', '#b6d7a8', '#a2c4c9', '#9fc5e8', '#d5a6bd', '#b4a7d6', '#a4c2f4', '#dd7e6b'],
+  ['#e06666', '#f6b26b', '#ffd966', '#93c47d', '#76a5af', '#6fa8dc', '#c27ba0', '#8e7cc3', '#6c9eec', '#c9513c'],
+  ['#cc0000', '#e69138', '#f1c232', '#6aa84f', '#45818e', '#3c78d8', '#a64d79', '#674ea7', '#1155cc', '#a61c00'],
+  ['#990000', '#b45f06', '#7f6000', '#274e13', '#0c343d', '#1c4587', '#4c1130', '#20124d', '#1b4f72', '#660000'],
 ]
 
-/* ---- Estensione Font Size ---- */
+// * Estensione per la dimensione del font
 const FontSize = Extension.create({
   name: 'fontSize',
   addOptions() { return { types: ['textStyle'] } },
@@ -105,7 +105,7 @@ function ImageNodeView({ node, updateAttributes, deleteNode, selected }: NodeVie
   )
 }
 
-/* ---- Estensione Image con align, width e NodeView ---- */
+// * Estensione per immagine con allineamento e dimensione personalizzabile
 const ImageAligned = Image.extend({
   addAttributes() {
     return {
@@ -154,6 +154,7 @@ function EditorRichText({ value, onChange, placeholder = 'Scrivi qui...', minHei
   const [paletteAperta, setPaletteAperta] = useState(false)
   const [, setTick] = useState(0)
 
+  // Inizializzo l'editor con le funzionalità della toolbar (grassetto, colori, font, immagini, ecc.)
   const editor = useEditor({
     extensions: [
       StarterKit,
@@ -195,7 +196,7 @@ function EditorRichText({ value, onChange, placeholder = 'Scrivi qui...', minHei
     fd.append('immagine', file)
     const res = await fetch(`${BASE_URL}/api/upload`, { method: 'POST', body: fd })
     const data = await res.json()
-    ;(editor?.chain().focus() as any).setImage({ src: data.path, align: 'center' }).run()
+      ; (editor?.chain().focus() as any).setImage({ src: data.path, align: 'center' }).run()
   }
 
   if (!editor) return null
@@ -253,12 +254,12 @@ function EditorRichText({ value, onChange, placeholder = 'Scrivi qui...', minHei
             onMouseDown={cmd(() => editor.chain().focus().toggleBulletList().run())}
           >
             <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
-              <circle cx="2" cy="3.5" r="1.4"/>
-              <rect x="5" y="2.5" width="9" height="2" rx="1"/>
-              <circle cx="2" cy="8" r="1.4"/>
-              <rect x="5" y="7" width="9" height="2" rx="1"/>
-              <circle cx="2" cy="12.5" r="1.4"/>
-              <rect x="5" y="11.5" width="9" height="2" rx="1"/>
+              <circle cx="2" cy="3.5" r="1.4" />
+              <rect x="5" y="2.5" width="9" height="2" rx="1" />
+              <circle cx="2" cy="8" r="1.4" />
+              <rect x="5" y="7" width="9" height="2" rx="1" />
+              <circle cx="2" cy="12.5" r="1.4" />
+              <rect x="5" y="11.5" width="9" height="2" rx="1" />
             </svg>
           </button>
           <button type="button" title="Lista numerata"
@@ -267,11 +268,11 @@ function EditorRichText({ value, onChange, placeholder = 'Scrivi qui...', minHei
           >
             <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
               <text x="0" y="5" fontSize="5.5" fontFamily="sans-serif">1.</text>
-              <rect x="6" y="2.5" width="8" height="2" rx="1"/>
+              <rect x="6" y="2.5" width="8" height="2" rx="1" />
               <text x="0" y="9.5" fontSize="5.5" fontFamily="sans-serif">2.</text>
-              <rect x="6" y="7" width="8" height="2" rx="1"/>
+              <rect x="6" y="7" width="8" height="2" rx="1" />
               <text x="0" y="14" fontSize="5.5" fontFamily="sans-serif">3.</text>
-              <rect x="6" y="11.5" width="8" height="2" rx="1"/>
+              <rect x="6" y="11.5" width="8" height="2" rx="1" />
             </svg>
           </button>
         </div>
@@ -376,9 +377,9 @@ function EditorRichText({ value, onChange, placeholder = 'Scrivi qui...', minHei
             onMouseDown={e => { e.preventDefault(); fileRef.current?.click() }}
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="3" y="3" width="18" height="18" rx="2"/>
-              <circle cx="8.5" cy="8.5" r="1.5"/>
-              <polyline points="21 15 16 10 5 21"/>
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <circle cx="8.5" cy="8.5" r="1.5" />
+              <polyline points="21 15 16 10 5 21" />
             </svg>
           </button>
 
@@ -388,31 +389,31 @@ function EditorRichText({ value, onChange, placeholder = 'Scrivi qui...', minHei
                 onMouseDown={cmd(() => editor.chain().focus().updateAttributes('image', { align: 'left' }).run())}
               >
                 <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
-                  <rect x="0" y="0" width="6" height="7" rx="1" opacity="0.8"/>
-                  <rect x="8" y="0.5" width="7" height="1.8" rx="0.7"/>
-                  <rect x="8" y="4" width="7" height="1.8" rx="0.7"/>
-                  <rect x="0" y="9" width="15" height="1.8" rx="0.7"/>
-                  <rect x="0" y="12.5" width="15" height="1.8" rx="0.7"/>
+                  <rect x="0" y="0" width="6" height="7" rx="1" opacity="0.8" />
+                  <rect x="8" y="0.5" width="7" height="1.8" rx="0.7" />
+                  <rect x="8" y="4" width="7" height="1.8" rx="0.7" />
+                  <rect x="0" y="9" width="15" height="1.8" rx="0.7" />
+                  <rect x="0" y="12.5" width="15" height="1.8" rx="0.7" />
                 </svg>
               </button>
               <button type="button" title="Centrata" className="re-btn"
                 onMouseDown={cmd(() => editor.chain().focus().updateAttributes('image', { align: 'center' }).run())}
               >
                 <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
-                  <rect x="3" y="0" width="10" height="7" rx="1" opacity="0.8"/>
-                  <rect x="0" y="9" width="15" height="1.8" rx="0.7"/>
-                  <rect x="0" y="12.5" width="15" height="1.8" rx="0.7"/>
+                  <rect x="3" y="0" width="10" height="7" rx="1" opacity="0.8" />
+                  <rect x="0" y="9" width="15" height="1.8" rx="0.7" />
+                  <rect x="0" y="12.5" width="15" height="1.8" rx="0.7" />
                 </svg>
               </button>
               <button type="button" title="Testo a sinistra" className="re-btn"
                 onMouseDown={cmd(() => editor.chain().focus().updateAttributes('image', { align: 'right' }).run())}
               >
                 <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
-                  <rect x="10" y="0" width="6" height="7" rx="1" opacity="0.8"/>
-                  <rect x="0" y="0.5" width="7" height="1.8" rx="0.7"/>
-                  <rect x="0" y="4" width="7" height="1.8" rx="0.7"/>
-                  <rect x="0" y="9" width="15" height="1.8" rx="0.7"/>
-                  <rect x="0" y="12.5" width="15" height="1.8" rx="0.7"/>
+                  <rect x="10" y="0" width="6" height="7" rx="1" opacity="0.8" />
+                  <rect x="0" y="0.5" width="7" height="1.8" rx="0.7" />
+                  <rect x="0" y="4" width="7" height="1.8" rx="0.7" />
+                  <rect x="0" y="9" width="15" height="1.8" rx="0.7" />
+                  <rect x="0" y="12.5" width="15" height="1.8" rx="0.7" />
                 </svg>
               </button>
             </>

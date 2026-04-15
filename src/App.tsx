@@ -9,14 +9,22 @@ import PaginaFormOpera from './pages/PaginaFormOpera'
 import { AdminContext, useAdmin } from './AdminContext'
 import { loginAdmin } from './api'
 
-/* Scrolla in cima ad ogni cambio di pagina */
+
+/**
+ * Scrolla in cima ad ogni cambio pagina
+ * @returns 
+ */
 function ScrollToTop() {
   const { pathname } = useLocation()
   useEffect(() => { window.scrollTo(0, 0) }, [pathname])
   return null
 }
 
-/* Pulsante matita admin — attiva la modalità modifica inline */
+/**
+ * Funzione per la matita per la modifica, visualizzabile solo 
+ * agli admin e solo su pagine che supportano la modifica inline
+ * @returns 
+ */
 function MatitaBtn() {
   const location = useLocation()
   const { isAdmin, isEditMode, setIsEditMode } = useAdmin()
@@ -42,7 +50,12 @@ function MatitaBtn() {
   )
 }
 
+/**
+ * PAGINA APP
+ * @returns 
+ */
 function App() {
+  // Stato per gestione autenticazione admin e modalità modifica
   const [isAdmin, setIsAdmin] = useState(() => localStorage.getItem('isAdmin') === '1')
   const [isEditMode, setIsEditMode] = useState(false)
   const [mostraLogin, setMostraLogin] = useState(false)
@@ -50,6 +63,7 @@ function App() {
   const [loginPassword, setLoginPassword] = useState('')
   const [loginErrore, setLoginErrore] = useState<'credenziali' | 'errore' | null>(null)
 
+  // Fetch login per accedere come admin
   async function handleLogin() {
     const esito = await loginAdmin(loginUtente, loginPassword)
     if (esito === 'ok') {
@@ -74,6 +88,7 @@ function App() {
     <AdminContext.Provider value={{ isAdmin, onApriAdmin: () => setMostraLogin(true), onLogout: handleLogout, isEditMode, setIsEditMode }}>
       <ScrollToTop />
 
+      {/* Definizione delle rotte principali dell'applicazione */}
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/chiesa" element={<Chiesa />} />
@@ -103,8 +118,8 @@ function App() {
               onChange={e => setLoginPassword(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter') handleLogin() }}
             />
-            {loginErrore === 'credenziali' && <p className="modal-errore">Credenziali non valide.</p>}
-            {loginErrore === 'errore' && <p className="modal-errore">Errore di connessione, riprova.</p>}
+            {loginErrore === 'credenziali' && <p className="modal-errore">Username o password errati</p>}
+            {loginErrore === 'errore' && <p className="modal-errore">Errore di connessione, riprova</p>}
             <div className="modal-bottoni">
               <button className="modal-btn-annulla" onClick={() => { setMostraLogin(false); setLoginErrore(null) }}>Annulla</button>
               <button className="modal-btn-accedi" onClick={handleLogin}>Accedi</button>

@@ -7,7 +7,8 @@ import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import bcrypt from "bcrypt";
 
-// -------------------- SETUP --------------------
+// * --------------------------------------------------------------------------------
+// * SETUP PRISMA 
 const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL! });
 const prisma = new PrismaClient({ adapter });
 
@@ -15,7 +16,7 @@ const prisma = new PrismaClient({ adapter });
 const app = express();
 const PORT = 3001;
 
-// Configurazione multer: salva le immagini caricate in public/img/
+// Salvo le immagini caricate in public/img/
 const storage = multer.diskStorage({
   destination: path.join(__dirname, "../public/img"),
   filename: (_req, file, cb) => {
@@ -29,26 +30,27 @@ const upload = multer({ storage });
 app.use(cors());
 app.use(express.json());
 
-// -------------------- ROUTE GET --------------------
-// Hero della home
+// * --------------------------------------------------------------------------------
+// * GET: fetch (per leggere) pagine, opere, attività, orari o info chiesa
+// GET Hero
 app.get("/api/hero", async (req, res) => {
   const hero = await prisma.hero.findFirst();
   res.json(hero);
 });
 
-// Info della chiesa (per il footer)
+// GETO info chiesa (footer)
 app.get("/api/info-chiesa", async (req, res) => {
   const info = await prisma.infoChiesa.findFirst();
   res.json(info);
 });
 
-// Orari di apertura (tabella nel footer)
+// GET orari apertura (footer)
 app.get("/api/orari-apertura", async (req, res) => {
   const orari = await prisma.orarioApertura.findMany();
   res.json(orari);
 });
 
-// Card orari con le righe dentro (orari messe, confessioni, ecc.)
+// GET card orario (colonna sinistra)
 app.get("/api/orari", async (req, res) => {
   const cards = await prisma.cardOrario.findMany({
     orderBy: { ordine: "asc" },
@@ -60,19 +62,19 @@ app.get("/api/orari", async (req, res) => {
   res.json(cards);
 });
 
-// Contenuto testuale della pagina Chiesa
+// GET contenuto testuale della pagina Chiesa
 app.get("/api/pagina-chiesa", async (req, res) => {
   const pagina = await prisma.paginaChiesa.findFirst();
   res.json(pagina);
 });
 
-// Contenuto testuale della pagina Attività
+// GET contenuto testuale della pagina Attività
 app.get("/api/pagina-attivita", async (req, res) => {
   const pagina = await prisma.paginaAttivita.findFirst();
   res.json(pagina);
 });
 
-// Lista di tutte le opere (con info e domande)
+// GET card Opere in Chiesa
 app.get("/api/opere", async (req, res) => {
   const opere = await prisma.opera.findMany({
     include: {
@@ -84,7 +86,7 @@ app.get("/api/opere", async (req, res) => {
   res.json(opere);
 });
 
-// Singola opera per slug (con info e domande) — usata dalla pagina opera e dal QR
+// GET singola opera tramite slug (con info e domande) 
 app.get("/api/opere/:slug", async (req, res) => {
   const opera = await prisma.opera.findUnique({
     where: { qr_slug: req.params.slug },
@@ -102,7 +104,7 @@ app.get("/api/opere/:slug", async (req, res) => {
   res.json(opera);
 });
 
-// Lista di tutte le attività
+// GET lista di tutte le attività per le Card Attività in Attività
 app.get("/api/attivita", async (req, res) => {
   const attivita = await prisma.attivita.findMany({
     orderBy: { ordine: "asc" },
@@ -111,8 +113,9 @@ app.get("/api/attivita", async (req, res) => {
   res.json(attivita);
 });
 
-// -------------------- ROUTE PUT --------------------
-// Modifica il contenuto della pagina Chiesa
+// * --------------------------------------------------------------------------------
+// * PUT: per modificare pagine, opere o card orario esistenti
+// PUT pagina Chiesa
 app.put("/api/pagina-chiesa/:id", async (req, res) => {
   const id = Number(req.params.id)
   const { titolo, sottotitolo, descrizione } = req.body
@@ -123,7 +126,7 @@ app.put("/api/pagina-chiesa/:id", async (req, res) => {
   res.json(pagina)
 })
 
-// Modifica il contenuto della pagina Attività
+// PUT pagina Attività
 app.put("/api/pagina-attivita/:id", async (req, res) => {
   const id = Number(req.params.id)
   const { titolo, sottotitolo } = req.body
@@ -134,7 +137,7 @@ app.put("/api/pagina-attivita/:id", async (req, res) => {
   res.json(pagina)
 })
 
-// Modifica l'hero della home
+// PUT Hero
 app.put("/api/hero/:id", async (req, res) => {
   const id = Number(req.params.id)
   const { titolo, sottotitolo, immagine, testo_bottone, descrizione } = req.body
@@ -145,7 +148,30 @@ app.put("/api/hero/:id", async (req, res) => {
   res.json(hero)
 })
 
-// Modifica un'attività esistente
+// PUT opera esistente
+app.put("/api/opere/:id", async (req, res) => {
+  const id = Number(req.params.id)
+  const { titolo, sottotitolo, immagine, descrizione, qr_slug, mappa_x, mappa_y, info } = req.body
+
+  // Cancello le info vecchie e le ricreo
+  await prisma.infoOpera.deleteMany({ where: { opera_id: id } })
+
+  const opera = await prisma.opera.update({
+    where: { id },
+    data: {
+      titolo, sottotitolo, immagine, descrizione, qr_slug, mappa_x, mappa_y,
+      info: {
+        create: (info ?? []).map((r: { nome: string; valore: string }, i: number) => ({
+          nome: r.nome, valore: r.valore, ordine: i
+        }))
+      }
+    },
+    include: { info: { orderBy: { ordine: "asc" } }, domande: true }
+  })
+  res.json(opera)
+})
+
+// PUT card Attività
 app.put("/api/attivita/:id", async (req, res) => {
   const id = Number(req.params.id)
   const { titolo, quando, target, descrizione, ordine } = req.body
@@ -156,8 +182,9 @@ app.put("/api/attivita/:id", async (req, res) => {
   res.json(attivita)
 })
 
-// -------------------- ROUTE POST --------------------
-// Crea una nuova attività
+// * --------------------------------------------------------------------------------
+// * POST: per creare nuove attività, opere o card orario
+// POST card Attività
 app.post("/api/attivita", async (req, res) => {
   const { titolo, quando, target, descrizione, ordine } = req.body
   const attivita = await prisma.attivita.create({
@@ -190,28 +217,7 @@ app.post("/api/login", async (req, res) => {
   }
 });
 
-// Upload immagine opera
-app.post("/api/upload", upload.single("immagine"), (req, res) => {
-  if (!req.file) {
-    res.status(400).json({ errore: "Nessun file ricevuto" });
-    return;
-  }
-  res.json({ path: `/img/${req.file.filename}` });
-});
-
-// Elimina un'attività
-app.delete("/api/attivita/:id", async (req, res) => {
-  await prisma.attivita.delete({ where: { id: Number(req.params.id) } })
-  res.json({ ok: true })
-})
-
-// Elimina un'opera
-app.delete("/api/opere/:id", async (req, res) => {
-  await prisma.opera.delete({ where: { id: Number(req.params.id) } })
-  res.json({ ok: true })
-})
-
-// Crea una nuova opera
+// POST opera
 app.post("/api/opere", async (req, res) => {
   const { titolo, sottotitolo, immagine, descrizione, qr_slug, mappa_x, mappa_y, info } = req.body
   const opera = await prisma.opera.create({
@@ -228,30 +234,32 @@ app.post("/api/opere", async (req, res) => {
   res.json(opera)
 })
 
-// Modifica un'opera esistente
-app.put("/api/opere/:id", async (req, res) => {
-  const id = Number(req.params.id)
-  const { titolo, sottotitolo, immagine, descrizione, qr_slug, mappa_x, mappa_y, info } = req.body
+// POST immagine opera
+app.post("/api/upload", upload.single("immagine"), (req, res) => {
+  if (!req.file) {
+    res.status(400).json({ errore: "Nessun file ricevuto" });
+    return;
+  }
+  res.json({ path: `/img/${req.file.filename}` });
+});
 
-  // Cancello le info vecchie e le ricreo
-  await prisma.infoOpera.deleteMany({ where: { opera_id: id } })
-
-  const opera = await prisma.opera.update({
-    where: { id },
-    data: {
-      titolo, sottotitolo, immagine, descrizione, qr_slug, mappa_x, mappa_y,
-      info: {
-        create: (info ?? []).map((r: { nome: string; valore: string }, i: number) => ({
-          nome: r.nome, valore: r.valore, ordine: i
-        }))
-      }
-    },
-    include: { info: { orderBy: { ordine: "asc" } }, domande: true }
-  })
-  res.json(opera)
+// * --------------------------------------------------------------------------------
+// * DELETE: per cancellare attività, opere o card orario
+// DELETE card Attività
+app.delete("/api/attivita/:id", async (req, res) => {
+  await prisma.attivita.delete({ where: { id: Number(req.params.id) } })
+  res.json({ ok: true })
 })
 
-// -------------------- ROUTE CARD ORARIO --------------------
+// DELETE opera
+app.delete("/api/opere/:id", async (req, res) => {
+  await prisma.opera.delete({ where: { id: Number(req.params.id) } })
+  res.json({ ok: true })
+})
+
+// * --------------------------------------------------------------------------------
+// * CARD ORARIO: post, put e delete per la card orario
+// POST card orario
 app.post("/api/card-orario", async (req, res) => {
   const { titolo, ordine } = req.body
   const card = await prisma.cardOrario.create({
@@ -261,6 +269,7 @@ app.post("/api/card-orario", async (req, res) => {
   res.json(card)
 })
 
+// PUT card orario
 app.put("/api/card-orario/:id", async (req, res) => {
   const id = Number(req.params.id)
   const { titolo } = req.body
@@ -272,12 +281,15 @@ app.put("/api/card-orario/:id", async (req, res) => {
   res.json(card)
 })
 
+// DELETE card orario (cancella anche le righe collegate)
 app.delete("/api/card-orario/:id", async (req, res) => {
   await prisma.cardOrario.delete({ where: { id: Number(req.params.id) } })
   res.json({ ok: true })
 })
 
-// -------------------- ROUTE RIGA ORARIO --------------------
+// * --------------------------------------------------------------------------------
+// * RIGHE ORARIO: post, put e delete per le righe che compongono la card orario
+// POST riga orario
 app.post("/api/riga-orario", async (req, res) => {
   const { card_id, nome, fascia_oraria, ordine } = req.body
   const riga = await prisma.rigaOrario.create({
@@ -286,6 +298,7 @@ app.post("/api/riga-orario", async (req, res) => {
   res.json(riga)
 })
 
+// PUT riga orario
 app.put("/api/riga-orario/:id", async (req, res) => {
   const id = Number(req.params.id)
   const { nome, fascia_oraria } = req.body
@@ -296,12 +309,14 @@ app.put("/api/riga-orario/:id", async (req, res) => {
   res.json(riga)
 })
 
+// DELETE riga orario
 app.delete("/api/riga-orario/:id", async (req, res) => {
   await prisma.rigaOrario.delete({ where: { id: Number(req.params.id) } })
   res.json({ ok: true })
 })
 
-// -------------------- AVVIO --------------------
+// * --------------------------------------------------------------------------------
+// * AVVIO
 app.listen(PORT, () => {
   console.log(`Server avviato su http://localhost:${PORT}`);
 });

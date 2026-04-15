@@ -10,10 +10,15 @@ import { fetchOpere, fetchPaginaChiesa, modificaChiesa } from '../api'
 import type { Opera, PaginaChiesa } from '../api'
 import { useAdmin } from '../AdminContext'
 
+// * PAGINA CHIESA
 function Chiesa() {
+  // Costante per gestire l'admin (se isEditMode = true allora sto modificando)
   const { isAdmin, isEditMode, setIsEditMode } = useAdmin()
+
+  // Costante per navigazione programmatica (dopo creazione nuova opera si va alla pagina di quella opera)
   const navigate = useNavigate()
 
+  // State
   const [opere, setOpere] = useState<Opera[]>([])
   const [pagina, setPagina] = useState<PaginaChiesa | null>(null)
 
@@ -23,12 +28,13 @@ function Chiesa() {
   const [formDescrizione, setFormDescrizione] = useState('')
   const [caricamento, setCaricamento] = useState(false)
 
+  // Effect per fetch opere e contenuto pagina chiesa
   useEffect(() => {
     fetchOpere().then(setOpere)
     fetchPaginaChiesa().then(setPagina)
   }, [])
 
-  // Quando si entra in modalità modifica, pre-riempie il form con i dati correnti
+  // Effect per fetch che riepmie il form di input in modalità modifica
   useEffect(() => {
     if (isEditMode && pagina) {
       setFormTitolo(pagina.titolo)
@@ -37,9 +43,13 @@ function Chiesa() {
     }
   }, [isEditMode])
 
+
+  // * Funzione per salvare le modifiche alla pagina (chiamata al click su "Salva")
   async function salva() {
     if (!pagina) return
+
     setCaricamento(true)
+
     try {
       const aggiornata = await modificaChiesa(pagina.id, {
         titolo: formTitolo.trim(),
@@ -53,6 +63,7 @@ function Chiesa() {
     }
   }
 
+  // * Render della pagina
   return (
     <>
       {/* -------------------- NAVBAR -------------------- */}

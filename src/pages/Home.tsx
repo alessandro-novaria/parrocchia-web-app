@@ -10,6 +10,7 @@ import { useAdmin } from '../AdminContext'
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3001'
 
+//* PAGINA HOME
 function Home() {
   const navigate = useNavigate()
   const { isEditMode, setIsEditMode } = useAdmin()
@@ -27,6 +28,7 @@ function Home() {
   const [formFileImmagine, setFormFileImmagine] = useState<File | null>(null)
   const [caricamento, setCaricamento] = useState(false)
 
+  // Fetch per hero e orari
   useEffect(() => {
     fetchHero().then(setHero)
     fetchOrari().then(setOrari)
@@ -44,6 +46,7 @@ function Home() {
     }
   }, [isEditMode])
 
+  //* Funzione per gestione cambio immagine (salva il file e crea un'anteprima)
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
     if (!file) return
@@ -104,11 +107,15 @@ function Home() {
     setOrari(prev => prev.map(c => c.id === cardId ? { ...c, righe: c.righe.filter(r => r.id !== rigaId) } : c))
   }
 
+  //* Funzione per salvare l'eventuale caricamento di una nuova immagine e le modifiche all'hero
   async function salva() {
     if (!hero) return
     setCaricamento(true)
     try {
+      // Foto attuale
       let immaginePath = hero.immagine
+
+      // Se sceglo una nuova foto la carico
       if (formFileImmagine) {
         const fd = new FormData()
         fd.append('immagine', formFileImmagine)
@@ -116,6 +123,8 @@ function Home() {
         const data = await res.json()
         immaginePath = data.path
       }
+
+      // Salvo le modifiche al hero (con nuova foto se caricata)
       const aggiornato = await modificaHero(hero.id, {
         titolo: formTitolo.trim(),
         sottotitolo: formSottotitolo.trim(),
@@ -123,6 +132,7 @@ function Home() {
         testo_bottone: formBottone.trim(),
         descrizione: formDescrizione,
       })
+
       setHero(aggiornato)
       setIsEditMode(false)
     } finally {
@@ -184,6 +194,7 @@ function Home() {
             </>
           )}
         </div>
+
         {/* Bottone cambia immagine — dopo l'overlay (z-index superiore) */}
         {isEditMode && (
           <button

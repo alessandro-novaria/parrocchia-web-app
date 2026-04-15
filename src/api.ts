@@ -1,5 +1,6 @@
-// --------------------- Tipi per i dati che arrivano dal server ------------------
-// Per l'Opera
+//* ----------------------------------------------------------------------------------------------------
+//* Interface delle tabelle nel database
+// Per riceve l'Opera (Opera, InfoOpera e Domande) dal server
 export interface InfoOpera { id: number; nome: string; valore: string; ordine: number }
 export interface Domanda { id: number; testo: string; risposta: string }
 export interface Opera {
@@ -15,7 +16,19 @@ export interface Opera {
   domande: Domanda[]
 }
 
-// Per Attività
+// Per mandare l'opera al server durante la creazione/modifica di un'opera
+export interface OperaInput {
+  titolo: string
+  sottotitolo: string | null
+  immagine: string
+  descrizione: string
+  qr_slug: string
+  mappa_x: number | null
+  mappa_y: number | null
+  info: { nome: string; valore: string }[]
+}
+
+// Per ricevere le attività dal server
 export interface Attivita {
   id: number
   titolo: string
@@ -25,7 +38,16 @@ export interface Attivita {
   ordine: number
 }
 
-// Per l'hero
+// Per mandare l'attività al server durante la creazione/modifica di un'attività
+export interface AttivitaInput {
+  titolo: string
+  quando: string
+  target: string
+  descrizione: string
+  ordine: number
+}
+
+// Per l'Hero
 export interface Hero {
   id: number
   titolo: string
@@ -35,7 +57,7 @@ export interface Hero {
   descrizione: string
 }
 
-// Per la card orario e le righe orario dentro 
+// Per la card orario e le righe orario dentro che la compongono
 export interface CardOrario { id: number; titolo: string; ordine: number; righe: RigaOrario[] }
 export interface RigaOrario { id: number; nome: string; fascia_oraria: string; ordine: number }
 
@@ -53,122 +75,94 @@ export interface InfoChiesa {
 // Per gli orari di apertura nel footer
 export interface OrarioApertura { id: number; giorno: string; ore: string }
 
-// Per titoli, sottotitoli e descrizioni delle pagine Chiesa e Attività
+// Per i contenuti testuali delle pagine Chiesa e Attività
 export interface PaginaChiesa { id: number; titolo: string; sottotitolo: string; descrizione: string }
 export interface PaginaAttivita { id: number; titolo: string; sottotitolo: string }
 
-// -------------------- Funzioni per chiamare le API del server --------------------
+//* ----------------------------------------------------------------------------------------------------
+//* Funzioni per interagire con l'API 
+
+//* FETCH (lettura dati)
 // Indirizzo del server
 const BASE = import.meta.env.VITE_API_URL ?? "http://localhost:3001"
 
-// Lista di tutte le opere
+// Fetch di tutte le card Opere
 export async function fetchOpere(): Promise<Opera[]> {
   const res = await fetch(`${BASE}/api/opere`)
   return res.json()
 }
 
-// Pagina della singola opera
+// Fetch singola opera
 export async function fetchOpera(slug: string): Promise<Opera | null> {
   const res = await fetch(`${BASE}/api/opere/${slug}`)
+
   if (!res.ok) return null
+
   return res.json()
 }
 
-// Lista di tutte le attività
+// Fetch di tutte le attività
 export async function fetchAttivita(): Promise<Attivita[]> {
   const res = await fetch(`${BASE}/api/attivita`)
   return res.json()
 }
 
-// Contenuto hero
+// Fetch Hero
 export async function fetchHero(): Promise<Hero | null> {
   const res = await fetch(`${BASE}/api/hero`)
   return res.json()
 }
 
-// Informazioni orari colonna sinistra
+// Fetch card orari con relative righe
 export async function fetchOrari(): Promise<CardOrario[]> {
   const res = await fetch(`${BASE}/api/orari`)
   return res.json()
 }
 
-// Informazioni sulla chiesa footer
+// Fetch informazioni sulla chiesa nel footer
 export async function fetchInfoChiesa(): Promise<InfoChiesa | null> {
   const res = await fetch(`${BASE}/api/info-chiesa`)
   return res.json()
 }
 
-// Informazioni orari footer
+// Fetch orari di apertura nel footer
 export async function fetchOrariApertura(): Promise<OrarioApertura[]> {
   const res = await fetch(`${BASE}/api/orari-apertura`)
   return res.json()
 }
 
-// Titolo, sottotitolo e descrizione della pagina Chiesa
+// Fetch contenuti testuali della pagina Chiesa
 export async function fetchPaginaChiesa(): Promise<PaginaChiesa | null> {
   const res = await fetch(`${BASE}/api/pagina-chiesa`)
   return res.json()
 }
 
-// Titolo e sottotitolo della pagina Attività
+// Fetch contenuti testuali della pagina Attività
 export async function fetchPaginaAttivita(): Promise<PaginaAttivita | null> {
   const res = await fetch(`${BASE}/api/pagina-attivita`)
   return res.json()
 }
 
-// Estrae un valore dall'array info di un'opera (es. getInfo(opera, "Autore"))
+// Funzione per ottenere le info del riquadro di un opera 
 export function getInfo(opera: Opera, nome: string): string {
   return opera.info.find(i => i.nome === nome)?.valore ?? ""
 }
 
-// -------------------- Tipo per i dati di input opera --------------------
-export interface OperaInput {
-  titolo: string
-  sottotitolo: string | null
-  immagine: string
-  descrizione: string
-  qr_slug: string
-  mappa_x: number | null
-  mappa_y: number | null
-  info: { nome: string; valore: string }[]
-}
-
-// -------------------- Funzioni di scrittura (admin) --------------------
-// Login amministratore
-// Ritorna 'ok', 'credenziali' (401) o 'errore' (rete/server)
-export async function loginAdmin(username: string, password: string): Promise<'ok' | 'credenziali' | 'errore'> {
-  try {
-    const res = await fetch(`${BASE}/api/login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, password })
-    })
-    if (res.ok) return 'ok'
-    if (res.status === 401) return 'credenziali'
-    return 'errore'
-  } catch {
-    return 'errore'
-  }
-}
-
-// Elimina un'opera per id
-export async function eliminaOpera(id: number): Promise<void> {
-  await fetch(`${BASE}/api/opere/${id}`, { method: 'DELETE' })
-}
-
-// Crea una nuova opera
-export async function creaOpera(dati: OperaInput): Promise<Opera> {
-  const res = await fetch(`${BASE}/api/opere`, {
-    method: 'POST',
+//* ----------------------------------------------------------------------------------------------------
+//* PUT (modifiche dati esistenti)
+// Modifica un'opera esistente
+export async function modificaOpera(id: number, dati: OperaInput): Promise<Opera> {
+  const res = await fetch(`${BASE}/api/opere/${id}`, {
+    method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(dati)
   })
   return res.json()
 }
 
-// Modifica un'opera esistente
-export async function modificaOpera(id: number, dati: OperaInput): Promise<Opera> {
-  const res = await fetch(`${BASE}/api/opere/${id}`, {
+// Modifica un'attività esistente
+export async function modificaAttivita(id: number, dati: AttivitaInput): Promise<Attivita> {
+  const res = await fetch(`${BASE}/api/attivita/${id}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(dati)
@@ -206,18 +200,16 @@ export async function modificaHero(id: number, dati: { titolo: string; sottotito
   return res.json()
 }
 
-// -------------------- Tipo per i dati di input attività --------------------
-export interface AttivitaInput {
-  titolo: string
-  quando: string
-  target: string
-  descrizione: string
-  ordine: number
-}
-
-// Elimina un'attività per id
-export async function eliminaAttivita(id: number): Promise<void> {
-  await fetch(`${BASE}/api/attivita/${id}`, { method: 'DELETE' })
+//* ----------------------------------------------------------------------------------------------------
+//* POST (creazione nuovi dati)
+// Crea una nuova opera
+export async function creaOpera(dati: OperaInput): Promise<Opera> {
+  const res = await fetch(`${BASE}/api/opere`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(dati)
+  })
+  return res.json()
 }
 
 // Crea una nuova attività
@@ -230,17 +222,21 @@ export async function creaAttivita(dati: AttivitaInput): Promise<Attivita> {
   return res.json()
 }
 
-// Modifica un'attività esistente
-export async function modificaAttivita(id: number, dati: AttivitaInput): Promise<Attivita> {
-  const res = await fetch(`${BASE}/api/attivita/${id}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(dati)
-  })
-  return res.json()
+//* ----------------------------------------------------------------------------------------------------
+//* DELETE (eliminazione dati)
+// Elimina un'opera per id
+export async function eliminaOpera(id: number): Promise<void> {
+  await fetch(`${BASE}/api/opere/${id}`, { method: 'DELETE' })
 }
 
-// -------------------- Orari CRUD (admin) --------------------
+// Elimina un'attività per id
+export async function eliminaAttivita(id: number): Promise<void> {
+  await fetch(`${BASE}/api/attivita/${id}`, { method: 'DELETE' })
+}
+
+//* ----------------------------------------------------------------------------------------------------
+//* crud per card orari e le righe che li compongono (card orario)
+// CRUD per le card orario
 export async function creaCardOrario(dati: { titolo: string; ordine: number }): Promise<CardOrario> {
   const res = await fetch(`${BASE}/api/card-orario`, {
     method: 'POST',
@@ -263,6 +259,7 @@ export async function eliminaCardOrario(id: number): Promise<void> {
   await fetch(`${BASE}/api/card-orario/${id}`, { method: 'DELETE' })
 }
 
+// CRUD per le righe orario
 export async function creaRigaOrario(dati: { card_id: number; nome: string; fascia_oraria: string; ordine: number }): Promise<RigaOrario> {
   const res = await fetch(`${BASE}/api/riga-orario`, {
     method: 'POST',
@@ -283,4 +280,24 @@ export async function modificaRigaOrario(id: number, dati: { nome: string; fasci
 
 export async function eliminaRigaOrario(id: number): Promise<void> {
   await fetch(`${BASE}/api/riga-orario/${id}`, { method: 'DELETE' })
+}
+
+//* ----------------------------------------------------------------------------------------------------
+//* Login amministratore con una POST (inserico username e password)
+export async function loginAdmin(username: string, password: string): Promise<'ok' | 'credenziali' | 'errore'> {
+  try {
+    const res = await fetch(`${BASE}/api/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password })
+    })
+
+    if (res.ok) return 'ok'
+
+    if (res.status === 401) return 'credenziali'
+
+    return 'errore'
+  } catch {
+    return 'errore'
+  }
 }

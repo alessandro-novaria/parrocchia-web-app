@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react'
 
+// Interface del context
 interface AdminCtx {
   isAdmin: boolean
   onApriAdmin: () => void
@@ -8,11 +9,14 @@ interface AdminCtx {
   setIsEditMode: (v: boolean) => void
 }
 
+// Creo un context di tipo AdminCtx con valori di default
 export const AdminContext = createContext<AdminCtx>({
   isAdmin: false,
-  onApriAdmin: () => {},
-  onLogout: () => {},
+  onApriAdmin: () => { },
+  onLogout: () => { },
   isEditMode: false,
-  setIsEditMode: () => {},
+  setIsEditMode: () => { },
 })
+
+// Hook/alias per usare AdminContext nei componenti
 export const useAdmin = () => useContext(AdminContext)

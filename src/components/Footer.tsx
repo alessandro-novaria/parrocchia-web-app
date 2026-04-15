@@ -4,12 +4,18 @@ import { fetchInfoChiesa, fetchOrariApertura } from '../api'
 import type { InfoChiesa, OrarioApertura } from '../api'
 import { useAdmin } from '../AdminContext'
 
+/**
+ * PAGINA FOOTER
+ * @returns 
+ */
 function Footer() {
+  // State 
   const { isAdmin, onApriAdmin, onLogout } = useAdmin()
   const [info, setInfo] = useState<InfoChiesa | null>(null)
   const [orari, setOrari] = useState<OrarioApertura[]>([])
   const [mostraConfermaLogout, setMostraConfermaLogout] = useState(false)
 
+  // Effect per fetch del footer
   useEffect(() => {
     fetchInfoChiesa().then(setInfo)
     fetchOrariApertura().then(setOrari)
@@ -19,6 +25,7 @@ function Footer() {
     <footer className="footer">
       <div className="footer-contenuto">
 
+        {/* Colonna info chiesa */}
         <div className="footer-colonna">
           <h3 className="footer-titolo">{info?.nome ?? ''}</h3>
           <p className="footer-riga">📍 {info?.indirizzo}</p>
@@ -28,6 +35,7 @@ function Footer() {
           <p className="footer-riga">🏛 Provincia di {info?.provincia}</p>
         </div>
 
+        {/* Colonna orari */}
         <div className="footer-colonna">
           <h3 className="footer-titolo">Orari di apertura</h3>
           <table className="footer-orari-tabella">
@@ -44,6 +52,8 @@ function Footer() {
 
       </div>
       <p className="footer-copyright">© {new Date().getFullYear()} Santuario della Madonna Miracolosa – Taggia</p>
+
+      {/* Bottone accesso admin o logout */}
       {isAdmin ? (
         <button className="footer-admin-link" onClick={() => setMostraConfermaLogout(true)}>Logout</button>
       ) : (
