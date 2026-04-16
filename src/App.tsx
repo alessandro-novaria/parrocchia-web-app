@@ -9,37 +9,34 @@ import PaginaFormOpera from './pages/PaginaFormOpera'
 import { AdminContext, useAdmin } from './AdminContext'
 import { loginAdmin } from './api'
 
-
-/**
- * Scrolla in cima ad ogni cambio pagina
- * @returns 
- */
+//* ----------------------------------------------------------------------------------------------------
+//* Funzioni ScrollTop e MatitaBtn 
+// Scrolla in cima ad ogni cambio pagina
 function ScrollToTop() {
   const { pathname } = useLocation()
   useEffect(() => { window.scrollTo(0, 0) }, [pathname])
   return null
 }
 
-/**
- * Funzione per la matita per la modifica, visualizzabile solo 
- * agli admin e solo su pagine che supportano la modifica inline
- * @returns 
- */
+// Funzione per la matita per la modifica 
 function MatitaBtn() {
+  // Ricavo l'url corrente e lo stato admin/modifica dal context AdminContext
   const location = useLocation()
   const { isAdmin, isEditMode, setIsEditMode } = useAdmin()
 
-  // Resetta la modalità modifica ad ogni cambio di pagina
+  // Resetto la modalità modifica ad ogni cambio di url
   useEffect(() => {
     setIsEditMode(false)
   }, [location.pathname])
 
-  // Mostra solo sulle pagine che supportano la modifica inline
+  // Mostra solo sulle pagine che supportano la modifica 
   const isOperaPage = /^\/opera\/[^/]+$/.test(location.pathname)
   const isPaginaModificabile = ['/', '/chiesa', '/attivita'].includes(location.pathname) || isOperaPage
 
+  // Nascondo la matita se non sono admin, se la pagina non è modificabile o se sto modificando
   if (!isAdmin || !isPaginaModificabile || isEditMode) return null
 
+  // Altrimenti torno il bottone 
   return (
     <button className="matita-btn" title="Modifica pagina" onClick={() => setIsEditMode(true)}>
       <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7a5a5a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -50,12 +47,10 @@ function MatitaBtn() {
   )
 }
 
-/**
- * PAGINA APP
- * @returns 
- */
+//* ----------------------------------------------------------------------------------------------------
+//* Componente App 
 function App() {
-  // Stato per gestione autenticazione admin e modalità modifica
+  // State per gestione admin
   const [isAdmin, setIsAdmin] = useState(() => localStorage.getItem('isAdmin') === '1')
   const [isEditMode, setIsEditMode] = useState(false)
   const [mostraLogin, setMostraLogin] = useState(false)
@@ -63,7 +58,7 @@ function App() {
   const [loginPassword, setLoginPassword] = useState('')
   const [loginErrore, setLoginErrore] = useState<'credenziali' | 'errore' | null>(null)
 
-  // Fetch login per accedere come admin
+  // Fetch api per il login come admin
   async function handleLogin() {
     const esito = await loginAdmin(loginUtente, loginPassword)
     if (esito === 'ok') {
@@ -78,17 +73,20 @@ function App() {
     }
   }
 
+  // Logout da admin
   function handleLogout() {
     localStorage.removeItem('isAdmin')
     setIsAdmin(false)
     setIsEditMode(false)
   }
 
+  //* ------------------------------------------------------------------------------------------------
+  //* Render (passando come props del context le funzioni e stati per la gestione admin)
   return (
     <AdminContext.Provider value={{ isAdmin, onApriAdmin: () => setMostraLogin(true), onLogout: handleLogout, isEditMode, setIsEditMode }}>
       <ScrollToTop />
 
-      {/* Definizione delle rotte principali dell'applicazione */}
+      {/* Definizione delle route dell'applicazione */}
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/chiesa" element={<Chiesa />} />
@@ -97,11 +95,12 @@ function App() {
         <Route path="/opera/:slug" element={<Opere />} />
       </Routes>
 
-      {/* Modal login — sovrapposto a qualsiasi pagina */}
+      {/* Modal login */}
       {mostraLogin && (
         <div className="modal-overlay" onClick={() => { setMostraLogin(false); setLoginErrore(null) }}>
           <div className="modal-box" onClick={e => e.stopPropagation()}>
             <h2 className="modal-titolo">Accesso amministratori</h2>
+
             <input
               className="modal-campo"
               type="text"
@@ -110,6 +109,7 @@ function App() {
               onChange={e => setLoginUtente(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter') handleLogin() }}
             />
+
             <input
               className="modal-campo"
               type="password"
@@ -118,17 +118,19 @@ function App() {
               onChange={e => setLoginPassword(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter') handleLogin() }}
             />
+
             {loginErrore === 'credenziali' && <p className="modal-errore">Username o password errati</p>}
             {loginErrore === 'errore' && <p className="modal-errore">Errore di connessione, riprova</p>}
+
             <div className="modal-bottoni">
               <button className="modal-btn-annulla" onClick={() => { setMostraLogin(false); setLoginErrore(null) }}>Annulla</button>
               <button className="modal-btn-accedi" onClick={handleLogin}>Accedi</button>
             </div>
+
           </div>
         </div>
       )}
 
-      {/* Bottone matita admin — sovrapposto a qualsiasi pagina */}
       <MatitaBtn />
     </AdminContext.Provider>
   )

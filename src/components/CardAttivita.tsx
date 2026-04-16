@@ -3,6 +3,7 @@ import '../style/Opere.css'
 import type { Attivita } from '../api'
 import { eliminaAttivita } from '../api'
 
+// Props
 interface Props {
     attivita: Attivita
     index: number
@@ -11,11 +12,17 @@ interface Props {
     onModificaAttivita?: () => void
 }
 
+//* ----------------------------------------------------------------------------------------------------
+//* Componente CardAttivita 
 function CardAttivita({ attivita, index, isAdmin = false, onEliminaAttivita, onModificaAttivita }: Props) {
+    // State
     const [confermaElimina, setConfermaElimina] = useState(false)
 
+    //* ----------------------------------------------------------------------------------------------------
+    //* Render
     return (
         <>
+            {/* Card attività con chiamate api per put */}
             <div key={index} className="attivita-card">
                 {isAdmin && onModificaAttivita && (
                     <button className="card-modifica-btn" onClick={onModificaAttivita} title="Modifica attività">
@@ -25,9 +32,11 @@ function CardAttivita({ attivita, index, isAdmin = false, onEliminaAttivita, onM
                         </svg>
                     </button>
                 )}
+
                 {isAdmin && (
                     <button className="card-elimina-btn" onClick={() => setConfermaElimina(true)} title="Elimina attività">✕</button>
                 )}
+
                 <div className="attivita-card-corpo">
                     <h2 className="attivita-card-titolo">{attivita.titolo}</h2>
                     <div className="attivita-card-meta">
@@ -38,13 +47,14 @@ function CardAttivita({ attivita, index, isAdmin = false, onEliminaAttivita, onM
                 </div>
             </div>
 
-            {/* Overlay di conferma eliminazione */}
+            {/* Modal di conferma eliminazione con chiamata api */}
             {confermaElimina && (
                 <div className="conferma-overlay" onClick={() => setConfermaElimina(false)}>
                     <div className="conferma-box" onClick={e => e.stopPropagation()}>
                         <p className="conferma-messaggio">Sicuro di voler eliminare l'attività?</p>
                         <div className="conferma-bottoni">
                             <button className="conferma-btn-no" onClick={() => setConfermaElimina(false)}>No</button>
+
                             <button className="conferma-btn-si" onClick={async () => {
                                 await eliminaAttivita(attivita.id)
                                 onEliminaAttivita?.()

@@ -4,10 +4,8 @@ import { fetchInfoChiesa, fetchOrariApertura } from '../api'
 import type { InfoChiesa, OrarioApertura } from '../api'
 import { useAdmin } from '../AdminContext'
 
-/**
- * PAGINA FOOTER
- * @returns 
- */
+//* ----------------------------------------------------------------------------------------------------
+//* Componente Footer 
 function Footer() {
   // State 
   const { isAdmin, onApriAdmin, onLogout } = useAdmin()
@@ -21,6 +19,8 @@ function Footer() {
     fetchOrariApertura().then(setOrari)
   }, [])
 
+  //* --------------------------------------------------------------------------------------------------
+  //* Render
   return (
     <footer className="footer">
       <div className="footer-contenuto">
@@ -51,6 +51,8 @@ function Footer() {
         </div>
 
       </div>
+
+      {/* Copyright */}
       <p className="footer-copyright">© {new Date().getFullYear()} Santuario della Madonna Miracolosa – Taggia</p>
 
       {/* Bottone accesso admin o logout */}

@@ -2,16 +2,22 @@ import { useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import '../style/Navbar.css'
 
+//* ------------------------------------------------------------------------------------------------
+//* Componente Navbar
 function Navbar() {
+  // State, navigate e location
   const [menuAperto, setMenuAperto] = useState(false)
   const navigate = useNavigate()
   const { pathname } = useLocation()
 
+  // Determino la pagina attiva per evidenziare la voce corrispondente della navbar
   const paginaAttiva =
     pathname === '/' ? 'home' :
       pathname.startsWith('/opera') ? 'opera' :
         pathname.slice(1)
 
+  //* ------------------------------------------------------------------------------------------------
+  //* Render
   return (
     <>
       <nav className="navbar">

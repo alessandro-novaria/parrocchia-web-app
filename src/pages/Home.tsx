@@ -8,18 +8,22 @@ import { fetchHero, fetchOrari, modificaHero, modificaCardOrario, eliminaCardOra
 import type { Hero, CardOrario } from '../api'
 import { useAdmin } from '../AdminContext'
 
+// URL base per le chiamate aPI
 const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3001'
 
-//* PAGINA HOME
+//* ----------------------------------------------------------------------------------------------------
+//* Componente Home
 function Home() {
+  // State, red e destrutturazione context per gestione admin e modalità modifica
   const navigate = useNavigate()
   const { isEditMode, setIsEditMode } = useAdmin()
   const fileInputRef = useRef<HTMLInputElement>(null)
 
+  // State per hero e orari
   const [hero, setHero] = useState<Hero | null>(null)
   const [orari, setOrari] = useState<CardOrario[]>([])
 
-  // Campi form hero (usati solo in modalità modifica)
+  // State per la modifica dell'hero 
   const [formTitolo, setFormTitolo] = useState('')
   const [formSottotitolo, setFormSottotitolo] = useState('')
   const [formBottone, setFormBottone] = useState('')
@@ -34,7 +38,7 @@ function Home() {
     fetchOrari().then(setOrari)
   }, [])
 
-  // Quando si entra in modalità modifica, pre-riempie il form con i dati correnti
+  // Fetch che riempie i form coi dati correnti durante la modifica
   useEffect(() => {
     if (isEditMode && hero) {
       setFormTitolo(hero.titolo)
@@ -46,6 +50,7 @@ function Home() {
     }
   }, [isEditMode])
 
+  //* ----------------------------------------------------------------------------------------------------
   //* Funzione per gestione cambio immagine (salva il file e crea un'anteprima)
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
@@ -54,46 +59,51 @@ function Home() {
     setFormAnteprima(URL.createObjectURL(file))
   }
 
-  // -------------------- Orari CRUD --------------------
+  //* ----------------------------------------------------------------------------------------------------
+  //* Modifiche state orari + CRUD orari con chiamate api
+  //* Modifiche state di react
+  // Modifico titolo card sullo state react
   function updateCardTitolo(cardId: number, titolo: string) {
     setOrari(prev => prev.map(c => c.id === cardId ? { ...c, titolo } : c))
   }
 
+  // Modifico nome riga sullo state react
   function updateRigaNome(cardId: number, rigaId: number, nome: string) {
     setOrari(prev => prev.map(c => c.id === cardId ? {
       ...c, righe: c.righe.map(r => r.id === rigaId ? { ...r, nome } : r)
     } : c))
   }
 
+  // Modifico fascia oraria sullo state react
   function updateRigaFascia(cardId: number, rigaId: number, fascia_oraria: string) {
     setOrari(prev => prev.map(c => c.id === cardId ? {
       ...c, righe: c.righe.map(r => r.id === rigaId ? { ...r, fascia_oraria } : r)
     } : c))
   }
 
+  //* CRUD orari dopo le modifiche dello state
+  // PUT card orario
   async function salvaCardTitolo(cardId: number) {
     const card = orari.find(c => c.id === cardId)
     if (!card) return
     await modificaCardOrario(cardId, { titolo: card.titolo })
   }
 
+  // PUT riga orario
   async function salvaRiga(cardId: number, rigaId: number) {
     const riga = orari.find(c => c.id === cardId)?.righe.find(r => r.id === rigaId)
     if (!riga) return
     await modificaRigaOrario(rigaId, { nome: riga.nome, fascia_oraria: riga.fascia_oraria })
   }
 
+  // POST card orario
   async function aggiungiCard() {
     const ordine = orari.length > 0 ? Math.max(...orari.map(c => c.ordine)) + 1 : 0
     const nuova = await creaCardOrario({ titolo: 'Nuova categoria', ordine })
     setOrari(prev => [...prev, nuova])
   }
 
-  async function eliminaCardHandler(cardId: number) {
-    await eliminaCardOrario(cardId)
-    setOrari(prev => prev.filter(c => c.id !== cardId))
-  }
-
+  // POST riga orario
   async function aggiungiRiga(cardId: number) {
     const card = orari.find(c => c.id === cardId)
     if (!card) return
@@ -102,20 +112,30 @@ function Home() {
     setOrari(prev => prev.map(c => c.id === cardId ? { ...c, righe: [...c.righe, nuova] } : c))
   }
 
+  // DELETE card orario
+  async function eliminaCardHandler(cardId: number) {
+    await eliminaCardOrario(cardId)
+    setOrari(prev => prev.filter(c => c.id !== cardId))
+  }
+
+  // DELETE riga orario
   async function eliminaRigaHandler(cardId: number, rigaId: number) {
     await eliminaRigaOrario(rigaId)
     setOrari(prev => prev.map(c => c.id === cardId ? { ...c, righe: c.righe.filter(r => r.id !== rigaId) } : c))
   }
 
-  //* Funzione per salvare l'eventuale caricamento di una nuova immagine e le modifiche all'hero
+  //* ----------------------------------------------------------------------------------------------------
+  //* Funzione per salvare le modifiche dell'hero
   async function salva() {
     if (!hero) return
+
     setCaricamento(true)
+
     try {
       // Foto attuale
       let immaginePath = hero.immagine
 
-      // Se sceglo una nuova foto la carico
+      // Se formFIleImmagine = true, ho caricato una nuova immagine, allora la salvo con post api 
       if (formFileImmagine) {
         const fd = new FormData()
         fd.append('immagine', formFileImmagine)
@@ -124,7 +144,7 @@ function Home() {
         immaginePath = data.path
       }
 
-      // Salvo le modifiche al hero (con nuova foto se caricata)
+      // Salvo le modifiche all'hero con put api 
       const aggiornato = await modificaHero(hero.id, {
         titolo: formTitolo.trim(),
         sottotitolo: formSottotitolo.trim(),
@@ -133,6 +153,7 @@ function Home() {
         descrizione: formDescrizione,
       })
 
+      // Aggiorno llo state dell'hero e esco dall'edit mode dopo le modifiche
       setHero(aggiornato)
       setIsEditMode(false)
     } finally {
@@ -140,28 +161,23 @@ function Home() {
     }
   }
 
+  //* ----------------------------------------------------------------------------------------------------
+  //* Render
   return (
     <>
-      {/* -------------------- NAVBAR -------------------- */}
+      {/* Navbar */}
       <Navbar />
 
-      {/* -------------------- HERO -------------------- */}
+      {/* Hero */}
       <div className="home-hero">
-        {/* Input file nascosto — aperto dal click sull'immagine in modifica */}
-        {isEditMode && (
-          <input
-            type="file"
-            accept="image/*"
-            ref={fileInputRef}
-            style={{ display: 'none' }}
-            onChange={handleFileChange}
-          />
-        )}
+        {/* Immagine dell'hero (quella caricata o quella di default) */}
         <img
           src={isEditMode ? formAnteprima : (hero?.immagine ?? '/img/internoTaggia.jpg')}
           alt="Interno della chiesa"
           className="home-hero-img"
         />
+
+        {/* Titolo, sottotitolo e bottone dell'hero (con form se sono in edit mode) */}
         <div className="home-hero-overlay">
           {isEditMode ? (
             <>
@@ -171,12 +187,14 @@ function Home() {
                 onChange={e => setFormTitolo(e.target.value)}
                 placeholder="Titolo..."
               />
+
               <input
                 className="form-hero-sottotitolo"
                 value={formSottotitolo}
                 onChange={e => setFormSottotitolo(e.target.value)}
                 placeholder="Sottotitolo..."
               />
+
               <input
                 className="form-hero-bottone"
                 value={formBottone}
@@ -188,6 +206,7 @@ function Home() {
             <>
               <h1 className="home-hero-titolo">{hero?.titolo}</h1>
               <p className="home-hero-luogo">{hero?.sottotitolo}</p>
+
               <button className="home-hero-btn" onClick={() => navigate('/chiesa')}>
                 {hero?.testo_bottone}
               </button>
@@ -204,9 +223,20 @@ function Home() {
             Cambia immagine
           </button>
         )}
+
+        {/* Se clicco "Cambia immagine", renderizzo la finestra per inserire l'immagine da cartella */}
+        {isEditMode && (
+          <input
+            type="file"
+            accept="image/*"
+            ref={fileInputRef}
+            style={{ display: 'none' }}
+            onChange={handleFileChange}
+          />
+        )}
       </div>
 
-      {/* -------------------- DESCRIZIONE -------------------- */}
+      {/* Descrizione (con form se sono in edit mode) */}
       {isEditMode ? (
         <div className="home-contenuto">
           <EditorRichText
@@ -224,7 +254,7 @@ function Home() {
         )
       )}
 
-      {/* -------------------- AZIONI SALVA/ANNULLA -------------------- */}
+      {/* Bottoni salva/annulla se sono in edit mode */}
       {isEditMode && (
         <div className="form-opera-azioni" style={{ maxWidth: '1100px', margin: '0 auto 2rem', padding: '1.2rem 1.5rem 0' }}>
           <button className="modal-btn-annulla" onClick={() => setIsEditMode(false)}>Annulla</button>
@@ -234,10 +264,10 @@ function Home() {
         </div>
       )}
 
-      {/* -------------------- ORARI + MAPPA -------------------- */}
+      {/* Card orari + Mappa */}
       <div className="home-info-sezione">
 
-        {/* Colonna sinistra: orari */}
+        {/* Colonna card orari (con form se sono in edit mode) */}
         {isEditMode ? (
           <div className="home-orari">
             <h2 className="home-sezione-titolo">Orari</h2>
@@ -250,6 +280,7 @@ function Home() {
                     onChange={e => updateCardTitolo(card.id, e.target.value)}
                     onBlur={() => salvaCardTitolo(card.id)}
                   />
+
                   <button
                     className="orari-elimina-btn"
                     onClick={() => eliminaCardHandler(card.id)}
@@ -269,6 +300,7 @@ function Home() {
                             placeholder="Giorno / occasione"
                           />
                         </td>
+
                         <td className="home-orari-ore">
                           <input
                             className="orari-riga-input"
@@ -278,6 +310,7 @@ function Home() {
                             placeholder="Orario"
                           />
                         </td>
+
                         <td style={{ width: '2rem' }}>
                           <button
                             className="orari-elimina-btn"
@@ -289,11 +322,13 @@ function Home() {
                     ))}
                   </tbody>
                 </table>
+
                 <button className="orari-aggiungi-btn" onClick={() => aggiungiRiga(card.id)}>
                   + Riga
                 </button>
               </div>
             ))}
+
             <button className="orari-aggiungi-card-btn" onClick={aggiungiCard}>
               + Categoria
             </button>
@@ -319,7 +354,7 @@ function Home() {
           </div>
         )}
 
-        {/* Colonna destra: mappa */}
+        {/* Colonna mappa */}
         <div className="home-mappa">
           <h2 className="home-sezione-titolo">Dove siamo</h2>
           <iframe
@@ -340,7 +375,7 @@ function Home() {
 
       </div>
 
-      {/* -------------------- FOOTER -------------------- */}
+      {/* Footer */}
       <Footer />
     </>
   )

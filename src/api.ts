@@ -235,7 +235,7 @@ export async function eliminaAttivita(id: number): Promise<void> {
 }
 
 //* ----------------------------------------------------------------------------------------------------
-//* crud per card orari e le righe che li compongono (card orario)
+//* CRUD per card orari e le righe che li compongono (card orario)
 // CRUD per le card orario
 export async function creaCardOrario(dati: { titolo: string; ordine: number }): Promise<CardOrario> {
   const res = await fetch(`${BASE}/api/card-orario`, {

@@ -7,16 +7,17 @@ import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import bcrypt from "bcrypt";
 
-// * --------------------------------------------------------------------------------
-// * SETUP PRISMA 
+//* ----------------------------------------------------------------------------------------------------
+//* SETUP PRISMA 
 const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL! });
 const prisma = new PrismaClient({ adapter });
 
-// Creo il server Express
+// Creo il server Express e la porta di ascolto
 const app = express();
 const PORT = 3001;
 
-// Salvo le immagini caricate in public/img/
+/* Configuro multer per salvare immagini in public/img con un nome univoco e lo
+salvo in upload che uso nella route di post per caricare le immagini */
 const storage = multer.diskStorage({
   destination: path.join(__dirname, "../public/img"),
   filename: (_req, file, cb) => {
@@ -30,8 +31,8 @@ const upload = multer({ storage });
 app.use(cors());
 app.use(express.json());
 
-// * --------------------------------------------------------------------------------
-// * GET: fetch (per leggere) pagine, opere, attività, orari o info chiesa
+//* ----------------------------------------------------------------------------------------------------
+//* GET: fetch (per leggere) pagine, opere, attività, orari o info chiesa
 // GET Hero
 app.get("/api/hero", async (req, res) => {
   const hero = await prisma.hero.findFirst();
@@ -48,18 +49,6 @@ app.get("/api/info-chiesa", async (req, res) => {
 app.get("/api/orari-apertura", async (req, res) => {
   const orari = await prisma.orarioApertura.findMany();
   res.json(orari);
-});
-
-// GET card orario (colonna sinistra)
-app.get("/api/orari", async (req, res) => {
-  const cards = await prisma.cardOrario.findMany({
-    orderBy: { ordine: "asc" },
-    include: {
-      righe: { orderBy: { ordine: "asc" } },
-    },
-  });
-
-  res.json(cards);
 });
 
 // GET contenuto testuale della pagina Chiesa
@@ -113,7 +102,7 @@ app.get("/api/attivita", async (req, res) => {
   res.json(attivita);
 });
 
-// * --------------------------------------------------------------------------------
+// * ----------------------------------------------------------------------------------------------------
 // * PUT: per modificare pagine, opere o card orario esistenti
 // PUT pagina Chiesa
 app.put("/api/pagina-chiesa/:id", async (req, res) => {
@@ -182,7 +171,7 @@ app.put("/api/attivita/:id", async (req, res) => {
   res.json(attivita)
 })
 
-// * --------------------------------------------------------------------------------
+// * ----------------------------------------------------------------------------------------------------
 // * POST: per creare nuove attività, opere o card orario
 // POST card Attività
 app.post("/api/attivita", async (req, res) => {
@@ -193,29 +182,6 @@ app.post("/api/attivita", async (req, res) => {
   res.json(attivita)
 })
 
-// Login amministratore
-app.post("/api/login", async (req, res) => {
-  const { username, password } = req.body;
-
-  try {
-    const utente = await prisma.utente.findUnique({ where: { username } });
-    if (!utente) {
-      res.status(401).json({ errore: "Username non valido" });
-      return;
-    }
-
-    const passwordCorretta = await bcrypt.compare(password, utente.password_hash);
-    if (!passwordCorretta) {
-      res.status(401).json({ errore: "Password errata" });
-      return;
-    }
-
-    res.json({ ok: true, username: utente.username });
-  } catch (err) {
-    console.error("Errore login:", err);
-    res.status(503).json({ errore: "Errore del server, riprova" });
-  }
-});
 
 // POST opera
 app.post("/api/opere", async (req, res) => {
@@ -234,7 +200,7 @@ app.post("/api/opere", async (req, res) => {
   res.json(opera)
 })
 
-// POST immagine opera
+// POST immagine opera chiamando upload (variabile multer)
 app.post("/api/upload", upload.single("immagine"), (req, res) => {
   if (!req.file) {
     res.status(400).json({ errore: "Nessun file ricevuto" });
@@ -243,7 +209,7 @@ app.post("/api/upload", upload.single("immagine"), (req, res) => {
   res.json({ path: `/img/${req.file.filename}` });
 });
 
-// * --------------------------------------------------------------------------------
+// * ----------------------------------------------------------------------------------------------------
 // * DELETE: per cancellare attività, opere o card orario
 // DELETE card Attività
 app.delete("/api/attivita/:id", async (req, res) => {
@@ -257,9 +223,9 @@ app.delete("/api/opere/:id", async (req, res) => {
   res.json({ ok: true })
 })
 
-// * --------------------------------------------------------------------------------
-// * CARD ORARIO: post, put e delete per la card orario
-// POST card orario
+// * ----------------------------------------------------------------------------------------------------
+// * CRUD card orario e righe che la compongono
+// CRUD card orario
 app.post("/api/card-orario", async (req, res) => {
   const { titolo, ordine } = req.body
   const card = await prisma.cardOrario.create({
@@ -269,7 +235,17 @@ app.post("/api/card-orario", async (req, res) => {
   res.json(card)
 })
 
-// PUT card orario
+app.get("/api/orari", async (req, res) => {
+  const cards = await prisma.cardOrario.findMany({
+    orderBy: { ordine: "asc" },
+    include: {
+      righe: { orderBy: { ordine: "asc" } },
+    },
+  });
+
+  res.json(cards);
+});
+
 app.put("/api/card-orario/:id", async (req, res) => {
   const id = Number(req.params.id)
   const { titolo } = req.body
@@ -281,15 +257,12 @@ app.put("/api/card-orario/:id", async (req, res) => {
   res.json(card)
 })
 
-// DELETE card orario (cancella anche le righe collegate)
 app.delete("/api/card-orario/:id", async (req, res) => {
   await prisma.cardOrario.delete({ where: { id: Number(req.params.id) } })
   res.json({ ok: true })
 })
 
-// * --------------------------------------------------------------------------------
-// * RIGHE ORARIO: post, put e delete per le righe che compongono la card orario
-// POST riga orario
+// CRUD righe orario che compongono la card orario
 app.post("/api/riga-orario", async (req, res) => {
   const { card_id, nome, fascia_oraria, ordine } = req.body
   const riga = await prisma.rigaOrario.create({
@@ -315,7 +288,33 @@ app.delete("/api/riga-orario/:id", async (req, res) => {
   res.json({ ok: true })
 })
 
-// * --------------------------------------------------------------------------------
+//* ----------------------------------------------------------------------------------------------------
+//* Login amministratore
+app.post("/api/login", async (req, res) => {
+  const { username, password } = req.body;
+
+  try {
+    const utente = await prisma.utente.findUnique({ where: { username } });
+    if (!utente) {
+      res.status(401).json({ errore: "Username non valido" });
+      return;
+    }
+
+    const passwordCorretta = await bcrypt.compare(password, utente.password_hash);
+    if (!passwordCorretta) {
+      res.status(401).json({ errore: "Password errata" });
+      return;
+    }
+
+    res.json({ ok: true, username: utente.username });
+  }
+  catch (err) {
+    console.error("Errore login:", err);
+    res.status(503).json({ errore: "Errore del server, riprova" });
+  }
+});
+
+// * ----------------------------------------------------------------------------------------------------
 // * AVVIO
 app.listen(PORT, () => {
   console.log(`Server avviato su http://localhost:${PORT}`);

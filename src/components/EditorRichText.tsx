@@ -11,10 +11,12 @@ import { Color } from '@tiptap/extension-color'
 import Image from '@tiptap/extension-image'
 import '../style/EditorRichText.css'
 
+// URL base per le chiamate api
 const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3001'
 
-/* ---- Costanti ---- */
-
+//* ----------------------------------------------------------------------------------------------------
+//* Costanti elementi toolbar
+// Font selezionabili 
 const FONTS = [
   { label: 'Default', value: '' },
   { label: 'Georgia', value: 'Georgia, serif' },
@@ -23,9 +25,10 @@ const FONTS = [
   { label: 'Courier', value: '"Courier New", monospace' },
 ]
 
+// Size del testo 
 const SIZES = ['', '10', '12', '14', '16', '18', '20', '24', '28', '32', '36', '48']
 
-// Palette colori stile Word (7 righe × 10 colonne)
+// Palette colori per il testo
 const COLOR_PALETTE: string[][] = [
   ['#000000', '#404040', '#595959', '#7f7f7f', '#a5a5a5', '#bfbfbf', '#d9d9d9', '#ebebeb', '#f5f5f5', '#ffffff'],
   ['#c00000', '#ff0000', '#ffc000', '#ffff00', '#92d050', '#00b050', '#00b0f0', '#0070c0', '#002060', '#7030a0'],
@@ -36,7 +39,8 @@ const COLOR_PALETTE: string[][] = [
   ['#990000', '#b45f06', '#7f6000', '#274e13', '#0c343d', '#1c4587', '#4c1130', '#20124d', '#1b4f72', '#660000'],
 ]
 
-// * Estensione per la dimensione del font
+//* ----------------------------------------------------------------------------------------------------
+//* Estensione per font size
 const FontSize = Extension.create({
   name: 'fontSize',
   addOptions() { return { types: ['textStyle'] } },
@@ -62,33 +66,44 @@ const FontSize = Extension.create({
   },
 })
 
-/* ---- NodeView immagine: ridimensionabile e cancellabile ---- */
+//* ----------------------------------------------------------------------------------------------------
+//* NodeView per immagine con allineamento e dimensione personalizzabile
 function ImageNodeView({ node, updateAttributes, deleteNode, selected }: NodeViewProps) {
+  // Ref, allineamento e larghezza dell'immagine
   const innerRef = useRef<HTMLDivElement>(null)
   const align = (node.attrs.align as string) || 'center'
   const width = node.attrs.width as string | null
 
+  // Funzione per ridimensionare l'immagine
   function startResize(e: React.MouseEvent) {
     e.preventDefault()
     e.stopPropagation()
     const startX = e.clientX
     const startWidth = innerRef.current?.offsetWidth ?? 200
+
+    // Funzione per aggiornare la larghezza durante il drag
     function onMove(ev: MouseEvent) {
       updateAttributes({ width: Math.max(80, startWidth + ev.clientX - startX) + 'px' })
     }
+
+    // Funzione per terminare il ridimensionamento al rilascio del mouse
     function onUp() {
       document.removeEventListener('mousemove', onMove)
       document.removeEventListener('mouseup', onUp)
     }
+
+    // Aggiungo i listener per mousemove e mouseup
     document.addEventListener('mousemove', onMove)
     document.addEventListener('mouseup', onUp)
   }
 
+  // Wrapper del testo in base all'allineamento dell'immagine (left, right, center)
   let wrapStyle: React.CSSProperties
   if (align === 'left') wrapStyle = { float: 'left', margin: '0 1em 0.5em 0', display: 'inline-block' }
   else if (align === 'right') wrapStyle = { float: 'right', margin: '0 0 0.5em 1em', display: 'inline-block' }
   else wrapStyle = { display: 'block', margin: '0.5em auto', clear: 'both' }
 
+  // Render del NodeView con immagine, pulsante di cancellazione e di ridimensionamento
   return (
     <NodeViewWrapper style={{ ...wrapStyle, width: width ?? 'auto', maxWidth: '100%', position: 'relative' }} contentEditable={false}>
       <div ref={innerRef} className={`img-node-wrap${selected ? ' selected' : ''}`}>
@@ -105,6 +120,7 @@ function ImageNodeView({ node, updateAttributes, deleteNode, selected }: NodeVie
   )
 }
 
+//* ----------------------------------------------------------------------------------------------------
 // * Estensione per immagine con allineamento e dimensione personalizzabile
 const ImageAligned = Image.extend({
   addAttributes() {
@@ -136,9 +152,10 @@ const ImageAligned = Image.extend({
   },
 })
 
-/* ============================================================
-   Componente principale
-   ============================================================ */
+//* =====================================================================================================
+//* Componente principale
+
+//Props
 interface Props {
   value: string
   onChange: (html: string) => void
@@ -146,11 +163,16 @@ interface Props {
   minHeight?: string
 }
 
+//* ----------------------------------------------------------------------------------------------------
+// * Componente EditorRichText con toolbar per modifiche al testo
 function EditorRichText({ value, onChange, placeholder = 'Scrivi qui...', minHeight = '140px' }: Props) {
+  // Ref per input file, pulsante colori e dropdown colori
   const fileRef = useRef<HTMLInputElement>(null)
   const colorBtnRef = useRef<HTMLButtonElement>(null)
   const colorDropRef = useRef<HTMLDivElement>(null)
   const colorCustomRef = useRef<HTMLInputElement>(null)
+
+  // State per apertura palette e aggiornamento editor
   const [paletteAperta, setPaletteAperta] = useState(false)
   const [, setTick] = useState(0)
 
@@ -191,6 +213,7 @@ function EditorRichText({ value, onChange, placeholder = 'Scrivi qui...', minHei
     return () => document.removeEventListener('mousedown', handler)
   }, [paletteAperta])
 
+  // Funzione per post dell'immagine con chiamata upload su api e inserimento del NodeView
   async function inserisciImmagine(file: File) {
     const fd = new FormData()
     fd.append('immagine', file)
@@ -199,8 +222,10 @@ function EditorRichText({ value, onChange, placeholder = 'Scrivi qui...', minHei
       ; (editor?.chain().focus() as any).setImage({ src: data.path, align: 'center' }).run()
   }
 
+  // Se l'editor non è pronto, non renderizzo nulla
   if (!editor) return null
 
+  // Costanti per stato dei pulsanti della toolbar (font attivo, colore selezionato ...)
   const imgAttiva = editor.isActive('image')
   const coloreCorrente = (editor.getAttributes('textStyle') as { color?: string }).color ?? '#222222'
   const fontCorrente = (editor.getAttributes('textStyle') as { fontFamily?: string }).fontFamily ?? ''
@@ -211,11 +236,13 @@ function EditorRichText({ value, onChange, placeholder = 'Scrivi qui...', minHei
     return (e: React.MouseEvent) => { e.preventDefault(); fn() }
   }
 
+  //* ----------------------------------------------------------------------------------------------------
+  //* Render del componente con toolbar e area di testo, più modal per inserimento immagine e palette colori
   return (
     <div className="rich-editor">
       <div className="rich-editor-toolbar">
 
-        {/* Gruppo: B / I / S */}
+        {/* Grassetto, corsivo, sottolineato: B / I / S */}
         <div className="re-group">
           <button type="button" title="Grassetto (Ctrl+B)"
             className={`re-btn${editor.isActive('bold') ? ' active' : ''}`}
@@ -233,7 +260,7 @@ function EditorRichText({ value, onChange, placeholder = 'Scrivi qui...', minHei
 
         <span className="re-sep" />
 
-        {/* Gruppo: H2 / H3 */}
+        {/* Titolo e sottotitolo: H2 / H3 */}
         <div className="re-group">
           <button type="button" title="Titolo grande"
             className={`re-btn${editor.isActive('heading', { level: 2 }) ? ' active' : ''}`}
@@ -247,7 +274,7 @@ function EditorRichText({ value, onChange, placeholder = 'Scrivi qui...', minHei
 
         <span className="re-sep" />
 
-        {/* Gruppo: Liste */}
+        {/* Lista puntata e numerata */}
         <div className="re-group">
           <button type="button" title="Lista puntata"
             className={`re-btn${editor.isActive('bulletList') ? ' active' : ''}`}
@@ -279,7 +306,7 @@ function EditorRichText({ value, onChange, placeholder = 'Scrivi qui...', minHei
 
         <span className="re-sep" />
 
-        {/* Gruppo: Font + Size */}
+        {/* Font e dimensione */}
         <div className="re-group">
           <select className="re-select re-font-select" title="Font" value={fontCorrente}
             onChange={e => {
@@ -303,7 +330,7 @@ function EditorRichText({ value, onChange, placeholder = 'Scrivi qui...', minHei
 
         <span className="re-sep" />
 
-        {/* Gruppo: Colore */}
+        {/* Colore testo */}
         <div className="re-group re-color-picker-wrap">
           <button
             ref={colorBtnRef}
@@ -371,7 +398,7 @@ function EditorRichText({ value, onChange, placeholder = 'Scrivi qui...', minHei
 
         <span className="re-sep" />
 
-        {/* Gruppo: Immagine + allineamento */}
+        {/* Immagine con allineamento */}
         <div className="re-group">
           <button type="button" title="Inserisci immagine" className="re-btn"
             onMouseDown={e => { e.preventDefault(); fileRef.current?.click() }}
@@ -422,10 +449,12 @@ function EditorRichText({ value, onChange, placeholder = 'Scrivi qui...', minHei
 
       </div>
 
+      {/* Input file per l'inserimento dell'immagine */}
       <input type="file" ref={fileRef} accept="image/*" style={{ display: 'none' }}
         onChange={e => { const f = e.target.files?.[0]; if (f) inserisciImmagine(f); e.target.value = '' }}
       />
 
+      {/* Area di testo dell'editor con minHeight personalizzabile */}
       <EditorContent editor={editor} style={{ '--rich-min-height': minHeight } as React.CSSProperties} />
     </div>
   )
