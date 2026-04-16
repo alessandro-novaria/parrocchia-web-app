@@ -10,31 +10,32 @@ import { fetchOpere, fetchPaginaChiesa, modificaChiesa } from '../api'
 import type { Opera, PaginaChiesa } from '../api'
 import { useAdmin } from '../AdminContext'
 
-// * PAGINA CHIESA
+//* ----------------------------------------------------------------------------------------------------
+//* Componente Chiesa
 function Chiesa() {
-  // Costante per gestire l'admin (se isEditMode = true allora sto modificando)
+  // Destrutturazione per il context admin
   const { isAdmin, isEditMode, setIsEditMode } = useAdmin()
 
-  // Costante per navigazione programmatica (dopo creazione nuova opera si va alla pagina di quella opera)
+  // Navigate per navigazione programmatica
   const navigate = useNavigate()
 
-  // State
+  // State per opera e pagina chiesa
   const [opere, setOpere] = useState<Opera[]>([])
   const [pagina, setPagina] = useState<PaginaChiesa | null>(null)
 
-  // Campi form (usati solo in modalità modifica)
+  // State per i form durante la modifica
   const [formTitolo, setFormTitolo] = useState('')
   const [formSottotitolo, setFormSottotitolo] = useState('')
   const [formDescrizione, setFormDescrizione] = useState('')
   const [caricamento, setCaricamento] = useState(false)
 
-  // Effect per fetch opere e contenuto pagina chiesa
+  // Fetch opere e contenuto pagina chiesa
   useEffect(() => {
     fetchOpere().then(setOpere)
     fetchPaginaChiesa().then(setPagina)
   }, [])
 
-  // Effect per fetch che riepmie il form di input in modalità modifica
+  // Fetch che riepmie il form di input coi valori attuali in modalità modifica
   useEffect(() => {
     if (isEditMode && pagina) {
       setFormTitolo(pagina.titolo)
@@ -43,7 +44,7 @@ function Chiesa() {
     }
   }, [isEditMode])
 
-
+  //* ----------------------------------------------------------------------------------------------------
   // * Funzione per salvare le modifiche alla pagina (chiamata al click su "Salva")
   async function salva() {
     if (!pagina) return
@@ -56,6 +57,8 @@ function Chiesa() {
         sottotitolo: formSottotitolo.trim(),
         descrizione: formDescrizione,
       })
+
+      // Aggiorno lo state della pagina e esco dalla edit mode
       setPagina(aggiornata)
       setIsEditMode(false)
     } finally {
@@ -63,13 +66,14 @@ function Chiesa() {
     }
   }
 
-  // * Render della pagina
+  //* ----------------------------------------------------------------------------------------------------
+  //* Render
   return (
     <>
-      {/* -------------------- NAVBAR -------------------- */}
+      {/* Navbar */}
       <Navbar />
 
-      {/* -------------------- INTESTAZIONE PAGINA -------------------- */}
+      {/* Intestazione titolo e sottotitolo (con form se sono in edit mode) */}
       <div className="chiesa-header">
         {isEditMode ? (
           <>
@@ -94,7 +98,7 @@ function Chiesa() {
         )}
       </div>
 
-      {/* -------------------- DESCRIZIONE -------------------- */}
+      {/* Descrizione editabile con TipTap (EditorRichText)  */}
       <div className="home-contenuto">
         {isEditMode ? (
           <EditorRichText
@@ -108,7 +112,7 @@ function Chiesa() {
         )}
       </div>
 
-      {/* -------------------- AZIONI SALVA/ANNULLA -------------------- */}
+      {/* Bottoni salva/annulla */}
       {isEditMode && (
         <div className="form-opera-azioni" style={{ maxWidth: '900px', margin: '0 auto 3rem', padding: '1.2rem 1.5rem 0' }}>
           <button className="modal-btn-annulla" onClick={() => setIsEditMode(false)}>Annulla</button>
@@ -118,7 +122,7 @@ function Chiesa() {
         </div>
       )}
 
-      {/* -------------------- CARD OPERE -------------------- */}
+      {/* Card Opere (con card + se sono loggato, al click apro il form vuoto per la nuova opera) */}
       <div className="chiesa-griglia-sezione">
         <h2 className="chiesa-griglia-titolo">Esplora le opere</h2>
         <div className="chiesa-griglia">
@@ -138,7 +142,7 @@ function Chiesa() {
         </div>
       </div>
 
-      {/* -------------------- FOOTER -------------------- */}
+      {/* Footer */}
       <Footer />
     </>
   )

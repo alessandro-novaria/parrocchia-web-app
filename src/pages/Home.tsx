@@ -236,7 +236,7 @@ function Home() {
         )}
       </div>
 
-      {/* Descrizione (con form se sono in edit mode) */}
+      {/* Descrizione editabile con TipTap (EditorRichText)  */}
       {isEditMode ? (
         <div className="home-contenuto">
           <EditorRichText

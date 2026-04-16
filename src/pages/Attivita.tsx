@@ -9,18 +9,17 @@ import { fetchAttivita, fetchPaginaAttivita, modificaPaginaAttivita, creaAttivit
 import type { Attivita as AttivitaType, PaginaAttivita } from '../api'
 import { useAdmin } from '../AdminContext'
 
+//* ----------------------------------------------------------------------------------------------------
+//* Componente Attività
 function Attivita() {
+  // Destrutturazione per variaibli del contex admin
   const { isAdmin, isEditMode, setIsEditMode } = useAdmin()
 
+  // State di card attività e pagina attività
   const [attivita, setAttivita] = useState<AttivitaType[]>([])
   const [pagina, setPagina] = useState<PaginaAttivita | null>(null)
 
-  // Campi form header (usati solo in modalità modifica)
-  const [formTitoloP, setFormTitoloP] = useState('')
-  const [formSottotitoloP, setFormSottotitoloP] = useState('')
-  const [caricamento, setCaricamento] = useState(false)
-
-  // Stato modal aggiungi/modifica attività
+  // State per il modal e le modifiche delle card attività
   const [modalAperto, setModalAperto] = useState(false)
   const [attivitaInModifica, setAttivitaInModifica] = useState<AttivitaType | null>(null)
   const [formTitolo, setFormTitolo] = useState('')
@@ -30,6 +29,12 @@ function Attivita() {
   const [formErrore, setFormErrore] = useState('')
   const [formCaricamento, setFormCaricamento] = useState(false)
 
+  // State per le modifiche della pagina attività
+  const [formTitoloP, setFormTitoloP] = useState('')
+  const [formSottotitoloP, setFormSottotitoloP] = useState('')
+  const [caricamento, setCaricamento] = useState(false)
+
+  // Fetch di pagina attività e card
   useEffect(() => {
     fetchAttivita().then(setAttivita)
     fetchPaginaAttivita().then(p => {
@@ -40,7 +45,7 @@ function Attivita() {
     })
   }, [])
 
-  // Quando si entra in modalità modifica, sincronizza i campi header
+  // Setto lo state di pagina attività quando cambia l'edit mode
   useEffect(() => {
     if (isEditMode && pagina) {
       setFormTitoloP(pagina.titolo)
@@ -48,7 +53,9 @@ function Attivita() {
     }
   }, [isEditMode])
 
-  // Apre il modal per modificare (att definita) o aggiungere (att undefined) un'attività
+  //* ---------------------------------------------------------------------------------------------
+  //* Funzioni di utilità per creazione e modifiche card o modifiche pagina
+  // Funzione per aprire il modal card che attiva gli state per le modifiche/creazioni
   function apriModal(att?: AttivitaType) {
     setAttivitaInModifica(att ?? null)
     setFormTitolo(att?.titolo ?? '')
@@ -59,18 +66,22 @@ function Attivita() {
     setModalAperto(true)
   }
 
+  // Funzione per chiudere il modal che resetta lo state
   function chiudiModal() {
     setModalAperto(false)
     setAttivitaInModifica(null)
   }
 
+  // Funzione per salvare le creazioni o modifiche di una card con aggionramento state e chiamate api
   async function salvaAttivita() {
     if (!formTitolo.trim()) {
       setFormErrore('Il titolo è obbligatorio.')
       return
     }
+
     setFormCaricamento(true)
     setFormErrore('')
+
     try {
       const dati = {
         titolo: formTitolo.trim(),
@@ -79,21 +90,27 @@ function Attivita() {
         descrizione: formDescrizione,
         ordine: attivitaInModifica?.ordine ?? attivita.length,
       }
+
       if (attivitaInModifica) {
         const aggiornata = await modificaAttivita(attivitaInModifica.id, dati)
         setAttivita(prev => prev.map(a => a.id === aggiornata.id ? aggiornata : a))
-      } else {
+      }
+      else {
         const nuova = await creaAttivita(dati)
         setAttivita(prev => [...prev, nuova])
       }
+
       chiudiModal()
-    } catch {
+    }
+    catch {
       setFormErrore('Errore durante il salvataggio.')
-    } finally {
+    }
+    finally {
       setFormCaricamento(false)
     }
   }
 
+  // Funzione per salvare le modifiche della pagina attività
   async function salvaHeader() {
     if (!pagina) return
     setCaricamento(true)
@@ -109,12 +126,14 @@ function Attivita() {
     }
   }
 
+  //* ---------------------------------------------------------------------------------------------
+  //* Render
   return (
     <>
-      {/* -------------------- NAVBAR -------------------- */}
+      {/* Navbar */}
       <Navbar />
 
-      {/* -------------------- INTESTAZIONE -------------------- */}
+      {/* Intestazione (con form se sono in edit mode) */}
       <div className="chiesa-header">
         {isEditMode ? (
           <>
@@ -139,7 +158,7 @@ function Attivita() {
         )}
       </div>
 
-      {/* -------------------- CARDS -------------------- */}
+      {/* Card (con card + se sono in edit mode) */}
       <div className="attivita-lista">
         {attivita.map((att, i) => (
           <CardAttivita
@@ -158,7 +177,7 @@ function Attivita() {
         )}
       </div>
 
-      {/* -------------------- AZIONI HEADER -------------------- */}
+      {/* Bottoni salva/annulla per l'intestazione */}
       {isEditMode && (
         <div className="form-opera-azioni" style={{ maxWidth: '900px', margin: '0 auto 3rem', padding: '1.2rem 1.5rem 0' }}>
           <button className="modal-btn-annulla" onClick={() => setIsEditMode(false)}>Annulla</button>
@@ -168,7 +187,7 @@ function Attivita() {
         </div>
       )}
 
-      {/* -------------------- MODAL AGGIUNGI/MODIFICA ATTIVITÀ -------------------- */}
+      {/* Modal attività */}
       {modalAperto && (
         <div className="modal-overlay" onClick={chiudiModal}>
           <div className="attivita-card form-att-modal" onClick={e => e.stopPropagation()}>
@@ -201,7 +220,7 @@ function Attivita() {
         </div>
       )}
 
-      {/* -------------------- FOOTER -------------------- */}
+      {/* Footer */}
       <Footer />
     </>
   )

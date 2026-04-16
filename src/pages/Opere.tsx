@@ -16,19 +16,27 @@ type InfoRow = { nome: string; valore: string }
 // Definisce la forma del messaggio nella chat: chi lo manda e il testo
 type Messaggio = { mittente: 'utente' | 'bot'; testo: string }
 
+// Dati per i pallini sulla mappa
 const palliniSVG = [
   { cx: 109, cy: 25, slug: 'cappella-san-benedetto-revelli' },
   { cx: 121, cy: 50, slug: null },
   { cx: 109, cy: 75, slug: 'cappella-santi-andrea-giuseppe-eligio' },
 ]
 
+//* ----------------------------------------------------------------------------------------------------
+//* Componente Opere
 function Opere() {
+  // Ricavo lo slug dall'url
   const { slug } = useParams<{ slug: string }>()
+
+  // Navigate per navigazione programmatica
   const navigate = useNavigate()
+
+  // Destrutturazione del context admin e ref per input file
   const { isEditMode, setIsEditMode } = useAdmin()
   const fileInputRef = useRef<HTMLInputElement>(null)
 
-  // Stato opera e chat
+  // State opera e chat
   const [opera, setOpera] = useState<Opera | null>(null)
   const [chatAperta, setChatAperta] = useState(false)
   const [chatLarghezza, setChatLarghezza] = useState(50)
@@ -38,7 +46,7 @@ function Opere() {
   const [visitati, setVisitati] = useState<Set<string>>(new Set())
   const fineMessaggi = useRef<HTMLDivElement>(null)
 
-  // Campi form (usati solo in modalità modifica)
+  // State per il form di modifica
   const [formTitolo, setFormTitolo] = useState('')
   const [formSottotitolo, setFormSottotitolo] = useState('')
   const [formDescrizione, setFormDescrizione] = useState('')
@@ -48,7 +56,7 @@ function Opere() {
   const [formFileImmagine, setFormFileImmagine] = useState<File | null>(null)
   const [caricamento, setCaricamento] = useState(false)
 
-  /* Carico i dati dell'opera quando cambia lo slug */
+  // Fetch dell'opera in base allo slug
   useEffect(() => {
     if (!slug) return
     setMessaggi([])
@@ -62,7 +70,7 @@ function Opere() {
     })
   }, [slug])
 
-  // Quando si entra in modalità modifica, pre-riempie il form con i dati correnti
+  // Fetch nei form con i dati correnti dell'opera durante la modifica
   useEffect(() => {
     if (isEditMode && opera) {
       setFormTitolo(opera.titolo)
@@ -97,6 +105,9 @@ function Opere() {
     }
   }, [isDragging])
 
+  //* ------------------------------------------------------------------------------------------------
+  //* Funzioni di utilità per gestione form, chat e interazione con API
+  // Funzione per cambiare l'immagine nello state react
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
     if (!file) return
@@ -104,6 +115,7 @@ function Opere() {
     setFormAnteprima(URL.createObjectURL(file))
   }
 
+  // Fiunzioni per aggiunger/rimuovere/aggiornare le righe di info nel form di modifica
   function aggiungiInfo() {
     setFormInfo(prev => [...prev, { nome: '', valore: '' }])
   }
@@ -116,11 +128,16 @@ function Opere() {
     setFormInfo(prev => prev.map((r, i) => i === idx ? { ...r, [campo]: valore } : r))
   }
 
+  // Funzione per salvare le modifiche dell'opera, con upload immagine se necessario
   async function salva() {
     if (!opera) return
+
     setCaricamento(true)
+
     try {
       let immaginePath = opera.immagine
+
+      // Se fromFileImmagine = true, ho cambiato immagine, allora la carico con una post api 
       if (formFileImmagine) {
         const fd = new FormData()
         fd.append('immagine', formFileImmagine)
@@ -128,6 +145,8 @@ function Opere() {
         const data = await res.json()
         immaginePath = data.path
       }
+
+      // Salvo le modifiche della nuova opera con una put api
       const aggiornata = await modificaOpera(opera.id, {
         titolo: formTitolo.trim(),
         sottotitolo: formSottotitolo.trim() || null,
@@ -138,34 +157,42 @@ function Opere() {
         mappa_y: opera.mappa_y,
         info: formInfo.filter(r => r.nome.trim()),
       })
+
+      // Dopo aver salvato, setto lo state dell'opera con i nuovi dati e esco dalla edit mode
       setOpera(aggiornata)
       setIsEditMode(false)
-      // Se lo slug è cambiato, naviga al nuovo URL
+
+      // Se lo slug cambia navigo al nuovo url
       if (aggiornata.qr_slug !== slug) navigate(`/opera/${aggiornata.qr_slug}`)
-    } finally {
+    }
+    finally {
       setCaricamento(false)
     }
   }
 
+  // Funzione per inviare una domanda nella chat (con risposta domande generate o risposta generica)
   function invia(domanda: string, risposta?: string) {
     const rispostaBot = risposta ?? 'Risposta default generica'
     setMessaggi(prev => [...prev, { mittente: 'utente', testo: domanda }, { mittente: 'bot', testo: rispostaBot }])
     setInputTesto('')
   }
 
+  // Se l'opera non esiste o è in caricamento, non renderizzo nulla 
   if (!opera) return null
 
+  //* ------------------------------------------------------------------------------------------------
+  //* Render 
   return (
     <>
+      {/* Navbar */}
       <Navbar />
 
       <div className={`layout-contenitore${chatAperta ? ' chat-aperta' : ''}`}>
-
-        {/* -------------------- PAGINA OPERA -------------------- */}
+        {/* Pagina opera */}
         <div className="colonna-sinistra">
           <div className="pagina-opera">
 
-            {/* Titolo e sottotitolo */}
+            {/* Titolo e sottotitolo (con form se sono in edit mode) */}
             <div className="intestazione">
               {isEditMode ? (
                 <>
@@ -196,7 +223,7 @@ function Opere() {
 
             {/* Descrizione e immagine */}
             <div className="corpo">
-              {/* Input file nascosto per cambio immagine */}
+              {/* Immaginge cliccabile che apre le cartelle per inserirne una nuova */}
               {isEditMode && (
                 <input
                   type="file"
@@ -206,6 +233,8 @@ function Opere() {
                   onChange={handleFileChange}
                 />
               )}
+
+              {/* Immagine */}
               <img
                 className={`immagine-opera${isEditMode ? ' form-opera-img-cliccabile' : ''}`}
                 src={isEditMode ? formAnteprima : opera.immagine}
@@ -213,6 +242,8 @@ function Opere() {
                 onClick={isEditMode ? () => fileInputRef.current?.click() : undefined}
                 title={isEditMode ? 'Clicca per cambiare immagine' : undefined}
               />
+
+              {/* Descrizione editabile con TipTap (EditorRichText) */}
               {isEditMode ? (
                 <EditorRichText
                   value={formDescrizione}
@@ -225,10 +256,11 @@ function Opere() {
               )}
             </div>
 
-            {/* Riquadro con le info principali — visibile solo in modifica o se ci sono dati */}
+            {/* Riquadro con le info principali (invisibile se lasciato vuoto)*/}
             {(isEditMode || opera.info.length > 0) && (
               <div className="riquadro-info">
                 <h3 className="riquadro-titolo">Informazioni sull'opera</h3>
+
                 {isEditMode ? (
                   <>
                     <table className="tabella-info">
@@ -243,6 +275,7 @@ function Opere() {
                                 onChange={e => aggiornaInfo(i, 'nome', e.target.value)}
                               />
                             </td>
+
                             <td className="info-valore">
                               <input
                                 className="form-opera-info-input"
@@ -251,6 +284,7 @@ function Opere() {
                                 onChange={e => aggiornaInfo(i, 'valore', e.target.value)}
                               />
                             </td>
+
                             <td style={{ width: '32px', verticalAlign: 'middle' }}>
                               <button className="form-opera-rimuovi-info" onClick={() => rimuoviInfo(i)}>✕</button>
                             </td>
@@ -262,6 +296,7 @@ function Opere() {
                     {/* Slug — campo tecnico */}
                     <div className="form-opera-slug-area">
                       <span>Slug URL:</span>
+
                       <input
                         className="form-opera-slug-input"
                         value={formQrSlug}
@@ -285,7 +320,7 @@ function Opere() {
               </div>
             )}
 
-            {/* -------------------- AZIONI SALVA/ANNULLA -------------------- */}
+            {/* Bottoni salva/annulla */}
             {isEditMode && (
               <div className="form-opera-azioni">
                 <button className="modal-btn-annulla" onClick={() => setIsEditMode(false)}>Annulla</button>
@@ -295,7 +330,7 @@ function Opere() {
               </div>
             )}
 
-            {/* -------------------- MAPPA -------------------- */}
+            {/* Mappa planimetria */}
             {!isEditMode && (
               <div className="mappa-contenitore">
                 <img className="mappa-immagine" src="/img/planimetria.png" alt="Planimetria della chiesa" />
@@ -324,12 +359,12 @@ function Opere() {
 
           </div>
 
-          {/* -------------------- FOOTER -------------------- */}
+          {/* Footer */}
           <Footer />
 
         </div>
 
-        {/* Handle drag per ridimensionare - solo su desktop */}
+        {/* Handle drag per ridimensionare la chat su desktop */}
         {chatAperta && (
           <div
             className={`resize-handle${isDragging ? ' dragging' : ''}`}
@@ -337,7 +372,7 @@ function Opere() {
           />
         )}
 
-        {/* -------------------- CHAT -------------------- */}
+        {/* Chat */}
         {chatAperta && (
           <div className="pannello-chat" style={{ '--chat-larghezza': `${chatLarghezza}%` } as React.CSSProperties}>
             <div className="chat-intestazione">
@@ -372,6 +407,7 @@ function Opere() {
                 onChange={e => setInputTesto(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Enter' && inputTesto.trim()) invia(inputTesto.trim()) }}
               />
+
               <button className="chat-invia" onClick={() => { if (inputTesto.trim()) invia(inputTesto.trim()) }}>
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <line x1="22" y1="2" x2="11" y2="13" />
@@ -384,7 +420,7 @@ function Opere() {
 
       </div>
 
-      {/* Bottone chat (sempre visibile, fuori dal layout) */}
+      {/* Bottone chat (non visibile con chat aperta o in edit mode) */}
       {!chatAperta && !isEditMode && (
         <button className="bottone-chat" onClick={() => setChatAperta(true)}>
           <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

@@ -8,9 +8,10 @@ import { creaOpera } from '../api'
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3001'
 
+// Tipo per le righe del riquadro
 type InfoRow = { nome: string; valore: string }
 
-// Converte il titolo in slug URL (es. "Cappella San Benedetto" → "cappella-san-benedetto")
+// Converto il titolo in slug url standard (Opera nuova --> opera-nuova) 
 function toSlug(str: string): string {
   return str
     .toLowerCase()
@@ -20,10 +21,14 @@ function toSlug(str: string): string {
     .replace(/\s+/g, '-')
 }
 
+//* ----------------------------------------------------------------------------------------------------
+//* Componente PaginaFormOpera
 function PaginaFormOpera() {
+  // Navigazione e ref per input file
   const navigate = useNavigate()
   const fileInputRef = useRef<HTMLInputElement>(null)
 
+  // Stati per i campi del form
   const [titolo, setTitolo] = useState('')
   const [sottotitolo, setSottotitolo] = useState('')
   const [descrizione, setDescrizione] = useState('')
@@ -35,16 +40,20 @@ function PaginaFormOpera() {
   const [errore, setErrore] = useState('')
   const [caricamento, setCaricamento] = useState(false)
 
-  // Aggiorna lo slug automaticamente dal titolo (a meno che l'utente non l'abbia toccato)
+  //* ---------------------------------------------------------------------------------------------------- 
+  //* Funzioni di utilità per gestire il form
+  // Funzione per aggiornare lo slug automaticamente
   function handleTitoloChange(val: string) {
     setTitolo(val)
     if (!slugManuale) setQrSlug(toSlug(val))
   }
 
+  // Funzione per aprire le cartelle e selezionare un'immagine
   function handleImmagineClick() {
     fileInputRef.current?.click()
   }
 
+  // Funzione per gestire la selezione dell'immagine e mostrare l'anteprima
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
     if (!file) return
@@ -52,6 +61,7 @@ function PaginaFormOpera() {
     setAnteprima(URL.createObjectURL(file))
   }
 
+  // Funzioni per aggiungere/rimuovere e modificare righe di info al riquadro
   function aggiungiInfo() {
     setInfo(prev => [...prev, { nome: '', valore: '' }])
   }
@@ -64,20 +74,27 @@ function PaginaFormOpera() {
     setInfo(prev => prev.map((r, i) => i === idx ? { ...r, [campo]: valore } : r))
   }
 
+  // Funzione per salvare l'opera (titolo, descrizione, slug e immagine obbligatori)
   async function salva() {
     const descrizioneTesto = descrizione.replace(/<[^>]*>/g, '').trim()
+
     if (!titolo.trim() || !descrizioneTesto || !qrSlug.trim()) {
       setErrore('Titolo, descrizione e slug sono obbligatori.')
       return
     }
+
     if (!anteprima) {
       setErrore("Inserisci un'immagine.")
       return
     }
+
     setCaricamento(true)
     setErrore('')
+
     try {
       let immaginePath = ''
+
+      // Se è stata selezionata una nuova immagine, la carico sul server con post api su upload
       if (fileImmagine) {
         const formData = new FormData()
         formData.append('immagine', fileImmagine)
@@ -85,6 +102,8 @@ function PaginaFormOpera() {
         const data = await res.json()
         immaginePath = data.path
       }
+
+      // Creo l'opera con post api passando tutte le info 
       await creaOpera({
         titolo: titolo.trim(),
         sottotitolo: sottotitolo.trim() || null,
@@ -95,21 +114,25 @@ function PaginaFormOpera() {
         mappa_y: null,
         info: info.filter(r => r.nome.trim()),
       })
+
+      // Navigo programmaticamente a chiesa dopo il salvataggio
       navigate('/chiesa')
-    } catch {
+    }
+    catch {
       setErrore('Errore durante il salvataggio.')
-    } finally {
+    }
+    finally {
       setCaricamento(false)
     }
   }
 
   return (
     <>
+      {/* Navbar */}
       <Navbar />
 
       <div className="pagina-opera">
-
-        {/* -------------------- INTESTAZIONE EDITABILE -------------------- */}
+        {/* Intestazione */}
         <div className="intestazione">
           <input
             className="form-opera-titolo"
@@ -127,7 +150,7 @@ function PaginaFormOpera() {
 
         <hr className="separatore" />
 
-        {/* -------------------- IMMAGINE -------------------- */}
+        {/* Immagine */}
         <div className="corpo">
           <input
             type="file"
@@ -156,7 +179,7 @@ function PaginaFormOpera() {
             </div>
           )}
 
-          {/* Descrizione editabile */}
+          {/* Descrizione editabile con TipTap (EditorRichText) */}
           <EditorRichText
             value={descrizione}
             onChange={setDescrizione}
@@ -165,7 +188,7 @@ function PaginaFormOpera() {
           />
         </div>
 
-        {/* -------------------- RIQUADRO INFO -------------------- */}
+        {/* Riquadro info */}
         <div className="riquadro-info">
           <h3 className="riquadro-titolo">Informazioni sull'opera</h3>
           <table className="tabella-info">
@@ -198,7 +221,7 @@ function PaginaFormOpera() {
           <button className="form-opera-aggiungi-info" onClick={aggiungiInfo} title="Aggiungi campo">+</button>
         </div>
 
-        {/* -------------------- SLUG -------------------- */}
+        {/* Slug */}
         <div className="form-opera-slug-area">
           <span>Slug URL:</span>
           <input
@@ -209,9 +232,10 @@ function PaginaFormOpera() {
           />
         </div>
 
-        {/* -------------------- ERRORE E AZIONI -------------------- */}
+        {/* Errori e azioni */}
         {errore && <p className="modal-errore" style={{ marginTop: '1rem' }}>{errore}</p>}
 
+        {/* Bottoni di azione per annullare o salvare l'opera */}
         <div className="form-opera-azioni">
           <button className="modal-btn-annulla" onClick={() => navigate('/chiesa')}>Annulla</button>
           <button className="modal-btn-accedi" onClick={salva} disabled={caricamento}>
@@ -221,6 +245,7 @@ function PaginaFormOpera() {
 
       </div>
 
+      {/* Footer */}
       <Footer />
     </>
   )
