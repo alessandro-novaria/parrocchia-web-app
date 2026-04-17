@@ -1,17 +1,34 @@
 import { useState, useEffect } from 'react'
 import "../style/Footer.css"
-import { fetchInfoChiesa, fetchOrariApertura } from '../api'
+import { fetchInfoChiesa, fetchOrariApertura, fetchAdminInfo, cambiaUsername, cambiaEmail, cambiaPassword } from '../api'
 import type { InfoChiesa, OrarioApertura } from '../api'
 import { useAdmin } from '../AdminContext'
 
 //* ----------------------------------------------------------------------------------------------------
-//* Componente Footer 
+//* Componente Footer
 function Footer() {
-  // State 
   const { isAdmin, onApriAdmin, onLogout } = useAdmin()
   const [info, setInfo] = useState<InfoChiesa | null>(null)
   const [orari, setOrari] = useState<OrarioApertura[]>([])
+
+  // State per la vista corrente del modal: principale | username | email | password
+  type Vista = 'principale' | 'username' | 'email' | 'password'
+  const [mostraAreaPersonale, setMostraAreaPersonale] = useState(false)
+  const [vista, setVista] = useState<Vista>('principale')
   const [mostraConfermaLogout, setMostraConfermaLogout] = useState(false)
+
+  // State per le info dell'admin
+  const [adminUsername, setAdminUsername] = useState('')
+  const [adminEmail, setAdminEmail] = useState('')
+
+  // State per i form di modifica username/email/password
+  const [formPassword, setFormPassword] = useState('')
+  const [formCampo, setFormCampo] = useState('')
+  const [formNuovaPassword, setFormNuovaPassword] = useState('')
+  const [formConfermaPassword, setFormConfermaPassword] = useState('')
+  const [errore, setErrore] = useState('')
+  const [successo, setSuccesso] = useState(false)
+  const [caricamento, setCaricamento] = useState(false)
 
   // Effect per fetch del footer
   useEffect(() => {
@@ -19,7 +36,86 @@ function Footer() {
     fetchOrariApertura().then(setOrari)
   }, [])
 
-  //* --------------------------------------------------------------------------------------------------
+  //* ----------------------------------------------------------------------------------------------------
+  //* Funzioni area personale
+  // Funzione per aprire l'area peronale dal footer
+  function apriAreaPersonale() {
+    setVista('principale')
+    setMostraAreaPersonale(true)
+    fetchAdminInfo().then(dati => {
+      setAdminUsername(dati.username)
+      setAdminEmail(dati.email)
+    })
+  }
+
+  // Funzione per aprire la vista (princiaple, username, email o password)
+  function apriVista(v: Vista) {
+    setFormPassword('')
+    setFormCampo('')
+    setFormNuovaPassword('')
+    setFormConfermaPassword('')
+    setErrore('')
+    setSuccesso(false)
+    setVista(v)
+  }
+
+  // Funzione per salvare le modifiche (cambio username, email o password)
+  async function salva() {
+    setErrore('')
+    setCaricamento(true)
+
+    let esito: string
+
+    // In base alla vista, modifico lo state react corrispondente 
+    if (vista === 'username') {
+      if (!formCampo.trim()) {
+        setErrore('Inserisci il nuovo username.');
+        setCaricamento(false);
+        return
+      }
+
+      esito = await cambiaUsername(formCampo, formPassword)
+      if (esito === 'ok')
+        setAdminUsername(formCampo.trim())
+    }
+    else if (vista === 'email') {
+      if (!formCampo.trim()) {
+        setErrore('Inserisci la nuova email.');
+        setCaricamento(false);
+        return
+      }
+
+      esito = await cambiaEmail(formCampo, formPassword)
+      if (esito === 'ok')
+        setAdminEmail(formCampo.trim())
+    }
+    else {
+      if (!formNuovaPassword.trim()) {
+        setErrore('Inserisci la nuova password.');
+        setCaricamento(false);
+        return
+      }
+      esito = await cambiaPassword(formPassword, formNuovaPassword, formConfermaPassword)
+    }
+
+    setCaricamento(false)
+
+    // Ritorno l'esito di successo o errore
+    if (esito === 'ok') {
+      setSuccesso(true)
+    }
+    else if (esito === 'password_errata') {
+      setErrore(vista === 'password' ? 'Password attuale errata.' : 'Password errata.')
+    }
+    else if (esito === 'non_coincidono') {
+      setErrore('Le due password non coincidono.')
+    }
+    else {
+      setErrore('Errore di connessione, riprova.')
+    }
+  }
+
+  //* ----------------------------------------------------------------------------------------------------
   //* Render
   return (
     <footer className="footer">
@@ -55,11 +151,145 @@ function Footer() {
       {/* Copyright */}
       <p className="footer-copyright">© {new Date().getFullYear()} Santuario della Madonna Miracolosa – Taggia</p>
 
-      {/* Bottone accesso admin o logout */}
+      {/* Bottone accesso admin o area personale */}
       {isAdmin ? (
-        <button className="footer-admin-link" onClick={() => setMostraConfermaLogout(true)}>Logout</button>
+        <button className="footer-admin-link" onClick={apriAreaPersonale}>Area personale</button>
       ) : (
         <button className="footer-admin-link" onClick={onApriAdmin}>Accesso amministratori</button>
+      )}
+
+      {/* Modal area personale */}
+      {mostraAreaPersonale && (
+        <div className="modal-overlay" onClick={() => setMostraAreaPersonale(false)}>
+          <div className="area-personale-box" onClick={e => e.stopPropagation()}>
+
+            {/* Header con eventuale bottone indietro */}
+            <div className="area-personale-header">
+              {vista !== 'principale' && (
+                <button className="area-personale-back" onClick={() => apriVista('principale')}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <polyline points="15 18 9 12 15 6" />
+                  </svg>
+                </button>
+              )}
+              <h2 className="modal-titolo" style={{ flex: 1 }}>
+                {vista === 'principale' && 'Area personale'}
+                {vista === 'username' && 'Cambia username'}
+                {vista === 'email' && 'Cambia email'}
+                {vista === 'password' && 'Cambia password'}
+              </h2>
+            </div>
+
+            {/* Vista principale */}
+            {vista === 'principale' && (
+              <>
+                <div className="area-personale-info">
+                  <div className="area-personale-campo">
+                    <span className="area-personale-label">Username</span>
+                    <span className="area-personale-valore">{adminUsername}</span>
+                  </div>
+                  <div className="area-personale-campo">
+                    <span className="area-personale-label">Email</span>
+                    <span className="area-personale-valore">{adminEmail}</span>
+                  </div>
+                </div>
+
+                <div className="area-personale-sezione-titolo">Modifica</div>
+
+                <div className="area-personale-azioni">
+                  <button className="area-personale-voce" onClick={() => apriVista('username')}>
+                    Username
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6" /></svg>
+                  </button>
+
+                  <button className="area-personale-voce" onClick={() => apriVista('email')}>
+                    Email
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6" /></svg>
+                  </button>
+
+                  <button className="area-personale-voce" onClick={() => apriVista('password')}>
+                    Password
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6" /></svg>
+                  </button>
+                </div>
+
+                <hr className="area-personale-separatore" />
+                <button
+                  className="area-personale-logout"
+                  onClick={() => { setMostraAreaPersonale(false); setMostraConfermaLogout(true) }}
+                >
+                  Logout
+                </button>
+              </>
+            )}
+
+            {/* Vista cambia username */}
+            {vista === 'username' && (
+              <div className="area-personale-form">
+                {successo ? (
+                  <p className="area-personale-successo">Username aggiornato.</p>
+                ) : (
+                  <>
+                    <input className="modal-campo" type="text" placeholder="Nuovo username" value={formCampo} onChange={e => setFormCampo(e.target.value)} />
+                    <input className="modal-campo" type="password" placeholder="Password attuale" value={formPassword} onChange={e => setFormPassword(e.target.value)} />
+
+                    {errore && <p className="modal-errore">{errore}</p>}
+
+                    <div className="modal-bottoni">
+                      <button className="modal-btn-annulla" onClick={() => apriVista('principale')}>Annulla</button>
+                      <button className="modal-btn-accedi" onClick={salva} disabled={caricamento}>{caricamento ? 'Salvataggio…' : 'Salva'}</button>
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+
+            {/* Vista cambia email */}
+            {vista === 'email' && (
+              <div className="area-personale-form">
+                {successo ? (
+                  <p className="area-personale-successo">Email aggiornata.</p>
+                ) : (
+                  <>
+                    <input className="modal-campo" type="email" placeholder="Nuova email" value={formCampo} onChange={e => setFormCampo(e.target.value)} />
+                    <input className="modal-campo" type="password" placeholder="Password attuale" value={formPassword} onChange={e => setFormPassword(e.target.value)} />
+
+                    {errore && <p className="modal-errore">{errore}</p>}
+
+                    <div className="modal-bottoni">
+                      <button className="modal-btn-annulla" onClick={() => apriVista('principale')}>Annulla</button>
+                      <button className="modal-btn-accedi" onClick={salva} disabled={caricamento}>{caricamento ? 'Salvataggio…' : 'Salva'}</button>
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+
+            {/* Vista cambia password */}
+            {vista === 'password' && (
+              <div className="area-personale-form">
+                {successo ? (
+                  <p className="area-personale-successo">Password aggiornata.</p>
+                ) : (
+                  <>
+                    <input className="modal-campo" type="password" placeholder="Password attuale" value={formPassword} onChange={e => setFormPassword(e.target.value)} />
+                    <input className="modal-campo" type="password" placeholder="Nuova password" value={formNuovaPassword} onChange={e => setFormNuovaPassword(e.target.value)} />
+                    <input className="modal-campo" type="password" placeholder="Conferma nuova password" value={formConfermaPassword} onChange={e => setFormConfermaPassword(e.target.value)} />
+
+                    <p className="area-personale-suggerimento">Suggerimento: usa almeno 8 caratteri, con lettere, numeri e simboli.</p>
+                    {errore && <p className="modal-errore">{errore}</p>}
+
+                    <div className="modal-bottoni">
+                      <button className="modal-btn-annulla" onClick={() => apriVista('principale')}>Annulla</button>
+                      <button className="modal-btn-accedi" onClick={salva} disabled={caricamento}>{caricamento ? 'Salvataggio…' : 'Salva'}</button>
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+
+          </div>
+        </div>
       )}
 
       {/* Modal conferma logout */}
@@ -72,7 +302,7 @@ function Footer() {
             </p>
             <div className="modal-bottoni">
               <button className="modal-btn-annulla" onClick={() => setMostraConfermaLogout(false)}>Annulla</button>
-              <button className="modal-btn-accedi" onClick={() => { onLogout(); setMostraConfermaLogout(false) }}>Logout</button>
+              <button className="modal-btn-logout" onClick={() => { onLogout(); setMostraConfermaLogout(false) }}>Logout</button>
             </div>
           </div>
         </div>

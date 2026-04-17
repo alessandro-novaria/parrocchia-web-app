@@ -314,6 +314,112 @@ app.post("/api/login", async (req, res) => {
   }
 });
 
+//* ----------------------------------------------------------------------------------------------------
+//* Info admin (username ed email per visualizzarli nell'area personale)
+app.get("/api/admin-info", async (_req, res) => {
+  try {
+    const utenti = await prisma.utente.findMany();
+    const utente = utenti[0];
+    if (!utente) {
+      res.status(404).json({ errore: "Nessun utente trovato" });
+      return;
+    }
+
+    res.json({ username: utente.username, email: utente.email });
+  }
+  catch (err) {
+    console.error("Errore admin-info:", err);
+    res.status(503).json({ errore: "Errore del server" });
+  }
+});
+
+//* ----------------------------------------------------------------------------------------------------
+//* Cambia username (richiede password attuale per conferma)
+app.put("/api/credenziali/username", async (req, res) => {
+  const { nuovoUsername, passwordAttuale } = req.body;
+  try {
+    const utenti = await prisma.utente.findMany();
+    const utente = utenti[0];
+    if (!utente) {
+      res.status(404).json({ errore: "Nessun utente trovato" });
+      return;
+    }
+
+    const ok = await bcrypt.compare(passwordAttuale, utente.password_hash);
+    if (!ok) {
+      res.status(401).json({ errore: "Password errata" });
+      return;
+    }
+
+    await prisma.utente.update({ where: { id: utente.id }, data: { username: nuovoUsername.trim() } });
+    res.json({ ok: true });
+  }
+  catch (err) {
+    console.error("Errore cambia username:", err);
+    res.status(503).json({ errore: "Errore del server" });
+  }
+});
+
+//* ----------------------------------------------------------------------------------------------------
+//* Cambia email (richiede password attuale per conferma)
+app.put("/api/credenziali/email", async (req, res) => {
+  const { nuovaEmail, passwordAttuale } = req.body;
+  try {
+    const utenti = await prisma.utente.findMany();
+    const utente = utenti[0];
+    if (!utente) {
+      res.status(404).json({ errore: "Nessun utente trovato" });
+      return;
+    }
+
+    const ok = await bcrypt.compare(passwordAttuale, utente.password_hash);
+    if (!ok) {
+      res.status(401).json({ errore: "Password errata" });
+      return;
+    }
+
+    await prisma.utente.update({ where: { id: utente.id }, data: { email: nuovaEmail.trim() } });
+    res.json({ ok: true });
+  }
+  catch (err) {
+    console.error("Errore cambia email:", err);
+    res.status(503).json({ errore: "Errore del server" });
+  }
+});
+
+//* ----------------------------------------------------------------------------------------------------
+//* Cambia password (richiede vecchia password + nuova x2)
+app.put("/api/credenziali/password", async (req, res) => {
+  const { vecchiaPassword, nuovaPassword, confermaPassword } = req.body;
+
+  if (nuovaPassword !== confermaPassword) {
+    res.status(400).json({ errore: "Le nuove password non coincidono" });
+    return;
+  }
+  try {
+    const utenti = await prisma.utente.findMany();
+    const utente = utenti[0];
+    if (!utente) {
+      res.status(404).json({ errore: "Nessun utente trovato" });
+      return;
+    }
+
+    const ok = await bcrypt.compare(vecchiaPassword, utente.password_hash);
+    if (!ok) {
+      res.status(401).json({ errore: "Password errata" });
+      return;
+    }
+
+    const nuovoHash = await bcrypt.hash(nuovaPassword.trim(), 10);
+    await prisma.utente.update({ where: { id: utente.id }, data: { password_hash: nuovoHash } });
+    res.json({ ok: true });
+  }
+  catch (err) {
+    console.error("Errore cambia password:", err);
+    res.status(503).json({ errore: "Errore del server" });
+  }
+});
+
 // * ----------------------------------------------------------------------------------------------------
 // * AVVIO
 app.listen(PORT, () => {

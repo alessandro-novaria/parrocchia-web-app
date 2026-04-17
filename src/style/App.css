@@ -11,8 +11,13 @@
 }
 
 @keyframes scivola-barra {
-  from { left: -40%; }
-  to   { left: 100%; }
+  from {
+    left: -40%;
+  }
+
+  to {
+    left: 100%;
+  }
 }
 
 /* -------------------- MODAL LOGIN -------------------- */
@@ -126,6 +131,21 @@
 
 .modal-btn-accedi:hover {
   background: #604848;
+}
+
+.modal-btn-logout {
+  background: #c0392b;
+  border: none;
+  border-radius: 6px;
+  padding: 0.45rem 1rem;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.9rem;
+  color: white;
+}
+
+.modal-btn-logout:hover {
+  background: #a9362a;
 }
 
 /* -------------------- MATITA ADMIN -------------------- */
@@ -259,7 +279,7 @@
 .modal-btn-rimuovi {
   background: none;
   border: none;
-  color: #7a5a5a;
+  color: #c0392b;
   cursor: pointer;
   font-size: 0.85rem;
   padding: 0.2rem 0.4rem;
@@ -267,7 +287,7 @@
 }
 
 .modal-btn-rimuovi:hover {
-  color: #c0392b;
+  color: #a9362a;
 }
 
 .modal-btn-aggiungi-info {
@@ -350,4 +370,147 @@
 
 .conferma-btn-si:hover {
   background: #604848;
+}
+
+/* -------------------- AREA PERSONALE -------------------- */
+.area-personale-box {
+  background: #faf9f7;
+  border-radius: 12px;
+  width: min(92vw, 460px);
+  max-height: 85vh;
+  overflow-y: auto;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+}
+
+.area-personale-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1.6rem 1.8rem 0.8rem;
+}
+
+.area-personale-back {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #7a5a5a;
+  padding: 0.2rem;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.area-personale-back:hover {
+  color: #3a2a1a;
+}
+
+.area-personale-info {
+  padding: 0.4rem 1.8rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.area-personale-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.area-personale-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #9a8a7a;
+  font-weight: 600;
+}
+
+.area-personale-valore {
+  font-size: 1rem;
+  color: #3a2a1a;
+  font-family: inherit;
+}
+
+.area-personale-sezione-titolo {
+  padding: 0 1.8rem 0.5rem;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #9a8a7a;
+  font-weight: 600;
+}
+
+.area-personale-azioni {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid #e8e3dc;
+  border-bottom: 1px solid #e8e3dc;
+}
+
+.area-personale-voce {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 1.8rem;
+  background: none;
+  border: none;
+  border-bottom: 1px solid #f0ece5;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.95rem;
+  color: #3a2a1a;
+  text-align: left;
+}
+
+.area-personale-voce:last-child {
+  border-bottom: none;
+}
+
+.area-personale-voce:hover {
+  background: #f5f2ed;
+}
+
+.area-personale-separatore {
+  border: none;
+  border-top: 1px solid #e8e3dc;
+  margin: 0.8rem 0 0;
+}
+
+.area-personale-logout {
+  width: 100%;
+  padding: 0.85rem 1.8rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.95rem;
+  color: #c0392b;
+  text-align: left;
+  margin-bottom: 0.4rem;
+}
+
+.area-personale-logout:hover {
+  background: #fdf5f4;
+}
+
+.area-personale-form {
+  padding: 0.8rem 1.8rem 1.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.area-personale-suggerimento {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #9a8a7a;
+}
+
+.area-personale-successo {
+  margin: 0.5rem 0;
+  font-size: 0.95rem;
+  color: #3a7a5a;
+  text-align: center;
 }

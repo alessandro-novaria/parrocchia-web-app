@@ -301,3 +301,75 @@ export async function loginAdmin(username: string, password: string): Promise<'o
     return 'errore'
   }
 }
+
+//* ----------------------------------------------------------------------------------------------------
+//* Funzioni area personale admin
+type EsitoCredenziali = 'ok' | 'password_errata' | 'errore'
+
+// Fetch info admin
+export async function fetchAdminInfo(): Promise<{ username: string; email: string }> {
+  const res = await fetch(`${BASE}/api/admin-info`)
+  return res.json()
+}
+
+// PUT username (cambio username)
+export async function cambiaUsername(nuovoUsername: string, passwordAttuale: string): Promise<EsitoCredenziali> {
+  try {
+    const res = await fetch(`${BASE}/api/credenziali/username`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nuovoUsername, passwordAttuale })
+    })
+
+    if (res.ok) return 'ok'
+
+    if (res.status === 401) return 'password_errata'
+
+    return 'errore'
+  }
+  catch {
+    return 'errore'
+  }
+}
+
+// PUT email (cambio email)
+export async function cambiaEmail(nuovaEmail: string, passwordAttuale: string): Promise<EsitoCredenziali> {
+  try {
+    const res = await fetch(`${BASE}/api/credenziali/email`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nuovaEmail, passwordAttuale })
+    })
+
+    if (res.ok) return 'ok'
+
+    if (res.status === 401) return 'password_errata'
+
+    return 'errore'
+  }
+  catch {
+    return 'errore'
+  }
+}
+
+// PUT password (cambio password)
+export async function cambiaPassword(vecchiaPassword: string, nuovaPassword: string, confermaPassword: string): Promise<EsitoCredenziali | 'non_coincidono'> {
+  try {
+    const res = await fetch(`${BASE}/api/credenziali/password`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ vecchiaPassword, nuovaPassword, confermaPassword })
+    })
+
+    if (res.ok) return 'ok'
+
+    if (res.status === 401) return 'password_errata'
+
+    if (res.status === 400) return 'non_coincidono'
+
+    return 'errore'
+  }
+  catch {
+    return 'errore'
+  }
+}
