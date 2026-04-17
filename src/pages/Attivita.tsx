@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react'
+import { useLoaderData } from 'react-router-dom'
 import '../style/Home.css'
 import '../style/Attivita.css'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import CardAttivita from '../components/CardAttivita'
 import EditorRichText from '../components/EditorRichText'
-import { fetchAttivita, fetchPaginaAttivita, modificaPaginaAttivita, creaAttivita, modificaAttivita } from '../api'
+import { modificaPaginaAttivita, creaAttivita, modificaAttivita } from '../api'
 import type { Attivita as AttivitaType, PaginaAttivita } from '../api'
 import { useAdmin } from '../AdminContext'
 
@@ -15,9 +16,12 @@ function Attivita() {
   // Destrutturazione per variaibli del contex admin
   const { isAdmin, isEditMode, setIsEditMode } = useAdmin()
 
-  // State di card attività e pagina attività
-  const [attivita, setAttivita] = useState<AttivitaType[]>([])
-  const [pagina, setPagina] = useState<PaginaAttivita | null>(null)
+  // Dati iniziali dal loader
+  const { attivita: attivitaIniziale, pagina: paginaIniziale } = useLoaderData() as { attivita: AttivitaType[]; pagina: PaginaAttivita }
+
+  // State per attività e pagina (inizializzati dal loader, aggiornabili dopo le modifiche)
+  const [attivita, setAttivita] = useState<AttivitaType[]>(attivitaIniziale)
+  const [pagina, setPagina] = useState<PaginaAttivita>(paginaIniziale)
 
   // State per il modal e le modifiche delle card attività
   const [modalAperto, setModalAperto] = useState(false)
@@ -33,17 +37,6 @@ function Attivita() {
   const [formTitoloP, setFormTitoloP] = useState('')
   const [formSottotitoloP, setFormSottotitoloP] = useState('')
   const [caricamento, setCaricamento] = useState(false)
-
-  // Fetch di pagina attività e card
-  useEffect(() => {
-    fetchAttivita().then(setAttivita)
-    fetchPaginaAttivita().then(p => {
-      if (!p) return
-      setPagina(p)
-      setFormTitoloP(p.titolo)
-      setFormSottotitoloP(p.sottotitolo)
-    })
-  }, [])
 
   // Setto lo state di pagina attività quando cambia l'edit mode
   useEffect(() => {

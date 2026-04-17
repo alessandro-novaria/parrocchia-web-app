@@ -1,3 +1,20 @@
+/* -------------------- BARRA CARICAMENTO NAVIGAZIONE -------------------- */
+.pagina-caricamento-bar {
+  position: fixed;
+  top: 0;
+  left: -50%;
+  width: 40%;
+  height: 3px;
+  background: #7a5a5a;
+  z-index: 9999;
+  animation: scivola-barra 1s ease-in-out infinite alternate;
+}
+
+@keyframes scivola-barra {
+  from { left: -40%; }
+  to   { left: 100%; }
+}
+
 /* -------------------- MODAL LOGIN -------------------- */
 .modal-overlay {
   position: fixed;
@@ -40,6 +57,31 @@
 
 .modal-campo:focus {
   border-color: #7a5a5a;
+}
+
+.modal-campo-password-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.modal-campo-password-wrap .modal-campo {
+  width: 100%;
+  padding-right: 2.5rem;
+  box-sizing: border-box;
+}
+
+.modal-campo-occhio {
+  position: absolute;
+  right: 0.6rem;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #888;
+  padding: 0;
+  display: flex;
+  align-items: center;
 }
 
 .modal-errore {

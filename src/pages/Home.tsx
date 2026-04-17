@@ -1,10 +1,10 @@
 import { useState, useEffect, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLoaderData } from 'react-router-dom'
 import '../style/Home.css'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import EditorRichText from '../components/EditorRichText'
-import { fetchHero, fetchOrari, modificaHero, modificaCardOrario, eliminaCardOrario, creaCardOrario, modificaRigaOrario, eliminaRigaOrario, creaRigaOrario } from '../api'
+import { modificaHero, modificaCardOrario, eliminaCardOrario, creaCardOrario, modificaRigaOrario, eliminaRigaOrario, creaRigaOrario } from '../api'
 import type { Hero, CardOrario } from '../api'
 import { useAdmin } from '../AdminContext'
 
@@ -19,11 +19,14 @@ function Home() {
   const { isEditMode, setIsEditMode } = useAdmin()
   const fileInputRef = useRef<HTMLInputElement>(null)
 
-  // State per hero e orari
-  const [hero, setHero] = useState<Hero | null>(null)
-  const [orari, setOrari] = useState<CardOrario[]>([])
+  // Dati iniziali dal loader (già disponibili al primo render, nessun flash)
+  const { hero: heroIniziale, orari: orariIniziali } = useLoaderData() as { hero: Hero; orari: CardOrario[] }
 
-  // State per la modifica dell'hero 
+  // State per hero e orari (inizializzati dal loader, aggiornabili dopo le modifiche)
+  const [hero, setHero] = useState<Hero>(heroIniziale)
+  const [orari, setOrari] = useState<CardOrario[]>(orariIniziali)
+
+  // State per la modifica dell'hero
   const [formTitolo, setFormTitolo] = useState('')
   const [formSottotitolo, setFormSottotitolo] = useState('')
   const [formBottone, setFormBottone] = useState('')
@@ -32,13 +35,7 @@ function Home() {
   const [formFileImmagine, setFormFileImmagine] = useState<File | null>(null)
   const [caricamento, setCaricamento] = useState(false)
 
-  // Fetch per hero e orari
-  useEffect(() => {
-    fetchHero().then(setHero)
-    fetchOrari().then(setOrari)
-  }, [])
-
-  // Fetch che riempie i form coi dati correnti durante la modifica
+  // Riempie i form coi dati correnti durante la modifica
   useEffect(() => {
     if (isEditMode && hero) {
       setFormTitolo(hero.titolo)

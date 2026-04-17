@@ -1,12 +1,12 @@
 import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLoaderData } from 'react-router-dom'
 import '../style/Home.css'
 import '../style/Chiesa.css'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import CardOpera from '../components/CardOpera'
 import EditorRichText from '../components/EditorRichText'
-import { fetchOpere, fetchPaginaChiesa, modificaChiesa } from '../api'
+import { modificaChiesa } from '../api'
 import type { Opera, PaginaChiesa } from '../api'
 import { useAdmin } from '../AdminContext'
 
@@ -19,9 +19,12 @@ function Chiesa() {
   // Navigate per navigazione programmatica
   const navigate = useNavigate()
 
-  // State per opera e pagina chiesa
-  const [opere, setOpere] = useState<Opera[]>([])
-  const [pagina, setPagina] = useState<PaginaChiesa | null>(null)
+  // Dati iniziali dal loader
+  const { opere: opereIniziali, pagina: paginaIniziale } = useLoaderData() as { opere: Opera[]; pagina: PaginaChiesa }
+
+  // State per opere e pagina (inizializzati dal loader, aggiornabili dopo le modifiche)
+  const [opere, setOpere] = useState<Opera[]>(opereIniziali)
+  const [pagina, setPagina] = useState<PaginaChiesa>(paginaIniziale)
 
   // State per i form durante la modifica
   const [formTitolo, setFormTitolo] = useState('')
@@ -29,13 +32,7 @@ function Chiesa() {
   const [formDescrizione, setFormDescrizione] = useState('')
   const [caricamento, setCaricamento] = useState(false)
 
-  // Fetch opere e contenuto pagina chiesa
-  useEffect(() => {
-    fetchOpere().then(setOpere)
-    fetchPaginaChiesa().then(setPagina)
-  }, [])
-
-  // Fetch che riepmie il form di input coi valori attuali in modalità modifica
+  // Riempie il form di input coi valori attuali in modalità modifica
   useEffect(() => {
     if (isEditMode && pagina) {
       setFormTitolo(pagina.titolo)

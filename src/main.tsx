@@ -1,13 +1,66 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter } from 'react-router-dom'
+import { createBrowserRouter, RouterProvider, redirect } from 'react-router-dom'
 import './index.css'
-import App from './App.tsx'
+import App from './App'
+import Home from './pages/Home'
+import Chiesa from './pages/Chiesa'
+import Attivita from './pages/Attivita'
+import Opere from './pages/Opere'
+import PaginaFormOpera from './pages/PaginaFormOpera'
+import { fetchHero, fetchOrari, fetchOpere, fetchPaginaChiesa, fetchAttivita, fetchPaginaAttivita, fetchOpera } from './api'
+
+/* Router con fetch dei dati per ogni route. In questo modo prima di caricare una componente
+carico i dati necessari della sua route, invece di caricare la 
+componente e poi fetchare i dati dal db.
+Effetto caricamento loader: await new Promise(r => setTimeout(r, 2000)) */
+const router = createBrowserRouter([
+  {
+    element: <App />,
+    children: [
+      {
+        path: '/',
+        element: <Home />,
+        loader: async () => {
+          const [hero, orari] = await Promise.all([fetchHero(), fetchOrari()])
+          return { hero, orari }
+        },
+      },
+      {
+        path: '/chiesa',
+        element: <Chiesa />,
+        loader: async () => {
+          const [opere, pagina] = await Promise.all([fetchOpere(), fetchPaginaChiesa()])
+          return { opere, pagina }
+        },
+      },
+      {
+        path: '/attivita',
+        element: <Attivita />,
+        loader: async () => {
+          const [attivita, pagina] = await Promise.all([fetchAttivita(), fetchPaginaAttivita()])
+          return { attivita, pagina }
+        },
+      },
+      {
+        path: '/opera/nuova',
+        element: <PaginaFormOpera />,
+      },
+      {
+        path: '/opera/:slug',
+        element: <Opere />,
+        loader: async ({ params }) => {
+          const opera = await fetchOpera(params.slug!)
+          if (!opera) return redirect('/chiesa')
+          return { opera }
+        },
+      },
+    ],
+  },
+])
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <BrowserRouter>
-      <App />
-    </BrowserRouter>
+    <RouterProvider router={router} />
   </StrictMode>,
 )

@@ -1,10 +1,10 @@
 import { useState, useEffect, useRef } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, useLoaderData } from 'react-router-dom'
 import '../style/Opere.css'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import EditorRichText from '../components/EditorRichText'
-import { fetchOpera, modificaOpera, getInfo } from '../api'
+import { modificaOpera, getInfo } from '../api'
 import type { Opera } from '../api'
 import { useAdmin } from '../AdminContext'
 
@@ -36,8 +36,11 @@ function Opere() {
   const { isEditMode, setIsEditMode } = useAdmin()
   const fileInputRef = useRef<HTMLInputElement>(null)
 
-  // State opera e chat
-  const [opera, setOpera] = useState<Opera | null>(null)
+  // Dati iniziali dal loader
+  const { opera: operaLoader } = useLoaderData() as { opera: Opera }
+
+  // State opera (inizializzato dal loader, aggiornabile dopo le modifiche)
+  const [opera, setOpera] = useState<Opera>(operaLoader)
   const [chatAperta, setChatAperta] = useState(false)
   const [chatLarghezza, setChatLarghezza] = useState(50)
   const [isDragging, setIsDragging] = useState(false)
@@ -56,18 +59,12 @@ function Opere() {
   const [formFileImmagine, setFormFileImmagine] = useState<File | null>(null)
   const [caricamento, setCaricamento] = useState(false)
 
-  // Fetch dell'opera in base allo slug
+  // Al cambio di slug: sincronizza l'opera col loader e resetta lo stato UI
   useEffect(() => {
-    if (!slug) return
+    setOpera(operaLoader)
     setMessaggi([])
     setInputTesto('')
-    fetchOpera(slug).then(op => {
-      if (!op) navigate('/chiesa')
-      else {
-        setOpera(op)
-        setVisitati(prev => new Set(prev).add(slug))
-      }
-    })
+    if (slug) setVisitati(prev => new Set(prev).add(slug))
   }, [slug])
 
   // Fetch nei form con i dati correnti dell'opera durante la modifica
@@ -177,11 +174,8 @@ function Opere() {
     setInputTesto('')
   }
 
-  // Se l'opera non esiste o è in caricamento, non renderizzo nulla 
-  if (!opera) return null
-
   //* ------------------------------------------------------------------------------------------------
-  //* Render 
+  //* Render
   return (
     <>
       {/* Navbar */}
