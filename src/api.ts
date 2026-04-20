@@ -125,6 +125,16 @@ export async function fetchInfoChiesa(): Promise<InfoChiesa | null> {
   return res.json()
 }
 
+// PUT informazioni sulla chiesa nel footer
+export async function modificaInfoChiesa(id: number, dati: Omit<InfoChiesa, 'id'>): Promise<InfoChiesa> {
+  const res = await fetch(`${BASE}/api/info-chiesa/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(dati),
+  })
+  return res.json()
+}
+
 // Fetch orari di apertura nel footer
 export async function fetchOrariApertura(): Promise<OrarioApertura[]> {
   const res = await fetch(`${BASE}/api/orari-apertura`)

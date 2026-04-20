@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react'
 import "../style/Footer.css"
-import { fetchInfoChiesa, fetchOrariApertura, fetchAdminInfo, cambiaUsername, cambiaEmail, cambiaPassword } from '../api'
+import { fetchInfoChiesa, fetchOrariApertura, fetchAdminInfo, cambiaUsername, cambiaEmail, cambiaPassword, modificaInfoChiesa } from '../api'
 import type { InfoChiesa, OrarioApertura } from '../api'
 import { useAdmin } from '../AdminContext'
+import CampoPassword from './CampoPassword'
 
 //* ----------------------------------------------------------------------------------------------------
 //* Componente Footer
@@ -11,8 +12,8 @@ function Footer() {
   const [info, setInfo] = useState<InfoChiesa | null>(null)
   const [orari, setOrari] = useState<OrarioApertura[]>([])
 
-  // State per la vista corrente del modal: principale | username | email | password
-  type Vista = 'principale' | 'username' | 'email' | 'password'
+  // State per la vista corrente del modal: principale | username | email | password | chiesa
+  type Vista = 'principale' | 'username' | 'email' | 'password' | 'chiesa'
   const [mostraAreaPersonale, setMostraAreaPersonale] = useState(false)
   const [vista, setVista] = useState<Vista>('principale')
   const [mostraConfermaLogout, setMostraConfermaLogout] = useState(false)
@@ -29,6 +30,17 @@ function Footer() {
   const [errore, setErrore] = useState('')
   const [successo, setSuccesso] = useState(false)
   const [caricamento, setCaricamento] = useState(false)
+
+  // State per il form modifica info chiesa
+  const [formNome, setFormNome] = useState('')
+  const [formIndirizzo, setFormIndirizzo] = useState('')
+  const [formTelefono, setFormTelefono] = useState('')
+  const [formAnno, setFormAnno] = useState('')
+  const [formStile, setFormStile] = useState('')
+  const [formProvincia, setFormProvincia] = useState('')
+  const [erroreChiesa, setErroreChiesa] = useState('')
+  const [successoChiesa, setSuccessoChiesa] = useState(false)
+  const [caricamentoChiesa, setCaricamentoChiesa] = useState(false)
 
   // Effect per fetch del footer
   useEffect(() => {
@@ -48,7 +60,7 @@ function Footer() {
     })
   }
 
-  // Funzione per aprire la vista (princiaple, username, email o password)
+  // Funzione per aprire la vista (principale, username, email, password o chiesa)
   function apriVista(v: Vista) {
     setFormPassword('')
     setFormCampo('')
@@ -56,7 +68,40 @@ function Footer() {
     setFormConfermaPassword('')
     setErrore('')
     setSuccesso(false)
+    if (v === 'chiesa' && info) {
+      setFormNome(info.nome)
+      setFormIndirizzo(info.indirizzo)
+      setFormTelefono(info.telefono)
+      setFormAnno(info.anno_inaugurazione)
+      setFormStile(info.stile)
+      setFormProvincia(info.provincia)
+      setErroreChiesa('')
+      setSuccessoChiesa(false)
+    }
     setVista(v)
+  }
+
+  // Funzione per salvare le modifiche alle info della chiesa nel footer
+  async function salvaChiesa() {
+    if (!info) return
+    setCaricamentoChiesa(true)
+    setErroreChiesa('')
+    try {
+      const aggiornata = await modificaInfoChiesa(info.id, {
+        nome: formNome.trim(),
+        indirizzo: formIndirizzo.trim(),
+        telefono: formTelefono.trim(),
+        anno_inaugurazione: formAnno.trim(),
+        stile: formStile.trim(),
+        provincia: formProvincia.trim(),
+      })
+      setInfo(aggiornata)
+      setSuccessoChiesa(true)
+    } catch {
+      setErroreChiesa('Errore di connessione, riprova.')
+    } finally {
+      setCaricamentoChiesa(false)
+    }
   }
 
   // Funzione per salvare le modifiche (cambio username, email o password)
@@ -177,6 +222,7 @@ function Footer() {
                 {vista === 'username' && 'Cambia username'}
                 {vista === 'email' && 'Cambia email'}
                 {vista === 'password' && 'Cambia password'}
+                {vista === 'chiesa' && 'Informazioni chiesa'}
               </h2>
             </div>
 
@@ -211,6 +257,10 @@ function Footer() {
                     Password
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6" /></svg>
                   </button>
+                  <button className="area-personale-voce" onClick={() => apriVista('chiesa')}>
+                    Informazioni chiesa
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6" /></svg>
+                  </button>
                 </div>
 
                 <hr className="area-personale-separatore" />
@@ -231,7 +281,7 @@ function Footer() {
                 ) : (
                   <>
                     <input className="modal-campo" type="text" placeholder="Nuovo username" value={formCampo} onChange={e => setFormCampo(e.target.value)} />
-                    <input className="modal-campo" type="password" placeholder="Password attuale" value={formPassword} onChange={e => setFormPassword(e.target.value)} />
+                    <CampoPassword value={formPassword} onChange={setFormPassword} placeholder="Password attuale" />
 
                     {errore && <p className="modal-errore">{errore}</p>}
 
@@ -252,7 +302,7 @@ function Footer() {
                 ) : (
                   <>
                     <input className="modal-campo" type="email" placeholder="Nuova email" value={formCampo} onChange={e => setFormCampo(e.target.value)} />
-                    <input className="modal-campo" type="password" placeholder="Password attuale" value={formPassword} onChange={e => setFormPassword(e.target.value)} />
+                    <CampoPassword value={formPassword} onChange={setFormPassword} placeholder="Password attuale" />
 
                     {errore && <p className="modal-errore">{errore}</p>}
 
@@ -272,9 +322,9 @@ function Footer() {
                   <p className="area-personale-successo">Password aggiornata.</p>
                 ) : (
                   <>
-                    <input className="modal-campo" type="password" placeholder="Password attuale" value={formPassword} onChange={e => setFormPassword(e.target.value)} />
-                    <input className="modal-campo" type="password" placeholder="Nuova password" value={formNuovaPassword} onChange={e => setFormNuovaPassword(e.target.value)} />
-                    <input className="modal-campo" type="password" placeholder="Conferma nuova password" value={formConfermaPassword} onChange={e => setFormConfermaPassword(e.target.value)} />
+                    <CampoPassword value={formPassword} onChange={setFormPassword} placeholder="Password attuale" />
+                    <CampoPassword value={formNuovaPassword} onChange={setFormNuovaPassword} placeholder="Nuova password" />
+                    <CampoPassword value={formConfermaPassword} onChange={setFormConfermaPassword} placeholder="Conferma nuova password" />
 
                     <p className="area-personale-suggerimento">Suggerimento: usa almeno 8 caratteri, con lettere, numeri e simboli.</p>
                     {errore && <p className="modal-errore">{errore}</p>}
@@ -282,6 +332,29 @@ function Footer() {
                     <div className="modal-bottoni">
                       <button className="modal-btn-annulla" onClick={() => apriVista('principale')}>Annulla</button>
                       <button className="modal-btn-accedi" onClick={salva} disabled={caricamento}>{caricamento ? 'Salvataggio…' : 'Salva'}</button>
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+
+            {/* Vista modifica informazioni chiesa */}
+            {vista === 'chiesa' && (
+              <div className="area-personale-form">
+                {successoChiesa ? (
+                  <p className="area-personale-successo">Informazioni aggiornate.</p>
+                ) : (
+                  <>
+                    <input className="modal-campo" type="text" placeholder="Nome chiesa" value={formNome} onChange={e => setFormNome(e.target.value)} />
+                    <input className="modal-campo" type="text" placeholder="Indirizzo" value={formIndirizzo} onChange={e => setFormIndirizzo(e.target.value)} />
+                    <input className="modal-campo" type="text" placeholder="Telefono" value={formTelefono} onChange={e => setFormTelefono(e.target.value)} />
+                    <input className="modal-campo" type="text" placeholder="Anno inaugurazione" value={formAnno} onChange={e => setFormAnno(e.target.value)} />
+                    <input className="modal-campo" type="text" placeholder="Stile architettonico" value={formStile} onChange={e => setFormStile(e.target.value)} />
+                    <input className="modal-campo" type="text" placeholder="Provincia" value={formProvincia} onChange={e => setFormProvincia(e.target.value)} />
+                    {erroreChiesa && <p className="modal-errore">{erroreChiesa}</p>}
+                    <div className="modal-bottoni">
+                      <button className="modal-btn-annulla" onClick={() => apriVista('principale')}>Annulla</button>
+                      <button className="modal-btn-accedi" onClick={salvaChiesa} disabled={caricamentoChiesa}>{caricamentoChiesa ? 'Salvataggio…' : 'Salva'}</button>
                     </div>
                   </>
                 )}

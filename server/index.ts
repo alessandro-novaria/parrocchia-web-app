@@ -39,10 +39,26 @@ app.get("/api/hero", async (req, res) => {
   res.json(hero);
 });
 
-// GETO info chiesa (footer)
+// GET info chiesa (footer)
 app.get("/api/info-chiesa", async (req, res) => {
   const info = await prisma.infoChiesa.findFirst();
   res.json(info);
+});
+
+// PUT info chiesa (footer)
+app.put("/api/info-chiesa/:id", async (req, res) => {
+  const id = Number(req.params.id);
+  const { nome, indirizzo, telefono, anno_inaugurazione, stile, provincia } = req.body;
+  try {
+    const aggiornata = await prisma.infoChiesa.update({
+      where: { id },
+      data: { nome, indirizzo, telefono, anno_inaugurazione, stile, provincia },
+    });
+    res.json(aggiornata);
+  } catch (err) {
+    console.error("Errore modifica info chiesa:", err);
+    res.status(503).json({ errore: "Errore del server" });
+  }
 });
 
 // GET orari apertura (footer)

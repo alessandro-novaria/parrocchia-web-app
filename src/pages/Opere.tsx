@@ -4,7 +4,7 @@ import '../style/Opere.css'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import EditorRichText from '../components/EditorRichText'
-import { modificaOpera, getInfo } from '../api'
+import { modificaOpera } from '../api'
 import type { Opera } from '../api'
 import { useAdmin } from '../AdminContext'
 
@@ -206,9 +206,7 @@ function Opere() {
               ) : (
                 <>
                   <h1 className="titolo-opera">{opera.titolo}</h1>
-                  <p className="sottotitolo">
-                    {getInfo(opera, 'Periodo')} · {getInfo(opera, 'Autore')}
-                  </p>
+                  {opera.sottotitolo && <p className="sottotitolo">{opera.sottotitolo}</p>}
                 </>
               )}
             </div>
