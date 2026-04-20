@@ -4,6 +4,7 @@ import '../style/Opere.css'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import EditorRichText from '../components/EditorRichText'
+import PiantinaChiesa from '../components/PiantinaChiesa'
 import { modificaOpera } from '../api'
 import type { Opera } from '../api'
 import { useAdmin } from '../AdminContext'
@@ -15,13 +16,6 @@ type InfoRow = { nome: string; valore: string }
 
 // Definisce la forma del messaggio nella chat: chi lo manda e il testo
 type Messaggio = { mittente: 'utente' | 'bot'; testo: string }
-
-// Dati per i pallini sulla mappa
-const palliniSVG = [
-  { cx: 109, cy: 25, slug: 'cappella-san-benedetto-revelli' },
-  { cx: 121, cy: 50, slug: null },
-  { cx: 109, cy: 75, slug: 'cappella-santi-andrea-giuseppe-eligio' },
-]
 
 //* ----------------------------------------------------------------------------------------------------
 //* Componente Opere
@@ -37,7 +31,7 @@ function Opere() {
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   // Dati iniziali dal loader
-  const { opera: operaLoader } = useLoaderData() as { opera: Opera }
+  const { opera: operaLoader, opere: opereLoader } = useLoaderData() as { opera: Opera; opere: Opera[] }
 
   // State opera (inizializzato dal loader, aggiornabile dopo le modifiche)
   const [opera, setOpera] = useState<Opera>(operaLoader)
@@ -46,7 +40,12 @@ function Opere() {
   const [isDragging, setIsDragging] = useState(false)
   const [messaggi, setMessaggi] = useState<Messaggio[]>([])
   const [inputTesto, setInputTesto] = useState('')
-  const [visitati, setVisitati] = useState<Set<string>>(new Set())
+  const [visitati, setVisitati] = useState<Set<string>>(() => {
+    try {
+      const s = sessionStorage.getItem('opera-visitati')
+      return s ? new Set(JSON.parse(s)) : new Set()
+    } catch { return new Set() }
+  })
   const fineMessaggi = useRef<HTMLDivElement>(null)
 
   // State per il form di modifica
@@ -57,6 +56,8 @@ function Opere() {
   const [formInfo, setFormInfo] = useState<InfoRow[]>([])
   const [formAnteprima, setFormAnteprima] = useState('')
   const [formFileImmagine, setFormFileImmagine] = useState<File | null>(null)
+  const [formMappaX, setFormMappaX] = useState<number | null>(null)
+  const [formMappaY, setFormMappaY] = useState<number | null>(null)
   const [caricamento, setCaricamento] = useState(false)
 
   // Al cambio di slug: sincronizza l'opera col loader e resetta lo stato UI
@@ -64,7 +65,14 @@ function Opere() {
     setOpera(operaLoader)
     setMessaggi([])
     setInputTesto('')
-    if (slug) setVisitati(prev => new Set(prev).add(slug))
+    if (slug) {
+      setVisitati(prev => {
+        const next = new Set(prev)
+        next.add(slug)
+        try { sessionStorage.setItem('opera-visitati', JSON.stringify([...next])) } catch { }
+        return next
+      })
+    }
   }, [slug])
 
   // Fetch nei form con i dati correnti dell'opera durante la modifica
@@ -77,6 +85,8 @@ function Opere() {
       setFormInfo(opera.info.map(i => ({ nome: i.nome, valore: i.valore })))
       setFormAnteprima(opera.immagine)
       setFormFileImmagine(null)
+      setFormMappaX(opera.mappa_x)
+      setFormMappaY(opera.mappa_y)
     }
   }, [isEditMode])
 
@@ -150,8 +160,8 @@ function Opere() {
         immagine: immaginePath,
         descrizione: formDescrizione,
         qr_slug: formQrSlug.trim(),
-        mappa_x: opera.mappa_x,
-        mappa_y: opera.mappa_y,
+        mappa_x: formMappaX,
+        mappa_y: formMappaY,
         info: formInfo.filter(r => r.nome.trim()),
       })
 
@@ -312,6 +322,27 @@ function Opere() {
               </div>
             )}
 
+            {/* Planimetria in edit mode (per riposizionare il pallino) */}
+            <h2
+              className="chiesa-griglia-titolo"
+              style={{ marginTop: "40px", marginBottom: "20px" }}
+            >
+              Esplora la chiesa
+            </h2>
+            <p className="chiesa-griglia-sottotitolo">
+              Naviga premendo sui pallini della planimetria per scoprire
+              tutte le opere presenti nella chiesa.
+            </p>
+
+            {isEditMode && (
+              <PiantinaChiesa
+                opere={opereLoader.filter(o => o.qr_slug !== slug)}
+                modificabile
+                posizione={{ x: formMappaX, y: formMappaY }}
+                onCambiaPos={(x, y) => { setFormMappaX(x); setFormMappaY(y) }}
+              />
+            )}
+
             {/* Bottoni salva/annulla */}
             {isEditMode && (
               <div className="form-opera-azioni">
@@ -322,31 +353,13 @@ function Opere() {
               </div>
             )}
 
-            {/* Mappa planimetria */}
+            {/* Planimetria pubblica */}
             {!isEditMode && (
-              <div className="mappa-contenitore">
-                <img className="mappa-immagine" src="/img/planimetria.png" alt="Planimetria della chiesa" />
-                <svg className="mappa-svg" viewBox="0 0 190 100" preserveAspectRatio="none">
-                  <polyline points="109,25  109,75" fill="none" stroke="black" strokeWidth="0.6" />
-                  <line x1="119" y1="50" x2="109" y2="50" stroke="black" strokeWidth="0.6" />
-
-                  {palliniSVG.map((p, i) => {
-                    const isAttivo = slug === p.slug
-                    const isVisitato = p.slug !== null && visitati.has(p.slug)
-                    const fill = (isAttivo || isVisitato) ? '#47de83' : 'white'
-                    return (
-                      <g
-                        key={i}
-                        style={{ cursor: p.slug ? 'pointer' : 'default' }}
-                        onClick={() => { if (p.slug) navigate(`/opera/${p.slug}`) }}
-                      >
-                        <circle cx={p.cx} cy={p.cy} r="2" fill={fill} stroke="black" strokeWidth="0.8" />
-                        {isAttivo && <circle cx={p.cx} cy={p.cy} r="0.85" fill="white" />}
-                      </g>
-                    )
-                  })}
-                </svg>
-              </div>
+              <PiantinaChiesa
+                opere={opereLoader.map(o => o.id === opera.id ? opera : o)}
+                slugAttivo={slug}
+                visitati={visitati}
+              />
             )}
 
           </div>

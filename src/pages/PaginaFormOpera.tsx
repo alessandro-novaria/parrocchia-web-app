@@ -1,10 +1,12 @@
 import { useState, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLoaderData } from 'react-router-dom'
 import '../style/Opere.css'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import EditorRichText from '../components/EditorRichText'
+import PiantinaChiesa from '../components/PiantinaChiesa'
 import { creaOpera } from '../api'
+import type { Opera } from '../api'
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3001'
 
@@ -27,6 +29,7 @@ function PaginaFormOpera() {
   // Navigazione e ref per input file
   const navigate = useNavigate()
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const { opere } = useLoaderData() as { opere: Opera[] }
 
   // Stati per i campi del form
   const [titolo, setTitolo] = useState('')
@@ -37,6 +40,8 @@ function PaginaFormOpera() {
   const [anteprima, setAnteprima] = useState('')
   const [fileImmagine, setFileImmagine] = useState<File | null>(null)
   const [info, setInfo] = useState<InfoRow[]>([])
+  const [mappaX, setMappaX] = useState<number | null>(null)
+  const [mappaY, setMappaY] = useState<number | null>(null)
   const [errore, setErrore] = useState('')
   const [caricamento, setCaricamento] = useState(false)
 
@@ -110,8 +115,8 @@ function PaginaFormOpera() {
         immagine: immaginePath,
         descrizione,
         qr_slug: qrSlug.trim(),
-        mappa_x: null,
-        mappa_y: null,
+        mappa_x: mappaX,
+        mappa_y: mappaY,
         info: info.filter(r => r.nome.trim()),
       })
 
@@ -231,6 +236,14 @@ function PaginaFormOpera() {
             placeholder="es. cappella-san-benedetto"
           />
         </div>
+
+        {/* Posizione sulla planimetria */}
+        <PiantinaChiesa
+          opere={opere}
+          modificabile
+          posizione={{ x: mappaX, y: mappaY }}
+          onCambiaPos={(x, y) => { setMappaX(x); setMappaY(y) }}
+        />
 
         {/* Errori e azioni */}
         {errore && <p className="modal-errore" style={{ marginTop: '1rem' }}>{errore}</p>}
