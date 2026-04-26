@@ -110,12 +110,16 @@ app.get("/api/opere/:slug", async (req, res) => {
   res.json(opera);
 });
 
-// GET lista di tutte le attività per le Card Attività in Attività
+// GET card attività nella pagina Attività
 app.get("/api/attivita", async (req, res) => {
-  const attivita = await prisma.attivita.findMany({
-    orderBy: { ordine: "asc" },
-  });
+  const attivita = await prisma.attivita.findMany({ orderBy: { ordine: "asc" } });
+  res.json(attivita);
+});
 
+// GET singola attività tramite slug
+app.get("/api/attivita/:slug", async (req, res) => {
+  const attivita = await prisma.attivita.findFirst({ where: { slug: req.params.slug } });
+  if (!attivita) { res.status(404).json({ errore: "Attività non trovata" }); return; }
   res.json(attivita);
 });
 
@@ -135,10 +139,10 @@ app.put("/api/pagina-chiesa/:id", async (req, res) => {
 // PUT pagina Attività
 app.put("/api/pagina-attivita/:id", async (req, res) => {
   const id = Number(req.params.id)
-  const { titolo, sottotitolo } = req.body
+  const { titolo, sottotitolo, descrizione } = req.body
   const pagina = await prisma.paginaAttivita.update({
     where: { id },
-    data: { titolo, sottotitolo }
+    data: { titolo, sottotitolo, descrizione }
   })
   res.json(pagina)
 })
@@ -192,10 +196,10 @@ app.put("/api/opere/:id", async (req, res) => {
 // PUT card Attività
 app.put("/api/attivita/:id", async (req, res) => {
   const id = Number(req.params.id)
-  const { titolo, quando, target, descrizione, ordine } = req.body
+  const { slug, titolo, durata, per_chi, immagine, immagine_sfondo, sfondo, descrizione, ordine } = req.body
   const attivita = await prisma.attivita.update({
     where: { id },
-    data: { titolo, quando, target, descrizione, ordine }
+    data: { slug, titolo, durata, per_chi, immagine, immagine_sfondo, sfondo, descrizione, ordine }
   })
   res.json(attivita)
 })
@@ -204,9 +208,10 @@ app.put("/api/attivita/:id", async (req, res) => {
 // * POST: per creare nuove attività, opere o card orario
 // POST card Attività
 app.post("/api/attivita", async (req, res) => {
-  const { titolo, quando, target, descrizione, ordine } = req.body
+  const { slug, titolo, durata, per_chi, immagine, immagine_sfondo, sfondo, descrizione } = req.body
+  const count = await prisma.attivita.count()
   const attivita = await prisma.attivita.create({
-    data: { titolo, quando, target, descrizione, ordine }
+    data: { slug, titolo, durata, per_chi, immagine, immagine_sfondo, sfondo, descrizione, ordine: count }
   })
   res.json(attivita)
 })

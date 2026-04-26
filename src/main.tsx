@@ -6,9 +6,11 @@ import App from './App'
 import Home from './pages/Home'
 import Chiesa from './pages/Chiesa'
 import Attivita from './pages/Attivita'
+import PaginaAttivita from './pages/PaginaAttivita'
+import PaginaFormAttivita from './pages/PaginaFormAttivita'
 import Opere from './pages/Opere'
 import PaginaFormOpera from './pages/PaginaFormOpera'
-import { fetchHero, fetchOrari, fetchOpere, fetchPaginaChiesa, fetchAttivita, fetchPaginaAttivita, fetchOpera } from './api'
+import { fetchHero, fetchOrari, fetchOpere, fetchPaginaChiesa, fetchAttivita, fetchPaginaAttivita, fetchOpera, fetchAttivitaSingola } from './api'
 
 /* Router con fetch dei dati per ogni route. In questo modo prima di caricare una componente
 carico i dati necessari della sua route, invece di caricare la 
@@ -46,6 +48,19 @@ const router = createBrowserRouter([
         loader: async () => {
           const [attivita, pagina] = await Promise.all([fetchAttivita(), fetchPaginaAttivita()])
           return { attivita, pagina }
+        },
+      },
+      {
+        path: '/attivita/nuova',
+        element: <PaginaFormAttivita />,
+      },
+      {
+        path: '/attivita/:slug',
+        element: <PaginaAttivita />,
+        loader: async ({ params }) => {
+          const attivita = await fetchAttivitaSingola(params.slug!)
+          if (!attivita) return redirect('/attivita')
+          return { attivita }
         },
       },
       {

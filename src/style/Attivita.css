@@ -1,145 +1,307 @@
 /* -------------------- LISTA ATTIVITÀ -------------------- */
 .attivita-lista {
-  max-width: 900px;
-  margin: 2.5rem auto 3rem;
+  max-width: 760px;
+  margin: 2.5rem auto 4rem;
   padding: 0 2rem;
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1.2rem;
+}
+
+/* -------------------- CARD WRAPPER -------------------- */
+.attivita-card-wrapper {
+  position: relative;
 }
 
 /* -------------------- CARD -------------------- */
 .attivita-card {
+  width: 100%;
+  min-height: 110px;
+  border-radius: 16px;
+  display: block;
   position: relative;
-  display: flex;
-  gap: 2rem;
-  background: #faf9f7;
-  border: 1px solid #e0dbd2;
-  border-radius: 10px;
-  padding: 2rem;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  overflow: hidden;
+  cursor: pointer;
+  border: none;
+  font-family: inherit;
+  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.16);
+  transition: transform 0.15s, box-shadow 0.15s;
 }
 
-.attivita-card-icona {
-  font-size: 2.8rem;
-  flex-shrink: 0;
-  width: 60px;
-  text-align: center;
-  padding-top: 0.2rem;
+.attivita-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
 }
 
-.attivita-card-corpo {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
+.attivita-card:disabled {
+  cursor: default;
+  opacity: 0.7;
 }
 
+/* Etichetta titolo: sfondo bianco adattivo + angolo smussato in basso a destra */
 .attivita-card-titolo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: fit-content;
+  max-width: 82%;
+  padding: 0.6rem 1.3rem;
   font-family: 'Cinzel', Georgia, serif;
-  font-size: 1.2rem;
-  font-weight: 400;
-  color: #3a2a1a;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #3d2b2b;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
   margin: 0;
-}
-
-.attivita-card-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.2rem;
-  font-size: 0.85rem;
-  color: #7a6a5a;
-}
-
-.attivita-card-descrizione {
-  font-size: 0.95rem;
-  color: #4a3a2a;
-  line-height: 1.75;
-  margin: 0;
+  z-index: 1;
+  background: #fff;
+  border-bottom-right-radius: 16px;
 }
 
 /* -------------------- CARD AGGIUNGI -------------------- */
 .attivita-card-aggiungi {
   background: #eeebe6;
   border: 2px dashed #c9c4bc;
-  min-height: 80px;
+  min-height: 110px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   width: 100%;
   font-family: inherit;
+  border-radius: 12px;
+  box-shadow: none;
   transition: background 0.2s;
 }
+
 .attivita-card-aggiungi:hover {
   background: #e4e0da;
+  transform: none;
+  box-shadow: none;
 }
 
-/* -------------------- MODAL ATTIVITÀ (form card) -------------------- */
-.form-att-modal {
-  max-width: 700px;
-  width: 90%;
-  cursor: default;
+/* -------------------- PAGINA SINGOLA ATTIVITÀ -------------------- */
+.attivita-header {
+  margin-top: 150px;
+  padding: 3rem 2rem 2.5rem;
+  text-align: center;
+  position: relative;
 }
 
-.form-att-titolo {
-  font-family: 'Cinzel', Georgia, serif;
-  font-size: 1.2rem;
-  font-weight: 400;
-  color: #3a2a1a;
-  background: transparent;
+.attivita-header-back {
+  position: absolute;
+  top: 1.2rem;
+  left: 1.5rem;
+  background: rgba(255, 255, 255, 0.2);
   border: none;
-  border-bottom: 1px dashed #c9c4bc;
-  outline: none;
-  width: 100%;
-  padding: 0 0 0.2rem 0;
-  margin: 0;
-  box-sizing: border-box;
-}
-.form-att-titolo::placeholder { color: #bbb; }
-.form-att-titolo:focus { border-bottom-color: #926d6d; }
-
-.form-att-meta-input {
-  background: transparent;
-  border: none;
-  border-bottom: 1px dashed #c9c4bc;
-  outline: none;
-  font-size: 0.85rem;
-  color: #7a6a5a;
+  border-radius: 6px;
+  padding: 0.4rem 0.8rem;
+  cursor: pointer;
+  color: #fff;
   font-family: inherit;
-  padding: 0 0 0.1rem 0;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition: background 0.2s;
 }
-.form-att-meta-input::placeholder { color: #bbb; }
-.form-att-meta-input:focus { border-bottom-color: #926d6d; }
 
-.form-att-descrizione {
-  width: 100%;
-  font-size: 0.95rem;
-  color: #4a3a2a;
-  line-height: 1.75;
-  font-family: Georgia, 'Times New Roman', serif;
-  background: transparent;
-  border: 1px dashed #c9c4bc;
-  border-radius: 4px;
-  outline: none;
-  padding: 0.4rem 0.6rem;
-  resize: vertical;
-  min-height: 80px;
-  box-sizing: border-box;
-  margin: 0;
+.attivita-header-back:hover {
+  background: rgba(255, 255, 255, 0.35);
 }
-.form-att-descrizione::placeholder { color: #bbb; }
-.form-att-descrizione:focus { border-color: #926d6d; }
+
+.attivita-header-titolo {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 2.2rem;
+  font-weight: 300;
+  color: #fff;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin: 0 0 1rem 0;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.attivita-header-meta {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+
+.attivita-header-meta-voce {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.attivita-header-meta-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.65);
+  font-weight: 600;
+}
+
+.attivita-header-meta-valore {
+  font-size: 1rem;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+.attivita-corpo {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 2.5rem 2rem 5rem;
+}
+
+.attivita-immagine {
+  width: 100%;
+  max-height: 420px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-bottom: 2rem;
+  display: block;
+}
+
+.attivita-immagine-cliccabile {
+  cursor: pointer;
+  opacity: 0.9;
+  transition: opacity 0.2s;
+}
+
+.attivita-immagine-cliccabile:hover {
+  opacity: 1;
+}
+
+.attivita-immagine-placeholder {
+  width: 100%;
+  height: 200px;
+  border-radius: 10px;
+  border: 2px dashed #c9c4bc;
+  background: #f5f2ed;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  color: #aaa;
+  cursor: pointer;
+  margin-bottom: 2rem;
+  transition: background 0.2s;
+}
+
+.attivita-immagine-placeholder:hover {
+  background: #eeebe6;
+}
+
+/* -------------------- FORM MODIFICA INLINE -------------------- */
+.attivita-form-titolo {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 2.2rem;
+  font-weight: 300;
+  color: #fff;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px dashed rgba(255, 255, 255, 0.4);
+  outline: none;
+  width: 100%;
+  max-width: 700px;
+  text-align: center;
+  margin: 0 0 1rem 0;
+  padding: 0 0 0.3rem 0;
+  box-sizing: border-box;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.attivita-form-titolo::placeholder {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.attivita-form-titolo:focus {
+  border-bottom-color: rgba(255, 255, 255, 0.8);
+}
+
+.attivita-form-meta-input {
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 6px;
+  padding: 0.3rem 0.6rem;
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.95rem;
+  outline: none;
+  width: 140px;
+  text-align: center;
+}
+
+.attivita-form-meta-input::placeholder {
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.attivita-form-meta-input:focus {
+  background: rgba(255, 255, 255, 0.25);
+  border-color: rgba(255, 255, 255, 0.6);
+}
+
+/* -------------------- SELETTORE SFONDO (usato nel form crea/modifica) -------------------- */
+.sfondo-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.sfondo-picker-tabs {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.sfondo-picker-tab {
+  padding: 0.35rem 0.9rem;
+  border-radius: 6px;
+  border: 1px solid #c9c4bc;
+  background: #fff;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.85rem;
+  color: #555;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.sfondo-picker-tab.attivo {
+  background: #7a5a5a;
+  border-color: #7a5a5a;
+  color: #fff;
+}
+
+.sfondo-picker-colori {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.sfondo-picker-anteprima {
+  width: 100%;
+  height: 56px;
+  border-radius: 8px;
+  border: 1px solid #d9d4cc;
+  margin-top: 0.25rem;
+}
 
 /* -------------------- RESPONSIVE -------------------- */
-@media (max-width: 600px) {
-  .attivita-card {
-    flex-direction: column;
-    gap: 1rem;
+@media (max-width: 767px) {
+  .attivita-header {
+    margin-top: 64px;
+    padding: 2.5rem 1.5rem 2rem;
   }
 
-  .attivita-card-icona {
-    width: auto;
-    text-align: left;
+  .attivita-header-titolo {
+    font-size: 1.6rem;
+  }
+
+  .attivita-header-meta {
+    gap: 1.2rem;
   }
 }

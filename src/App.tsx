@@ -27,7 +27,8 @@ function MatitaBtn() {
 
   // Mostra solo sulle pagine che supportano la modifica
   const isOperaPage = /^\/opera\/[^/]+$/.test(location.pathname)
-  const isPaginaModificabile = ['/', '/chiesa', '/attivita'].includes(location.pathname) || isOperaPage
+  const isAttivitaPage = /^\/attivita\/[^/]+$/.test(location.pathname)
+  const isPaginaModificabile = ['/', '/chiesa', '/attivita'].includes(location.pathname) || isOperaPage || isAttivitaPage
 
   // Nascondo la matita se non sono admin, se la pagina non è modificabile o se sto modificando
   if (!isAdmin || !isPaginaModificabile || isEditMode) return null

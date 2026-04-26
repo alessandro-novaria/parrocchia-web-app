@@ -14,7 +14,8 @@ function Navbar() {
   const paginaAttiva =
     pathname === '/' ? 'home' :
       pathname.startsWith('/opera') ? 'opera' :
-        pathname.slice(1)
+        pathname.startsWith('/attivita') ? 'attivita' :
+          pathname.slice(1)
 
   //* ------------------------------------------------------------------------------------------------
   //* Render

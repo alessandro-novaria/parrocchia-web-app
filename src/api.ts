@@ -32,18 +32,26 @@ export interface OperaInput {
 // Per ricevere le attività dal server
 export interface Attivita {
   id: number
+  slug: string | null
   titolo: string
-  quando: string
-  target: string
+  durata: string
+  per_chi: string
+  immagine: string | null
+  immagine_sfondo: string | null
+  sfondo: string | null
   descrizione: string
   ordine: number
 }
 
 // Per mandare l'attività al server durante la creazione/modifica di un'attività
 export interface AttivitaInput {
+  slug: string
   titolo: string
-  quando: string
-  target: string
+  durata: string
+  per_chi: string
+  immagine: string | null
+  immagine_sfondo: string | null
+  sfondo: string | null
   descrizione: string
   ordine: number
 }
@@ -78,7 +86,7 @@ export interface OrarioApertura { id: number; giorno: string; ore: string }
 
 // Per i contenuti testuali delle pagine Chiesa e Attività
 export interface PaginaChiesa { id: number; titolo: string; sottotitolo: string; descrizione: string }
-export interface PaginaAttivita { id: number; titolo: string; sottotitolo: string }
+export interface PaginaAttivita { id: number; titolo: string; sottotitolo: string; descrizione: string }
 
 //* ----------------------------------------------------------------------------------------------------
 //* Funzioni per interagire con l'API 
@@ -105,6 +113,13 @@ export async function fetchOpera(slug: string): Promise<Opera | null> {
 // Fetch di tutte le attività
 export async function fetchAttivita(): Promise<Attivita[]> {
   const res = await fetch(`${BASE}/api/attivita`)
+  return res.json()
+}
+
+// Fetch singola attività tramite slug
+export async function fetchAttivitaSingola(slug: string): Promise<Attivita | null> {
+  const res = await fetch(`${BASE}/api/attivita/${slug}`)
+  if (!res.ok) return null
   return res.json()
 }
 
@@ -172,7 +187,7 @@ export async function modificaOpera(id: number, dati: OperaInput): Promise<Opera
 }
 
 // Modifica un'attività esistente
-export async function modificaAttivita(id: number, dati: AttivitaInput): Promise<Attivita> {
+export async function modificaAttivita(id: number, dati: Omit<AttivitaInput, 'ordine'> & { ordine?: number }): Promise<Attivita> {
   const res = await fetch(`${BASE}/api/attivita/${id}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
@@ -192,7 +207,7 @@ export async function modificaChiesa(id: number, dati: { titolo: string; sottoti
 }
 
 // Modifica il contenuto testuale della pagina Attività
-export async function modificaPaginaAttivita(id: number, dati: { titolo: string; sottotitolo: string }): Promise<PaginaAttivita> {
+export async function modificaPaginaAttivita(id: number, dati: { titolo: string; sottotitolo: string; descrizione: string }): Promise<PaginaAttivita> {
   const res = await fetch(`${BASE}/api/pagina-attivita/${id}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
@@ -233,7 +248,7 @@ export async function creaOpera(dati: OperaInput): Promise<Opera> {
 }
 
 // Crea una nuova attività
-export async function creaAttivita(dati: AttivitaInput): Promise<Attivita> {
+export async function creaAttivita(dati: Omit<AttivitaInput, 'ordine'>): Promise<Attivita> {
   const res = await fetch(`${BASE}/api/attivita`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

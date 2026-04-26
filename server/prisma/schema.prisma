@@ -65,6 +65,7 @@ model PaginaAttivita {
   id          Int    @id @default(autoincrement())
   titolo      String
   sottotitolo String
+  descrizione String @default("")
 }
 
 // Le opere (cappelle, statue, quadri...)
@@ -103,12 +104,16 @@ model Domanda {
 
 // Le attività parrocchiali
 model Attivita {
-  id          Int    @id @default(autoincrement())
-  titolo      String
-  quando      String
-  target      String
-  descrizione String
-  ordine      Int
+  id              Int     @id @default(autoincrement())
+  slug            String? @unique
+  titolo          String
+  durata          String  @default("")
+  per_chi         String  @default("")
+  immagine        String?
+  immagine_sfondo String?
+  sfondo          String?
+  descrizione     String  @default("")
+  ordine          Int     @default(0)
 }
 
 // Utente amministratore (il parroco)
