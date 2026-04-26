@@ -22,7 +22,7 @@ function CardOpera({ opera, isAdmin = false, onEliminaOpera }: Props) {
   //* Render
   return (
     <>
-      {/* Card dell'opera */}
+      {/* Card dell'opera (con drag handle e botton elimina se è in modalità admin) */}
       <div className="cappella-card-wrapper">
         <button className="cappella-card" onClick={() => navigate(`/opera/${opera.qr_slug}`)}>
           <img className="cappella-card-img" src={opera.immagine} alt={opera.titolo} />
@@ -34,6 +34,10 @@ function CardOpera({ opera, isAdmin = false, onEliminaOpera }: Props) {
             <span className="cappella-card-link">Scopri di più →</span>
           </div>
         </button>
+
+        {isAdmin && (
+          <span className="card-drag-handle" title="Trascina per riordinare">⠿</span>
+        )}
 
         {isAdmin && (
           <button className="card-elimina-btn" onClick={() => setConfermaElimina(true)} title="Elimina opera">✕</button>

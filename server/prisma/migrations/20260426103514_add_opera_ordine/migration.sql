@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "Opera" ADD COLUMN     "ordine" INTEGER NOT NULL DEFAULT 0;

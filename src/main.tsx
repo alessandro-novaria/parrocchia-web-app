@@ -13,7 +13,7 @@ import { fetchHero, fetchOrari, fetchOpere, fetchPaginaChiesa, fetchAttivita, fe
 /* Router con fetch dei dati per ogni route. In questo modo prima di caricare una componente
 carico i dati necessari della sua route, invece di caricare la 
 componente e poi fetchare i dati dal db.
-Effetto caricamento loader: await new Promise(r => setTimeout(r, 2000)) */
+await new Promise(r => setTimeout(r, 2000)) */
 const router = createBrowserRouter([
   {
     element: <App />,
@@ -28,7 +28,6 @@ const router = createBrowserRouter([
         path: '/',
         element: <Home />,
         loader: async () => {
-          await new Promise(r => setTimeout(r, 2000))
           const [hero, orari] = await Promise.all([fetchHero(), fetchOrari()])
           return { hero, orari }
         },

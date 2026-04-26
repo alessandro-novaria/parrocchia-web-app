@@ -66,8 +66,13 @@
   color: #353535;
 }
 
-.cappella-card:hover {
+.cappella-card-wrapper:hover .cappella-card {
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+  transform: translateY(-3px);
+}
+
+.cappella-card-wrapper:hover .card-drag-handle,
+.cappella-card-wrapper:hover .card-elimina-btn {
   transform: translateY(-3px);
 }
 
@@ -128,6 +133,7 @@
   width: 100%;
   height: 100%;
 }
+
 
 /* -------------------- CAPPELLA CARD AGGIUNGI -------------------- */
 .cappella-card-aggiungi {

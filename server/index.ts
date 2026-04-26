@@ -82,6 +82,7 @@ app.get("/api/pagina-attivita", async (req, res) => {
 // GET card Opere in Chiesa
 app.get("/api/opere", async (req, res) => {
   const opere = await prisma.opera.findMany({
+    orderBy: { ordine: "asc" },
     include: {
       info: { orderBy: { ordine: "asc" } },
       domande: true,
@@ -153,6 +154,18 @@ app.put("/api/hero/:id", async (req, res) => {
   res.json(hero)
 })
 
+// PATCH riordine opere (non PUT perchè aggiormno solo il campo ordine, non tutta l'opera)
+app.patch("/api/opere/ordine", async (req, res) => {
+  // Array di ordini dove ogni elemento ha id opera e ordine
+  const ordini: { id: number; ordine: number }[] = req.body
+
+  // Transazione atomica su db per aggiornare tutte le nuove posizioni delle opere dall'array di "ordini"
+  await prisma.$transaction(
+    ordini.map(({ id, ordine }) => prisma.opera.update({ where: { id }, data: { ordine } }))
+  )
+  res.json({ ok: true })
+})
+
 // PUT opera esistente
 app.put("/api/opere/:id", async (req, res) => {
   const id = Number(req.params.id)
@@ -202,9 +215,10 @@ app.post("/api/attivita", async (req, res) => {
 // POST opera
 app.post("/api/opere", async (req, res) => {
   const { titolo, sottotitolo, immagine, descrizione, qr_slug, mappa_x, mappa_y, info } = req.body
+  const count = await prisma.opera.count()
   const opera = await prisma.opera.create({
     data: {
-      titolo, sottotitolo, immagine, descrizione, qr_slug, mappa_x, mappa_y,
+      titolo, sottotitolo, immagine, descrizione, qr_slug, mappa_x, mappa_y, ordine: count,
       info: {
         create: (info ?? []).map((r: { nome: string; valore: string }, i: number) => ({
           nome: r.nome, valore: r.valore, ordine: i

@@ -6,7 +6,7 @@ import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import CardOpera from '../components/CardOpera'
 import EditorRichText from '../components/EditorRichText'
-import { modificaChiesa } from '../api'
+import { modificaChiesa, riordinaOpere } from '../api'
 import type { Opera, PaginaChiesa } from '../api'
 import { useAdmin } from '../AdminContext'
 
@@ -25,6 +25,10 @@ function Chiesa() {
   // State per opere e pagina (inizializzati dal loader, aggiornabili dopo le modifiche)
   const [opere, setOpere] = useState<Opera[]>(opereIniziali)
   const [pagina, setPagina] = useState<PaginaChiesa>(paginaIniziale)
+
+  // State riordinamento iopere (indice card trascinata, indice card su cui passo sopra)
+  const [dragIndex, setDragIndex] = useState<number | null>(null)
+  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null)
 
   // State per i form durante la modifica
   const [formTitolo, setFormTitolo] = useState('')
@@ -61,6 +65,35 @@ function Chiesa() {
     } finally {
       setCaricamento(false)
     }
+  }
+
+  //* ----------------------------------------------------------------------------------------------------
+  //* Funzione drop: riordina opere localmente e salva sul server
+  async function handleDrop(dropIndex: number) {
+    // Se non tascino nulla o rilascio la card trascinata su se stessa, non faccio nulla
+    if (dragIndex === null || dragIndex === dropIndex) {
+      setDragIndex(null)
+      setDragOverIndex(null)
+      return
+    }
+
+    // Creo una copia dell'arrey opere
+    const nuove = [...opere]
+
+    /* Con "splice (1)" rimuovo 1 elemento dall'indice dragIndex dell'arrya "nuove" 
+    e salvo in mossa l'elemento rimosso (cioè l'opera trascinata) */
+    const [mossa] = nuove.splice(dragIndex, 1)
+
+    // Inserisco la mossa all'indice corretto senza rimuovere nulla con splice (0)
+    nuove.splice(dropIndex, 0, mossa)
+
+    // Aggiorno gli state con il nuovo ordine 
+    setOpere(nuove)
+    setDragIndex(null)
+    setDragOverIndex(null)
+
+    // Salvo il nuovo ordine delle card sul db con una chiamata API
+    await riordinaOpere(nuove.map((o, i) => ({ id: o.id, ordine: i })))
   }
 
   //* ----------------------------------------------------------------------------------------------------
@@ -123,13 +156,29 @@ function Chiesa() {
       <div className="chiesa-griglia-sezione">
         <h2 className="chiesa-griglia-titolo">Esplora le opere</h2>
         <div className="chiesa-griglia">
-          {opere.map(opera => (
-            <CardOpera
+          {opere.map((opera, i) => (
+            <div
               key={opera.id}
-              opera={opera}
-              isAdmin={isAdmin}
-              onEliminaOpera={() => setOpere(prev => prev.filter(o => o.id !== opera.id))}
-            />
+              draggable={isAdmin}
+              onDragStart={() => setDragIndex(i)}
+              onDragOver={e => { e.preventDefault(); setDragOverIndex(i) }}
+              onDrop={() => handleDrop(i)}
+              onDragEnd={() => { setDragIndex(null); setDragOverIndex(null) }}
+              style={{
+                opacity: dragIndex === i ? 0.4 : 1,
+                boxShadow: dragOverIndex === i && dragIndex !== null && dragIndex !== i
+                  ? (dragIndex > i ? '-4px 0 0 #926d6d' : '4px 0 0 #926d6d')
+                  : 'none',
+                borderRadius: '12px',
+                transition: 'opacity 0.15s',
+              }}
+            >
+              <CardOpera
+                opera={opera}
+                isAdmin={isAdmin}
+                onEliminaOpera={() => setOpere(prev => prev.filter(o => o.id !== opera.id))}
+              />
+            </div>
           ))}
           {isAdmin && (
             <button className="cappella-card cappella-card-aggiungi" onClick={() => navigate('/opera/nuova')}>

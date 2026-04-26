@@ -12,6 +12,7 @@ export interface Opera {
   qr_slug: string
   mappa_x: number | null
   mappa_y: number | null
+  ordine: number
   info: InfoOpera[]
   domande: Domanda[]
 }
@@ -198,6 +199,15 @@ export async function modificaPaginaAttivita(id: number, dati: { titolo: string;
     body: JSON.stringify(dati)
   })
   return res.json()
+}
+
+// PATCH riordine opere (non PUT perchè aggiormno solo il campo ordine, non tutta l'opera)
+export async function riordinaOpere(ordini: { id: number; ordine: number }[]): Promise<void> {
+  await fetch(`${BASE}/api/opere/ordine`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(ordini)
+  })
 }
 
 // Modifica l'hero della home
