@@ -40,11 +40,16 @@ function Opere() {
   const [isDragging, setIsDragging] = useState(false)
   const [messaggi, setMessaggi] = useState<Messaggio[]>([])
   const [inputTesto, setInputTesto] = useState('')
+
+  // Creo uno state per tenere traccia delle opere visitate
   const [visitati, setVisitati] = useState<Set<string>>(() => {
     try {
       const s = sessionStorage.getItem('opera-visitati')
       return s ? new Set(JSON.parse(s)) : new Set()
-    } catch { return new Set() }
+    }
+    catch {
+      return new Set()
+    }
   })
   const fineMessaggi = useRef<HTMLDivElement>(null)
 
@@ -60,7 +65,7 @@ function Opere() {
   const [formMappaY, setFormMappaY] = useState<number | null>(null)
   const [caricamento, setCaricamento] = useState(false)
 
-  // Al cambio di slug: sincronizza l'opera col loader e resetta lo stato UI
+  // Al cambio di slug: sincronizza l'opera col loader, resetta e aggiunge lo slug ai visitati
   useEffect(() => {
     setOpera(operaLoader)
     setMessaggi([])
@@ -336,7 +341,7 @@ function Opere() {
 
             {isEditMode && (
               <PiantinaChiesa
-                opere={opereLoader.filter(o => o.qr_slug !== slug)}
+                opere={opereLoader.filter(o => o.qr_slug !== slug)} // Passo tutte le opere tranne quella corrente
                 modificabile
                 posizione={{ x: formMappaX, y: formMappaY }}
                 onCambiaPos={(x, y) => { setFormMappaX(x); setFormMappaY(y) }}

@@ -17,11 +17,18 @@ Effetto caricamento loader: await new Promise(r => setTimeout(r, 2000)) */
 const router = createBrowserRouter([
   {
     element: <App />,
+    errorElement: (
+      <div style={{ padding: '3rem 2rem', textAlign: 'center', fontFamily: 'serif', color: '#5a4a3a' }}>
+        <h1 style={{ fontSize: '1.6rem', marginBottom: '1rem' }}>Servizio temporaneamente non disponibile</h1>
+        <p style={{ color: '#7a6a5a' }}>Riprova tra qualche minuto.</p>
+      </div>
+    ),
     children: [
       {
         path: '/',
         element: <Home />,
         loader: async () => {
+          await new Promise(r => setTimeout(r, 2000))
           const [hero, orari] = await Promise.all([fetchHero(), fetchOrari()])
           return { hero, orari }
         },
