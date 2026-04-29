@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import "../style/Footer.css"
-import { fetchInfoChiesa, fetchOrariApertura, fetchAdminInfo, cambiaUsername, cambiaEmail, cambiaPassword, modificaInfoChiesa } from '../api'
+import { fetchInfoChiesa, fetchOrariApertura, fetchAdminInfo, cambiaUsername, cambiaEmail, cambiaPassword, modificaInfoChiesa, modificaOrariApertura, uploadLogo } from '../api'
 import type { InfoChiesa, OrarioApertura } from '../api'
 import { useAdmin } from '../AdminContext'
 import CampoPassword from './CampoPassword'
@@ -8,12 +8,12 @@ import CampoPassword from './CampoPassword'
 //* ----------------------------------------------------------------------------------------------------
 //* Componente Footer
 function Footer() {
-  const { isAdmin, onApriAdmin, onLogout } = useAdmin()
+  const { isAdmin, onApriAdmin, onLogout, logoChiesa, logoDiocesi, setLogoChiesa, setLogoDiocesi } = useAdmin()
   const [info, setInfo] = useState<InfoChiesa | null>(null)
   const [orari, setOrari] = useState<OrarioApertura[]>([])
 
-  // State per la vista corrente del modal: principale | username | email | password | chiesa
-  type Vista = 'principale' | 'username' | 'email' | 'password' | 'chiesa'
+  // State per la vista corrente del modal: principale | username | email | password | chiesa | orari | loghi
+  type Vista = 'principale' | 'username' | 'email' | 'password' | 'chiesa' | 'orari' | 'loghi'
   const [mostraAreaPersonale, setMostraAreaPersonale] = useState(false)
   const [vista, setVista] = useState<Vista>('principale')
   const [mostraConfermaLogout, setMostraConfermaLogout] = useState(false)
@@ -30,6 +30,18 @@ function Footer() {
   const [errore, setErrore] = useState('')
   const [successo, setSuccesso] = useState(false)
   const [caricamento, setCaricamento] = useState(false)
+
+  // State per i form loghi
+  type StatoFormLogo = { file: File | null; nome: string; errore: string; successo: boolean; caricamento: boolean }
+  const logoVuoto: StatoFormLogo = { file: null, nome: '', errore: '', successo: false, caricamento: false }
+  const [formLogoChiesa, setFormLogoChiesa] = useState<StatoFormLogo>(logoVuoto)
+  const [formLogoDiocesi, setFormLogoDiocesi] = useState<StatoFormLogo>(logoVuoto)
+
+  // State per il form modifica orari apertura
+  const [formOrari, setFormOrari] = useState<OrarioApertura[]>([])
+  const [erroreOrari, setErroreOrari] = useState('')
+  const [successoOrari, setSuccessoOrari] = useState(false)
+  const [caricamentoOrari, setCaricamentoOrari] = useState(false)
 
   // State per il form modifica info chiesa
   const [formNome, setFormNome] = useState('')
@@ -68,6 +80,15 @@ function Footer() {
     setFormConfermaPassword('')
     setErrore('')
     setSuccesso(false)
+    if (v === 'loghi') {
+      setFormLogoChiesa({ file: null, nome: logoChiesa?.nome ?? '', errore: '', successo: false, caricamento: false })
+      setFormLogoDiocesi({ file: null, nome: logoDiocesi?.nome ?? '', errore: '', successo: false, caricamento: false })
+    }
+    if (v === 'orari') {
+      setFormOrari(orari.map(o => ({ ...o })))
+      setErroreOrari('')
+      setSuccessoOrari(false)
+    }
     if (v === 'chiesa' && info) {
       setFormNome(info.nome)
       setFormIndirizzo(info.indirizzo)
@@ -79,6 +100,37 @@ function Footer() {
       setSuccessoChiesa(false)
     }
     setVista(v)
+  }
+
+  // Funzione per salvare gli orari di apertura
+  async function salvaOrari() {
+    setCaricamentoOrari(true)
+    setErroreOrari('')
+    try {
+      const aggiornati = await modificaOrariApertura(formOrari.map(({ id, ore }) => ({ id, ore })))
+      setOrari(aggiornati)
+      setSuccessoOrari(true)
+    } catch {
+      setErroreOrari('Errore di connessione, riprova.')
+    } finally {
+      setCaricamentoOrari(false)
+    }
+  }
+
+  // Funzione per salvare il logo (chiesa o diocesi)
+  async function salvaLogo(tipo: 'chiesa' | 'diocesi') {
+    const form = tipo === 'chiesa' ? formLogoChiesa : formLogoDiocesi
+    const setForm = tipo === 'chiesa' ? setFormLogoChiesa : setFormLogoDiocesi
+    if (!form.file && !form.nome.trim()) { setForm(p => ({ ...p, errore: 'Seleziona un file o inserisci un nome.' })); return }
+    setForm(p => ({ ...p, caricamento: true, errore: '' }))
+    try {
+      const aggiornato = await uploadLogo(tipo, form.file, form.nome.trim())
+      if (tipo === 'chiesa') setLogoChiesa(aggiornato)
+      else setLogoDiocesi(aggiornato)
+      setForm(p => ({ ...p, successo: true, caricamento: false }))
+    } catch {
+      setForm(p => ({ ...p, errore: 'Errore di connessione, riprova.', caricamento: false }))
+    }
   }
 
   // Funzione per salvare le modifiche alle info della chiesa nel footer
@@ -191,6 +243,20 @@ function Footer() {
           </table>
         </div>
 
+        {/* Colonna diocesi e credits */}
+        <div className="footer-colonna footer-colonna-destra">
+          <img
+            src={logoDiocesi?.percorso ?? '/img/logoVentimiglia.svg'}
+            alt={logoDiocesi?.nome || 'Logo diocesi'}
+            className="footer-diocesi-logo"
+            onError={e => (e.currentTarget.style.display = 'none')}
+          />
+          {logoDiocesi?.nome && <div className="footer-diocesi-nome">{logoDiocesi.nome}</div>}
+          <div className="footer-credits">
+            Sviluppato da Alessandro Novaria · Università degli Studi di Verona
+          </div>
+        </div>
+
       </div>
 
       {/* Copyright */}
@@ -223,6 +289,8 @@ function Footer() {
                 {vista === 'email' && 'Cambia email'}
                 {vista === 'password' && 'Cambia password'}
                 {vista === 'chiesa' && 'Informazioni chiesa'}
+                {vista === 'orari' && 'Orari di apertura'}
+                {vista === 'loghi' && 'Loghi'}
               </h2>
             </div>
 
@@ -259,6 +327,14 @@ function Footer() {
                   </button>
                   <button className="area-personale-voce" onClick={() => apriVista('chiesa')}>
                     Informazioni chiesa
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6" /></svg>
+                  </button>
+                  <button className="area-personale-voce" onClick={() => apriVista('orari')}>
+                    Orari di apertura
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6" /></svg>
+                  </button>
+                  <button className="area-personale-voce" onClick={() => apriVista('loghi')}>
+                    Loghi
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6" /></svg>
                   </button>
                 </div>
@@ -358,6 +434,117 @@ function Footer() {
                     </div>
                   </>
                 )}
+              </div>
+            )}
+
+            {/* Vista modifica orari apertura */}
+            {vista === 'orari' && (
+              <div className="area-personale-form">
+                {successoOrari ? (
+                  <p className="area-personale-successo">Orari aggiornati.</p>
+                ) : (
+                  <>
+                    {formOrari.map((orario, i) => (
+                      <div key={orario.id} className="footer-orari-riga-form">
+                        <span className="footer-orari-giorno-label">{orario.giorno}</span>
+                        <input
+                          className="modal-campo"
+                          type="text"
+                          value={orario.ore}
+                          onChange={e => {
+                            const nuovi = [...formOrari]
+                            nuovi[i] = { ...nuovi[i], ore: e.target.value }
+                            setFormOrari(nuovi)
+                          }}
+                        />
+                      </div>
+                    ))}
+                    {erroreOrari && <p className="modal-errore">{erroreOrari}</p>}
+                    <div className="modal-bottoni">
+                      <button className="modal-btn-annulla" onClick={() => apriVista('principale')}>Annulla</button>
+                      <button className="modal-btn-accedi" onClick={salvaOrari} disabled={caricamentoOrari}>
+                        {caricamentoOrari ? 'Salvataggio…' : 'Salva'}
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+
+            {/* Vista loghi */}
+            {vista === 'loghi' && (
+              <div className="area-personale-form">
+
+                {/* Logo chiesa */}
+                <div className="loghi-sezione">
+                  <p className="loghi-sezione-titolo">Logo chiesa</p>
+                  {formLogoChiesa.successo ? (
+                    <p className="area-personale-successo">Logo aggiornato.</p>
+                  ) : (
+                    <>
+                      <label className="logo-upload-label">
+                        {formLogoChiesa.file ? formLogoChiesa.file.name : 'Scegli un file (png, jpg, svg)'}
+                        <input
+                          type="file"
+                          accept=".png,.jpg,.jpeg,.svg,image/svg+xml"
+                          style={{ display: 'none' }}
+                          onChange={e => setFormLogoChiesa(p => ({ ...p, file: e.target.files?.[0] ?? null }))}
+                        />
+                      </label>
+                      <input
+                        className="modal-campo"
+                        type="text"
+                        placeholder="Nome accanto al logo (opzionale)"
+                        value={formLogoChiesa.nome}
+                        onChange={e => setFormLogoChiesa(p => ({ ...p, nome: e.target.value }))}
+                      />
+                      {formLogoChiesa.errore && <p className="modal-errore">{formLogoChiesa.errore}</p>}
+                      <div className="modal-bottoni">
+                        <button className="modal-btn-annulla" onClick={() => apriVista('principale')}>Annulla</button>
+                        <button className="modal-btn-accedi" onClick={() => salvaLogo('chiesa')} disabled={formLogoChiesa.caricamento}>
+                          {formLogoChiesa.caricamento ? 'Salvataggio…' : 'Salva'}
+                        </button>
+                      </div>
+                    </>
+                  )}
+                </div>
+
+                <hr className="area-personale-separatore" />
+
+                {/* Logo diocesi */}
+                <div className="loghi-sezione">
+                  <p className="loghi-sezione-titolo">Logo diocesi</p>
+                  {formLogoDiocesi.successo ? (
+                    <p className="area-personale-successo">Logo aggiornato.</p>
+                  ) : (
+                    <>
+                      <label className="logo-upload-label">
+                        {formLogoDiocesi.file ? formLogoDiocesi.file.name : 'Scegli un file (png, jpg, svg)'}
+                        <input
+                          type="file"
+                          accept=".png,.jpg,.jpeg,.svg,image/svg+xml"
+                          style={{ display: 'none' }}
+                          onChange={e => setFormLogoDiocesi(p => ({ ...p, file: e.target.files?.[0] ?? null }))}
+                        />
+                      </label>
+                      <input
+                        className="modal-campo"
+                        type="text"
+                        placeholder="Nome accanto al logo (opzionale)"
+                        value={formLogoDiocesi.nome}
+                        onChange={e => setFormLogoDiocesi(p => ({ ...p, nome: e.target.value }))}
+                      />
+                      {formLogoDiocesi.errore && <p className="modal-errore">{formLogoDiocesi.errore}</p>}
+                      <div className="modal-bottoni">
+                        <button className="modal-btn-annulla" onClick={() => apriVista('principale')}>Annulla</button>
+                        <button className="modal-btn-accedi" onClick={() => salvaLogo('diocesi')} disabled={formLogoDiocesi.caricamento}>
+                          {formLogoDiocesi.caricamento ? 'Salvataggio…' : 'Salva'}
+                        </button>
+                      </div>
+                    </>
+                  )}
+                </div>
+
               </div>
             )}
 

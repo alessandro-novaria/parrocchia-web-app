@@ -2,7 +2,8 @@ import { useState, useEffect } from 'react'
 import { Outlet, useLocation, useNavigation } from 'react-router-dom'
 import './style/App.css'
 import { AdminContext, useAdmin } from './AdminContext'
-import { loginAdmin } from './api'
+import { loginAdmin, fetchLoghi } from './api'
+import type { Logo } from './api'
 import CampoPassword from './components/CampoPassword'
 
 //* ----------------------------------------------------------------------------------------------------
@@ -50,6 +51,12 @@ function App() {
   // State per gestione admin
   const [isAdmin, setIsAdmin] = useState(() => localStorage.getItem('isAdmin') === '1')
   const [isEditMode, setIsEditMode] = useState(false)
+  const [logoChiesa, setLogoChiesa] = useState<Logo | null>(null)
+  const [logoDiocesi, setLogoDiocesi] = useState<Logo | null>(null)
+
+  useEffect(() => {
+    fetchLoghi().then(l => { setLogoChiesa(l.chiesa); setLogoDiocesi(l.diocesi) })
+  }, [])
   const [mostraLogin, setMostraLogin] = useState(false)
   const [loginUtente, setLoginUtente] = useState('')
   const [loginPassword, setLoginPassword] = useState('')
@@ -83,7 +90,7 @@ function App() {
   //* ------------------------------------------------------------------------------------------------
   //* Render (passando come props del context le funzioni e stati per la gestione admin)
   return (
-    <AdminContext.Provider value={{ isAdmin, onApriAdmin: () => setMostraLogin(true), onLogout: handleLogout, isEditMode, setIsEditMode }}>
+    <AdminContext.Provider value={{ isAdmin, onApriAdmin: () => setMostraLogin(true), onLogout: handleLogout, isEditMode, setIsEditMode, logoChiesa, logoDiocesi, setLogoChiesa, setLogoDiocesi }}>
 
       {/* Barra di caricamento durante la navigazione (visibile mentre il loader gira) */}
       {navigation.state === 'loading' && <div className="pagina-caricamento-bar" />}

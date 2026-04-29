@@ -116,6 +116,14 @@ model Attivita {
   ordine          Int     @default(0)
 }
 
+// Loghi della navbar (chiesa) e del footer (diocesi)
+model Logo {
+  id       Int     @id @default(autoincrement())
+  tipo     String  @unique // "chiesa" | "diocesi"
+  percorso String
+  nome     String?
+}
+
 // Utente amministratore (il parroco)
 model Utente {
   id             Int    @id @default(autoincrement())

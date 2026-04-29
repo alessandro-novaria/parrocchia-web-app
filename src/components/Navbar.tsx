@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import '../style/Navbar.css'
+import { useAdmin } from '../AdminContext'
 
 //* ------------------------------------------------------------------------------------------------
 //* Componente Navbar
 function Navbar() {
   // State, navigate e location
   const [menuAperto, setMenuAperto] = useState(false)
+  const { logoChiesa } = useAdmin()
   const navigate = useNavigate()
   const { pathname } = useLocation()
 
@@ -25,10 +27,16 @@ function Navbar() {
         {/* Logo e titolo */}
         <div className="navbar-logo">
           <button className="navbar-home-btn" onClick={() => navigate('/')}>
-            <img src="/img/logo1.png" alt="Logo" className="navbar-logo-img" />
-            <span className="navbar-titolo">
-              Santuario della<br />Madonna Miracolosa
-            </span>
+            <img
+              src={logoChiesa?.percorso ?? '/img/logo1.png'}
+              alt="Logo"
+              className="navbar-logo-img"
+              onError={e => (e.currentTarget.src = '/img/logo1.png')}
+            />
+            {logoChiesa
+              ? (logoChiesa.nome ? <span className="navbar-titolo">{logoChiesa.nome}</span> : null)
+              : <span className="navbar-titolo">Santuario della<br />Madonna Miracolosa</span>
+            }
           </button>
         </div>
 

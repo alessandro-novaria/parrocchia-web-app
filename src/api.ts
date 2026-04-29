@@ -84,6 +84,9 @@ export interface InfoChiesa {
 // Per gli orari di apertura nel footer
 export interface OrarioApertura { id: number; giorno: string; ore: string }
 
+// Per i loghi (navbar chiesa e footer diocesi)
+export interface Logo { id: number; tipo: string; percorso: string; nome: string | null }
+
 // Per i contenuti testuali delle pagine Chiesa e Attività
 export interface PaginaChiesa { id: number; titolo: string; sottotitolo: string; descrizione: string }
 export interface PaginaAttivita { id: number; titolo: string; sottotitolo: string; descrizione: string }
@@ -157,6 +160,16 @@ export async function fetchOrariApertura(): Promise<OrarioApertura[]> {
   return res.json()
 }
 
+// PUT orari di apertura nel footer
+export async function modificaOrariApertura(orari: { id: number; ore: string }[]): Promise<OrarioApertura[]> {
+  const res = await fetch(`${BASE}/api/orari-apertura`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(orari),
+  })
+  return res.json()
+}
+
 // Fetch contenuti testuali della pagina Chiesa
 export async function fetchPaginaChiesa(): Promise<PaginaChiesa | null> {
   const res = await fetch(`${BASE}/api/pagina-chiesa`)
@@ -169,7 +182,22 @@ export async function fetchPaginaAttivita(): Promise<PaginaAttivita | null> {
   return res.json()
 }
 
-// Funzione per ottenere le info del riquadro di un opera 
+// Fetch loghi (chiesa e diocesi)
+export async function fetchLoghi(): Promise<{ chiesa: Logo | null; diocesi: Logo | null }> {
+  const res = await fetch(`${BASE}/api/loghi`)
+  return res.json()
+}
+
+// POST logo: carica file e/o aggiorna nome per tipo (chiesa | diocesi)
+export async function uploadLogo(tipo: 'chiesa' | 'diocesi', file: File | null, nome: string): Promise<Logo> {
+  const fd = new FormData()
+  if (file) fd.append('file', file)
+  fd.append('nome', nome)
+  const res = await fetch(`${BASE}/api/loghi/${tipo}`, { method: 'POST', body: fd })
+  return res.json()
+}
+
+// Funzione per ottenere le info del riquadro di un opera
 export function getInfo(opera: Opera, nome: string): string {
   return opera.info.find(i => i.nome === nome)?.valore ?? ""
 }

@@ -80,10 +80,97 @@
   text-decoration: underline;
 }
 
+.footer-colonna-destra {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  flex: 0 0 180px;
+}
+
+.footer-diocesi-logo {
+  max-width: 90px;
+  height: auto;
+  margin-bottom: 0.75rem;
+}
+
+.footer-credits {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.6);
+  text-align: center;
+  line-height: 1.6;
+  margin-top: auto;
+}
+
+.footer-orari-riga-form {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.4rem;
+}
+
+.footer-orari-giorno-label {
+  min-width: 90px;
+  font-size: 0.9rem;
+  color: #5a4a3a;
+  flex-shrink: 0;
+}
+
+.footer-orari-riga-form .modal-campo {
+  flex: 1;
+  margin-bottom: 0;
+}
+
+.footer-diocesi-nome {
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.75);
+  text-align: center;
+  margin-top: 0.4rem;
+}
+
+.loghi-sezione {
+  margin-bottom: 0.5rem;
+}
+
+.loghi-sezione-titolo {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #7a5a5a;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 0 0 0.6rem 0;
+}
+
+.logo-upload-label {
+  display: block;
+  width: 100%;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid #c9b99a;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-family: inherit;
+  color: #7a5a5a;
+  background: #fdf9f5;
+  cursor: pointer;
+  margin-bottom: 0.5rem;
+  box-sizing: border-box;
+  text-align: center;
+  transition: background 0.15s;
+}
+
+.logo-upload-label:hover {
+  background: #f5ece0;
+}
+
 /* -------------------- RESPONSIVE MOBILE -------------------- */
 @media (max-width: 767px) {
   .footer-contenuto {
     flex-direction: column;
     gap: 2rem;
+  }
+
+  .footer-colonna-destra {
+    flex: 1;
+    align-items: flex-start;
   }
 }

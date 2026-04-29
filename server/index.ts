@@ -67,6 +67,61 @@ app.get("/api/orari-apertura", async (req, res) => {
   res.json(orari);
 });
 
+// PUT orari apertura (footer)
+app.put("/api/orari-apertura", async (req, res) => {
+  const orari: { id: number; ore: string }[] = req.body;
+  try {
+    await Promise.all(
+      orari.map(({ id, ore }) =>
+        prisma.orarioApertura.update({ where: { id }, data: { ore } })
+      )
+    );
+    const aggiornati = await prisma.orarioApertura.findMany();
+    res.json(aggiornati);
+  } catch (err) {
+    console.error("Errore modifica orari apertura:", err);
+    res.status(503).json({ errore: "Errore del server" });
+  }
+});
+
+// GET loghi (chiesa e diocesi)
+app.get("/api/loghi", async (_req, res) => {
+  const loghi = await prisma.logo.findMany();
+  res.json({
+    chiesa: loghi.find((l) => l.tipo === "chiesa") ?? null,
+    diocesi: loghi.find((l) => l.tipo === "diocesi") ?? null,
+  });
+});
+
+// POST logo (crea o aggiorna per tipo: chiesa | diocesi)
+app.post("/api/loghi/:tipo", upload.single("file"), async (req, res) => {
+  const tipo = req.params.tipo as string;
+  if (!["chiesa", "diocesi"].includes(tipo)) {
+    res.status(400).json({ errore: "Tipo non valido" });
+    return;
+  }
+  const nome = (req.body.nome as string) || null;
+  const percorso = req.file ? "/img/" + req.file.filename : undefined;
+  try {
+    const esistente = await prisma.logo.findUnique({ where: { tipo } });
+    let logo;
+    if (esistente) {
+      logo = await prisma.logo.update({
+        where: { tipo },
+        data: { nome, ...(percorso !== undefined && { percorso }) },
+      });
+    } else {
+      logo = await prisma.logo.create({
+        data: { tipo, percorso: percorso ?? "", nome },
+      });
+    }
+    res.json(logo);
+  } catch (err) {
+    console.error("Errore salvataggio logo:", err);
+    res.status(503).json({ errore: "Errore del server" });
+  }
+});
+
 // GET contenuto testuale della pagina Chiesa
 app.get("/api/pagina-chiesa", async (req, res) => {
   const pagina = await prisma.paginaChiesa.findFirst();
