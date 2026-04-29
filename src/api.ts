@@ -144,29 +144,9 @@ export async function fetchInfoChiesa(): Promise<InfoChiesa | null> {
   return res.json()
 }
 
-// PUT informazioni sulla chiesa nel footer
-export async function modificaInfoChiesa(id: number, dati: Omit<InfoChiesa, 'id'>): Promise<InfoChiesa> {
-  const res = await fetch(`${BASE}/api/info-chiesa/${id}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(dati),
-  })
-  return res.json()
-}
-
 // Fetch orari di apertura nel footer
 export async function fetchOrariApertura(): Promise<OrarioApertura[]> {
   const res = await fetch(`${BASE}/api/orari-apertura`)
-  return res.json()
-}
-
-// PUT orari di apertura nel footer
-export async function modificaOrariApertura(orari: { id: number; ore: string }[]): Promise<OrarioApertura[]> {
-  const res = await fetch(`${BASE}/api/orari-apertura`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(orari),
-  })
   return res.json()
 }
 
@@ -185,15 +165,6 @@ export async function fetchPaginaAttivita(): Promise<PaginaAttivita | null> {
 // Fetch loghi (chiesa e diocesi)
 export async function fetchLoghi(): Promise<{ chiesa: Logo | null; diocesi: Logo | null }> {
   const res = await fetch(`${BASE}/api/loghi`)
-  return res.json()
-}
-
-// POST logo: carica file e/o aggiorna nome per tipo (chiesa | diocesi)
-export async function uploadLogo(tipo: 'chiesa' | 'diocesi', file: File | null, nome: string): Promise<Logo> {
-  const fd = new FormData()
-  if (file) fd.append('file', file)
-  fd.append('nome', nome)
-  const res = await fetch(`${BASE}/api/loghi/${tipo}`, { method: 'POST', body: fd })
   return res.json()
 }
 
@@ -263,6 +234,26 @@ export async function modificaHero(id: number, dati: { titolo: string; sottotito
   return res.json()
 }
 
+// PUT informazioni sulla chiesa nel footer
+export async function modificaInfoChiesa(id: number, dati: Omit<InfoChiesa, 'id'>): Promise<InfoChiesa> {
+  const res = await fetch(`${BASE}/api/info-chiesa/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(dati),
+  })
+  return res.json()
+}
+
+// PUT orari di apertura nel footer
+export async function modificaOrariApertura(orari: { id: number; ore: string }[]): Promise<OrarioApertura[]> {
+  const res = await fetch(`${BASE}/api/orari-apertura`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(orari),
+  })
+  return res.json()
+}
+
 //* ----------------------------------------------------------------------------------------------------
 //* POST (creazione nuovi dati)
 // Crea una nuova opera
@@ -281,6 +272,17 @@ export async function creaAttivita(dati: Omit<AttivitaInput, 'ordine'>): Promise
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(dati)
+  })
+  return res.json()
+}
+
+// Carica un nuovo logo
+export async function uploadLogo(tipo: 'chiesa' | 'diocesi', file: File | null, nome: string): Promise<Logo> {
+  const fd = new FormData()
+  if (file) fd.append('file', file)
+  fd.append('nome', nome)
+  const res = await fetch(`${BASE}/api/loghi/${tipo}`, {
+    method: 'POST', body: fd
   })
   return res.json()
 }
