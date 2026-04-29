@@ -45,43 +45,10 @@ app.get("/api/info-chiesa", async (req, res) => {
   res.json(info);
 });
 
-// PUT info chiesa (footer)
-app.put("/api/info-chiesa/:id", async (req, res) => {
-  const id = Number(req.params.id);
-  const { nome, indirizzo, telefono, anno_inaugurazione, stile, provincia } = req.body;
-  try {
-    const aggiornata = await prisma.infoChiesa.update({
-      where: { id },
-      data: { nome, indirizzo, telefono, anno_inaugurazione, stile, provincia },
-    });
-    res.json(aggiornata);
-  } catch (err) {
-    console.error("Errore modifica info chiesa:", err);
-    res.status(503).json({ errore: "Errore del server" });
-  }
-});
-
 // GET orari apertura (footer)
 app.get("/api/orari-apertura", async (req, res) => {
   const orari = await prisma.orarioApertura.findMany();
   res.json(orari);
-});
-
-// PUT orari apertura (footer)
-app.put("/api/orari-apertura", async (req, res) => {
-  const orari: { id: number; ore: string }[] = req.body;
-  try {
-    await Promise.all(
-      orari.map(({ id, ore }) =>
-        prisma.orarioApertura.update({ where: { id }, data: { ore } })
-      )
-    );
-    const aggiornati = await prisma.orarioApertura.findMany();
-    res.json(aggiornati);
-  } catch (err) {
-    console.error("Errore modifica orari apertura:", err);
-    res.status(503).json({ errore: "Errore del server" });
-  }
 });
 
 // GET loghi (chiesa e diocesi)
@@ -229,6 +196,39 @@ app.put("/api/attivita/:id", async (req, res) => {
   })
   res.json(attivita)
 })
+
+// PUT info chiesa (footer)
+app.put("/api/info-chiesa/:id", async (req, res) => {
+  const id = Number(req.params.id);
+  const { nome, indirizzo, telefono, anno_inaugurazione, stile, provincia } = req.body;
+  try {
+    const aggiornata = await prisma.infoChiesa.update({
+      where: { id },
+      data: { nome, indirizzo, telefono, anno_inaugurazione, stile, provincia },
+    });
+    res.json(aggiornata);
+  } catch (err) {
+    console.error("Errore modifica info chiesa:", err);
+    res.status(503).json({ errore: "Errore del server" });
+  }
+});
+
+// PUT orari apertura (footer)
+app.put("/api/orari-apertura", async (req, res) => {
+  const orari: { id: number; ore: string }[] = req.body;
+  try {
+    await Promise.all(
+      orari.map(({ id, ore }) =>
+        prisma.orarioApertura.update({ where: { id }, data: { ore } })
+      )
+    );
+    const aggiornati = await prisma.orarioApertura.findMany();
+    res.json(aggiornati);
+  } catch (err) {
+    console.error("Errore modifica orari apertura:", err);
+    res.status(503).json({ errore: "Errore del server" });
+  }
+});
 
 // * ----------------------------------------------------------------------------------------------------
 // * POST: per creare nuove attività, opere o card orario
