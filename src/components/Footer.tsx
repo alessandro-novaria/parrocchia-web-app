@@ -32,10 +32,14 @@ function Footer() {
   const [caricamento, setCaricamento] = useState(false)
 
   // State per i form loghi
-  type StatoFormLogo = { file: File | null; nome: string; errore: string; successo: boolean; caricamento: boolean }
-  const logoVuoto: StatoFormLogo = { file: null, nome: '', errore: '', successo: false, caricamento: false }
+  type StatoFormLogo = { file: File | null; nome: string; dimensione: number | null; dimensione_nome: number | null; errore: string; successo: boolean; caricamento: boolean }
+  const logoVuoto: StatoFormLogo = { file: null, nome: '', dimensione: null, dimensione_nome: null, errore: '', successo: false, caricamento: false }
   const [formLogoChiesa, setFormLogoChiesa] = useState<StatoFormLogo>(logoVuoto)
   const [formLogoDiocesi, setFormLogoDiocesi] = useState<StatoFormLogo>(logoVuoto)
+  const [mostraModificaChiesa, setMostraModificaChiesa] = useState(false)
+  const [mostraModificaDiocesi, setMostraModificaDiocesi] = useState(false)
+  const [previewChiesa, setPreviewChiesa] = useState<string | null>(null)
+  const [previewDiocesi, setPreviewDiocesi] = useState<string | null>(null)
 
   // State per il form modifica orari apertura
   const [formOrari, setFormOrari] = useState<OrarioApertura[]>([])
@@ -81,8 +85,12 @@ function Footer() {
     setErrore('')
     setSuccesso(false)
     if (v === 'loghi') {
-      setFormLogoChiesa({ file: null, nome: logoChiesa?.nome ?? '', errore: '', successo: false, caricamento: false })
-      setFormLogoDiocesi({ file: null, nome: logoDiocesi?.nome ?? '', errore: '', successo: false, caricamento: false })
+      setFormLogoChiesa({ file: null, nome: logoChiesa?.nome ?? '', dimensione: logoChiesa?.dimensione ?? null, dimensione_nome: logoChiesa?.dimensione_nome ?? null, errore: '', successo: false, caricamento: false })
+      setFormLogoDiocesi({ file: null, nome: logoDiocesi?.nome ?? '', dimensione: logoDiocesi?.dimensione ?? null, dimensione_nome: logoDiocesi?.dimensione_nome ?? null, errore: '', successo: false, caricamento: false })
+      setMostraModificaChiesa(false)
+      setMostraModificaDiocesi(false)
+      setPreviewChiesa(null)
+      setPreviewDiocesi(null)
     }
     if (v === 'orari') {
       setFormOrari(orari.map(o => ({ ...o })))
@@ -121,13 +129,12 @@ function Footer() {
   async function salvaLogo(tipo: 'chiesa' | 'diocesi') {
     const form = tipo === 'chiesa' ? formLogoChiesa : formLogoDiocesi
     const setForm = tipo === 'chiesa' ? setFormLogoChiesa : setFormLogoDiocesi
-    if (!form.file && !form.nome.trim()) { setForm(p => ({ ...p, errore: 'Seleziona un file o inserisci un nome.' })); return }
     setForm(p => ({ ...p, caricamento: true, errore: '' }))
     try {
-      const aggiornato = await uploadLogo(tipo, form.file, form.nome.trim())
-      if (tipo === 'chiesa') setLogoChiesa(aggiornato)
-      else setLogoDiocesi(aggiornato)
-      setForm(p => ({ ...p, successo: true, caricamento: false }))
+      const aggiornato = await uploadLogo(tipo, form.file, form.nome, form.dimensione, form.dimensione_nome)
+      if (tipo === 'chiesa') { setLogoChiesa(aggiornato); setMostraModificaChiesa(false) }
+      else { setLogoDiocesi(aggiornato); setMostraModificaDiocesi(false) }
+      setForm(p => ({ ...p, successo: false, caricamento: false }))
     } catch {
       setForm(p => ({ ...p, errore: 'Errore di connessione, riprova.', caricamento: false }))
     }
@@ -243,24 +250,29 @@ function Footer() {
           </table>
         </div>
 
-        {/* Colonna diocesi e credits */}
-        <div className="footer-colonna footer-colonna-destra">
+      </div>
+
+      {/* Sezione inferiore: logo diocesi a sinistra */}
+      <div className="footer-bottom">
+        <div className="footer-diocesi-area">
           <img
             src={logoDiocesi?.percorso ?? '/img/logoVentimiglia.svg'}
             alt={logoDiocesi?.nome || 'Logo diocesi'}
             className="footer-diocesi-logo"
+            style={logoDiocesi?.dimensione ? { width: logoDiocesi.dimensione + 'px', maxWidth: 'none' } : undefined}
             onError={e => (e.currentTarget.style.display = 'none')}
           />
-          {logoDiocesi?.nome && <div className="footer-diocesi-nome">{logoDiocesi.nome}</div>}
-          <div className="footer-credits">
-            Sviluppato da Alessandro Novaria · Università degli Studi di Verona
-          </div>
+          {logoDiocesi?.nome && (
+            <span className="footer-diocesi-nome" style={logoDiocesi.dimensione_nome ? { fontSize: logoDiocesi.dimensione_nome + 'px' } : undefined}>
+              {logoDiocesi.nome}
+            </span>
+          )}
         </div>
-
       </div>
 
-      {/* Copyright */}
+      {/* Copyright + credits */}
       <p className="footer-copyright">© {new Date().getFullYear()} Santuario della Madonna Miracolosa – Taggia</p>
+      <p className="footer-credits-bottom">Developed by Alessandro Novaria</p>
 
       {/* Bottone accesso admin o area personale */}
       {isAdmin ? (
@@ -478,29 +490,60 @@ function Footer() {
                 {/* Logo chiesa */}
                 <div className="loghi-sezione">
                   <p className="loghi-sezione-titolo">Logo chiesa</p>
-                  {formLogoChiesa.successo ? (
-                    <p className="area-personale-successo">Logo aggiornato.</p>
-                  ) : (
+
+                  {/* Preview mode */}
+                  {!mostraModificaChiesa && (
                     <>
-                      <label className="logo-upload-label">
-                        {formLogoChiesa.file ? formLogoChiesa.file.name : 'Scegli un file (png, jpg, svg)'}
-                        <input
-                          type="file"
-                          accept=".png,.jpg,.jpeg,.svg,image/svg+xml"
-                          style={{ display: 'none' }}
-                          onChange={e => setFormLogoChiesa(p => ({ ...p, file: e.target.files?.[0] ?? null }))}
+                      <div className="logo-preview-area">
+                        {logoChiesa?.percorso
+                          ? <img src={logoChiesa.percorso} alt="Logo chiesa" style={logoChiesa.dimensione ? { width: logoChiesa.dimensione + 'px', maxWidth: 'none', maxHeight: 'none' } : undefined} className="logo-preview-img" />
+                          : <span className="logo-preview-vuoto">Nessun logo</span>}
+                        {logoChiesa?.nome && <span className="logo-preview-nome" style={logoChiesa.dimensione_nome ? { fontSize: logoChiesa.dimensione_nome + 'px' } : undefined}>{logoChiesa.nome}</span>}
+                      </div>
+                      <button className="modal-btn-accedi" style={{ width: '100%' }} onClick={() => setMostraModificaChiesa(true)}>Modifica</button>
+                    </>
+                  )}
+
+                  {/* Edit mode */}
+                  {mostraModificaChiesa && (
+                    <>
+                      <div className="logo-edit-area">
+                        <label className="logo-edit-immagine" title="Clicca per cambiare il logo">
+                          {previewChiesa || logoChiesa?.percorso
+                            ? <img src={previewChiesa ?? logoChiesa!.percorso} alt="Logo" />
+                            : <span className="logo-edit-immagine-vuoto">Clicca per<br />aggiungere logo</span>}
+                          <input type="file" accept=".png,.jpg,.jpeg,.svg,image/svg+xml" style={{ display: 'none' }}
+                            onChange={e => {
+                              const f = e.target.files?.[0] ?? null
+                              setFormLogoChiesa(p => ({ ...p, file: f }))
+                              if (f) { if (previewChiesa) URL.revokeObjectURL(previewChiesa); setPreviewChiesa(URL.createObjectURL(f)) }
+                            }}
+                          />
+                        </label>
+                        <textarea
+                          className="logo-edit-nome"
+                          placeholder="Nome (opzionale, vai a capo con Invio)"
+                          value={formLogoChiesa.nome}
+                          onChange={e => setFormLogoChiesa(p => ({ ...p, nome: e.target.value }))}
                         />
-                      </label>
-                      <input
-                        className="modal-campo"
-                        type="text"
-                        placeholder="Nome accanto al logo (opzionale)"
-                        value={formLogoChiesa.nome}
-                        onChange={e => setFormLogoChiesa(p => ({ ...p, nome: e.target.value }))}
-                      />
+                      </div>
+                      <div className="logo-dimensione-row">
+                        <span>Dimensione logo (px)</span>
+                        <input type="number" min="20" max="400" placeholder="auto"
+                          value={formLogoChiesa.dimensione ?? ''}
+                          onChange={e => setFormLogoChiesa(p => ({ ...p, dimensione: e.target.value ? Number(e.target.value) : null }))}
+                        />
+                      </div>
+                      <div className="logo-dimensione-row">
+                        <span>Dimensione testo (px)</span>
+                        <input type="number" min="8" max="72" placeholder="auto"
+                          value={formLogoChiesa.dimensione_nome ?? ''}
+                          onChange={e => setFormLogoChiesa(p => ({ ...p, dimensione_nome: e.target.value ? Number(e.target.value) : null }))}
+                        />
+                      </div>
                       {formLogoChiesa.errore && <p className="modal-errore">{formLogoChiesa.errore}</p>}
                       <div className="modal-bottoni">
-                        <button className="modal-btn-annulla" onClick={() => apriVista('principale')}>Annulla</button>
+                        <button className="modal-btn-annulla" onClick={() => { setMostraModificaChiesa(false); setPreviewChiesa(null) }}>Annulla</button>
                         <button className="modal-btn-accedi" onClick={() => salvaLogo('chiesa')} disabled={formLogoChiesa.caricamento}>
                           {formLogoChiesa.caricamento ? 'Salvataggio…' : 'Salva'}
                         </button>
@@ -514,29 +557,60 @@ function Footer() {
                 {/* Logo diocesi */}
                 <div className="loghi-sezione">
                   <p className="loghi-sezione-titolo">Logo diocesi</p>
-                  {formLogoDiocesi.successo ? (
-                    <p className="area-personale-successo">Logo aggiornato.</p>
-                  ) : (
+
+                  {/* Preview mode */}
+                  {!mostraModificaDiocesi && (
                     <>
-                      <label className="logo-upload-label">
-                        {formLogoDiocesi.file ? formLogoDiocesi.file.name : 'Scegli un file (png, jpg, svg)'}
-                        <input
-                          type="file"
-                          accept=".png,.jpg,.jpeg,.svg,image/svg+xml"
-                          style={{ display: 'none' }}
-                          onChange={e => setFormLogoDiocesi(p => ({ ...p, file: e.target.files?.[0] ?? null }))}
+                      <div className="logo-preview-area">
+                        {(logoDiocesi?.percorso || true)
+                          ? <img src={logoDiocesi?.percorso ?? '/img/logoVentimiglia.svg'} alt="Logo diocesi" style={logoDiocesi?.dimensione ? { width: logoDiocesi.dimensione + 'px', maxWidth: 'none', maxHeight: 'none' } : undefined} className="logo-preview-img" onError={e => (e.currentTarget.style.display = 'none')} />
+                          : <span className="logo-preview-vuoto">Nessun logo</span>}
+                        {logoDiocesi?.nome && <span className="logo-preview-nome" style={logoDiocesi.dimensione_nome ? { fontSize: logoDiocesi.dimensione_nome + 'px' } : undefined}>{logoDiocesi.nome}</span>}
+                      </div>
+                      <button className="modal-btn-accedi" style={{ width: '100%' }} onClick={() => setMostraModificaDiocesi(true)}>Modifica</button>
+                    </>
+                  )}
+
+                  {/* Edit mode */}
+                  {mostraModificaDiocesi && (
+                    <>
+                      <div className="logo-edit-area">
+                        <label className="logo-edit-immagine" title="Clicca per cambiare il logo">
+                          {previewDiocesi || logoDiocesi?.percorso
+                            ? <img src={previewDiocesi ?? logoDiocesi!.percorso} alt="Logo" />
+                            : <span className="logo-edit-immagine-vuoto">Clicca per<br />aggiungere logo</span>}
+                          <input type="file" accept=".png,.jpg,.jpeg,.svg,image/svg+xml" style={{ display: 'none' }}
+                            onChange={e => {
+                              const f = e.target.files?.[0] ?? null
+                              setFormLogoDiocesi(p => ({ ...p, file: f }))
+                              if (f) { if (previewDiocesi) URL.revokeObjectURL(previewDiocesi); setPreviewDiocesi(URL.createObjectURL(f)) }
+                            }}
+                          />
+                        </label>
+                        <textarea
+                          className="logo-edit-nome"
+                          placeholder="Nome (opzionale, vai a capo con Invio)"
+                          value={formLogoDiocesi.nome}
+                          onChange={e => setFormLogoDiocesi(p => ({ ...p, nome: e.target.value }))}
                         />
-                      </label>
-                      <input
-                        className="modal-campo"
-                        type="text"
-                        placeholder="Nome accanto al logo (opzionale)"
-                        value={formLogoDiocesi.nome}
-                        onChange={e => setFormLogoDiocesi(p => ({ ...p, nome: e.target.value }))}
-                      />
+                      </div>
+                      <div className="logo-dimensione-row">
+                        <span>Dimensione logo (px)</span>
+                        <input type="number" min="20" max="400" placeholder="auto"
+                          value={formLogoDiocesi.dimensione ?? ''}
+                          onChange={e => setFormLogoDiocesi(p => ({ ...p, dimensione: e.target.value ? Number(e.target.value) : null }))}
+                        />
+                      </div>
+                      <div className="logo-dimensione-row">
+                        <span>Dimensione testo (px)</span>
+                        <input type="number" min="8" max="72" placeholder="auto"
+                          value={formLogoDiocesi.dimensione_nome ?? ''}
+                          onChange={e => setFormLogoDiocesi(p => ({ ...p, dimensione_nome: e.target.value ? Number(e.target.value) : null }))}
+                        />
+                      </div>
                       {formLogoDiocesi.errore && <p className="modal-errore">{formLogoDiocesi.errore}</p>}
                       <div className="modal-bottoni">
-                        <button className="modal-btn-annulla" onClick={() => apriVista('principale')}>Annulla</button>
+                        <button className="modal-btn-annulla" onClick={() => { setMostraModificaDiocesi(false); setPreviewDiocesi(null) }}>Annulla</button>
                         <button className="modal-btn-accedi" onClick={() => salvaLogo('diocesi')} disabled={formLogoDiocesi.caricamento}>
                           {formLogoDiocesi.caricamento ? 'Salvataggio…' : 'Salva'}
                         </button>

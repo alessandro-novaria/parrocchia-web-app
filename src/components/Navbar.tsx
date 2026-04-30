@@ -31,10 +31,11 @@ function Navbar() {
               src={logoChiesa?.percorso ?? '/img/logo1.png'}
               alt="Logo"
               className="navbar-logo-img"
+              style={logoChiesa?.dimensione ? { width: logoChiesa.dimensione + 'px', height: 'auto', maxWidth: 'none' } : undefined}
               onError={e => (e.currentTarget.src = '/img/logo1.png')}
             />
             {logoChiesa
-              ? (logoChiesa.nome ? <span className="navbar-titolo">{logoChiesa.nome}</span> : null)
+              ? (logoChiesa.nome ? <span className="navbar-titolo" style={logoChiesa.dimensione_nome ? { fontSize: logoChiesa.dimensione_nome + 'px' } : undefined}>{logoChiesa.nome}</span> : null)
               : <span className="navbar-titolo">Santuario della<br />Madonna Miracolosa</span>
             }
           </button>

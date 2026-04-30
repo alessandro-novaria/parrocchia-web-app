@@ -278,6 +278,8 @@ app.post("/api/loghi/:tipo", upload.single("file"), async (req, res) => {
     return;
   }
   const nome = (req.body.nome as string) || null;
+  const dimensione = req.body.dimensione ? Number(req.body.dimensione) : null;
+  const dimensione_nome = req.body.dimensione_nome ? Number(req.body.dimensione_nome) : null;
   const percorso = req.file ? "/img/" + req.file.filename : undefined;
   try {
     const esistente = await prisma.logo.findUnique({ where: { tipo } });
@@ -285,11 +287,11 @@ app.post("/api/loghi/:tipo", upload.single("file"), async (req, res) => {
     if (esistente) {
       logo = await prisma.logo.update({
         where: { tipo },
-        data: { nome, ...(percorso !== undefined && { percorso }) },
+        data: { nome, dimensione, dimensione_nome, ...(percorso !== undefined && { percorso }) },
       });
     } else {
       logo = await prisma.logo.create({
-        data: { tipo, percorso: percorso ?? "", nome },
+        data: { tipo, percorso: percorso ?? "", nome, dimensione, dimensione_nome },
       });
     }
     res.json(logo);

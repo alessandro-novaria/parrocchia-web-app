@@ -41,6 +41,7 @@
   letter-spacing: 0.08em;
   line-height: 1.5;
   text-align: left;
+  white-space: pre-line;
 }
 
 .navbar-voci {

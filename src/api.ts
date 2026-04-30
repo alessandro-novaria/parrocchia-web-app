@@ -85,7 +85,7 @@ export interface InfoChiesa {
 export interface OrarioApertura { id: number; giorno: string; ore: string }
 
 // Per i loghi (navbar chiesa e footer diocesi)
-export interface Logo { id: number; tipo: string; percorso: string; nome: string | null }
+export interface Logo { id: number; tipo: string; percorso: string; nome: string | null; dimensione: number | null; dimensione_nome: number | null }
 
 // Per i contenuti testuali delle pagine Chiesa e Attività
 export interface PaginaChiesa { id: number; titolo: string; sottotitolo: string; descrizione: string }
@@ -277,10 +277,12 @@ export async function creaAttivita(dati: Omit<AttivitaInput, 'ordine'>): Promise
 }
 
 // Carica un nuovo logo
-export async function uploadLogo(tipo: 'chiesa' | 'diocesi', file: File | null, nome: string): Promise<Logo> {
+export async function uploadLogo(tipo: 'chiesa' | 'diocesi', file: File | null, nome: string, dimensione: number | null, dimensione_nome: number | null): Promise<Logo> {
   const fd = new FormData()
   if (file) fd.append('file', file)
   fd.append('nome', nome)
+  if (dimensione !== null) fd.append('dimensione', String(dimensione))
+  if (dimensione_nome !== null) fd.append('dimensione_nome', String(dimensione_nome))
   const res = await fetch(`${BASE}/api/loghi/${tipo}`, {
     method: 'POST', body: fd
   })

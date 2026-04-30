@@ -9,11 +9,28 @@
   display: flex;
   gap: 4rem;
   max-width: 1400px;
-  margin: 0 auto 2rem;
+  margin: 0 auto 0;
 }
 
 .footer-colonna {
   flex: 1;
+}
+
+.footer-bottom {
+  max-width: 1400px;
+  margin: 2rem auto 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.footer-diocesi-area {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
 }
 
 .footer-titolo {
@@ -80,26 +97,17 @@
   text-decoration: underline;
 }
 
-.footer-colonna-destra {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  flex: 0 0 180px;
-}
-
 .footer-diocesi-logo {
   max-width: 90px;
   height: auto;
-  margin-bottom: 0.75rem;
 }
 
-.footer-credits {
-  font-size: 0.75rem;
-  color: rgba(255, 255, 255, 0.6);
+.footer-credits-bottom {
   text-align: center;
-  line-height: 1.6;
-  margin-top: auto;
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.35);
+  margin: 0.2rem 0 0;
+  padding: 0;
 }
 
 .footer-orari-riga-form {
@@ -126,6 +134,7 @@
   color: rgba(255, 255, 255, 0.75);
   text-align: center;
   margin-top: 0.4rem;
+  white-space: pre-line;
 }
 
 .loghi-sezione {
@@ -141,25 +150,113 @@
   margin: 0 0 0.6rem 0;
 }
 
-.logo-upload-label {
-  display: block;
-  width: 100%;
-  padding: 0.55rem 0.85rem;
-  border: 1px solid #c9b99a;
-  border-radius: 6px;
-  font-size: 0.9rem;
-  font-family: inherit;
-  color: #7a5a5a;
-  background: #fdf9f5;
-  cursor: pointer;
-  margin-bottom: 0.5rem;
-  box-sizing: border-box;
-  text-align: center;
-  transition: background 0.15s;
+/* Preview mode */
+.logo-preview-area {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: #f5ece0;
+  border-radius: 8px;
+  margin-bottom: 0.75rem;
+  min-height: 70px;
+  justify-content: center;
 }
 
-.logo-upload-label:hover {
-  background: #f5ece0;
+.logo-preview-img {
+  max-width: 120px;
+  max-height: 80px;
+  object-fit: contain;
+}
+
+.logo-preview-nome {
+  font-size: 0.9rem;
+  color: #5a4a3a;
+  white-space: pre-line;
+}
+
+.logo-preview-vuoto {
+  font-size: 0.85rem;
+  color: #b0967a;
+  font-style: italic;
+}
+
+/* Edit mode */
+.logo-edit-area {
+  display: flex;
+  align-items: stretch;
+  gap: 0.6rem;
+  margin-bottom: 0.6rem;
+}
+
+.logo-edit-immagine {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed #c9b99a;
+  border-radius: 6px;
+  padding: 0.5rem;
+  cursor: pointer;
+  min-width: 90px;
+  min-height: 70px;
+  flex-shrink: 0;
+  transition: background 0.15s;
+  box-sizing: border-box;
+}
+
+.logo-edit-immagine:hover {
+  background: #fdf9f5;
+}
+
+.logo-edit-immagine img {
+  max-width: 100px;
+  max-height: 80px;
+  object-fit: contain;
+}
+
+.logo-edit-immagine-vuoto {
+  font-size: 0.72rem;
+  color: #b0967a;
+  text-align: center;
+  line-height: 1.4;
+}
+
+.logo-edit-nome {
+  flex: 1;
+  border: 2px dashed #c9b99a;
+  border-radius: 6px;
+  padding: 0.5rem 0.65rem;
+  font-family: inherit;
+  font-size: 0.9rem;
+  color: #5a4a3a;
+  resize: none;
+  min-height: 70px;
+  background: #fdf9f5;
+  outline: none;
+  line-height: 1.5;
+}
+
+.logo-edit-nome:focus {
+  border-color: #7a5a5a;
+}
+
+.logo-dimensione-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.85rem;
+  color: #5a4a3a;
+}
+
+.logo-dimensione-row input[type="number"] {
+  width: 75px;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid #c9b99a;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 0.85rem;
+  text-align: center;
 }
 
 /* -------------------- RESPONSIVE MOBILE -------------------- */
@@ -169,8 +266,9 @@
     gap: 2rem;
   }
 
-  .footer-colonna-destra {
-    flex: 1;
+  .footer-bottom {
+    flex-direction: column;
     align-items: flex-start;
+    gap: 1rem;
   }
 }
