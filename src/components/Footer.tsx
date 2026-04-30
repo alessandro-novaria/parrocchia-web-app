@@ -5,6 +5,14 @@ import type { InfoChiesa, OrarioApertura } from '../api'
 import { useAdmin } from '../AdminContext'
 import CampoPassword from './CampoPassword'
 
+const ORDINE_GIORNI: Record<string, number> = {
+  'Lunedì': 0, 'Martedì': 1, 'Mercoledì': 2, 'Giovedì': 3,
+  'Venerdì': 4, 'Sabato': 5, 'Domenica': 6
+}
+function ordinaGiorni(orari: OrarioApertura[]): OrarioApertura[] {
+  return [...orari].sort((a, b) => (ORDINE_GIORNI[a.giorno] ?? 99) - (ORDINE_GIORNI[b.giorno] ?? 99))
+}
+
 //* ----------------------------------------------------------------------------------------------------
 //* Componente Footer
 function Footer() {
@@ -61,7 +69,7 @@ function Footer() {
   // Effect per fetch del footer
   useEffect(() => {
     fetchInfoChiesa().then(setInfo)
-    fetchOrariApertura().then(setOrari)
+    fetchOrariApertura().then(o => setOrari(ordinaGiorni(o)))
   }, [])
 
   //* ----------------------------------------------------------------------------------------------------
@@ -93,7 +101,7 @@ function Footer() {
       setPreviewDiocesi(null)
     }
     if (v === 'orari') {
-      setFormOrari(orari.map(o => ({ ...o })))
+      setFormOrari(ordinaGiorni(orari).map(o => ({ ...o })))
       setErroreOrari('')
       setSuccessoOrari(false)
     }
@@ -116,7 +124,7 @@ function Footer() {
     setErroreOrari('')
     try {
       const aggiornati = await modificaOrariApertura(formOrari.map(({ id, ore }) => ({ id, ore })))
-      setOrari(aggiornati)
+      setOrari(ordinaGiorni(aggiornati))
       setSuccessoOrari(true)
     } catch {
       setErroreOrari('Errore di connessione, riprova.')
@@ -225,14 +233,28 @@ function Footer() {
     <footer className="footer">
       <div className="footer-contenuto">
 
-        {/* Colonna info chiesa */}
-        <div className="footer-colonna">
+        {/* Colonna info chiesa + logo diocesi */}
+        <div className="footer-colonna footer-colonna-sinistra">
           <h3 className="footer-titolo">{info?.nome ?? ''}</h3>
           <p className="footer-riga">📍 {info?.indirizzo}</p>
           <p className="footer-riga">📞 {info?.telefono}</p>
           <p className="footer-riga">🗓 Inaugurata nel {info?.anno_inaugurazione}</p>
           <p className="footer-riga">📐 Stile architettonico {info?.stile?.toLowerCase()}</p>
           <p className="footer-riga">🏛 Provincia di {info?.provincia}</p>
+          <div className="footer-diocesi-area">
+            <img
+              src={logoDiocesi?.percorso ?? '/img/logoVentimiglia.svg'}
+              alt={logoDiocesi?.nome || 'Logo diocesi'}
+              className="footer-diocesi-logo"
+              style={logoDiocesi?.dimensione ? { width: logoDiocesi.dimensione + 'px', maxWidth: 'none' } : undefined}
+              onError={e => (e.currentTarget.style.display = 'none')}
+            />
+            {logoDiocesi?.nome && (
+              <span className="footer-diocesi-nome" style={logoDiocesi.dimensione_nome ? { fontSize: logoDiocesi.dimensione_nome + 'px' } : undefined}>
+                {logoDiocesi.nome}
+              </span>
+            )}
+          </div>
         </div>
 
         {/* Colonna orari */}
@@ -250,24 +272,6 @@ function Footer() {
           </table>
         </div>
 
-      </div>
-
-      {/* Sezione inferiore: logo diocesi a sinistra */}
-      <div className="footer-bottom">
-        <div className="footer-diocesi-area">
-          <img
-            src={logoDiocesi?.percorso ?? '/img/logoVentimiglia.svg'}
-            alt={logoDiocesi?.nome || 'Logo diocesi'}
-            className="footer-diocesi-logo"
-            style={logoDiocesi?.dimensione ? { width: logoDiocesi.dimensione + 'px', maxWidth: 'none' } : undefined}
-            onError={e => (e.currentTarget.style.display = 'none')}
-          />
-          {logoDiocesi?.nome && (
-            <span className="footer-diocesi-nome" style={logoDiocesi.dimensione_nome ? { fontSize: logoDiocesi.dimensione_nome + 'px' } : undefined}>
-              {logoDiocesi.nome}
-            </span>
-          )}
-        </div>
       </div>
 
       {/* Copyright + credits */}

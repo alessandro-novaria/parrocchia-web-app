@@ -9,22 +9,22 @@
   display: flex;
   gap: 4rem;
   max-width: 1400px;
-  margin: 0 auto 0;
+  margin: 0 auto 2rem;
+  align-items: stretch;
 }
 
 .footer-colonna {
   flex: 1;
 }
 
-.footer-bottom {
-  max-width: 1400px;
-  margin: 2rem auto 1.5rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.2);
+.footer-colonna-sinistra {
   display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+}
+
+.footer-colonna-sinistra .footer-diocesi-area {
+  margin-top: auto;
+  padding-top: 1.5rem;
 }
 
 .footer-diocesi-area {
@@ -266,9 +266,8 @@
     gap: 2rem;
   }
 
-  .footer-bottom {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1rem;
+  .footer-colonna-sinistra .footer-diocesi-area {
+    margin-top: 1.5rem;
+    padding-top: 0;
   }
 }

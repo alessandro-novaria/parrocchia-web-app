@@ -47,7 +47,7 @@ app.get("/api/info-chiesa", async (req, res) => {
 
 // GET orari apertura (footer)
 app.get("/api/orari-apertura", async (req, res) => {
-  const orari = await prisma.orarioApertura.findMany();
+  const orari = await prisma.orarioApertura.findMany({ orderBy: { id: 'asc' } });
   res.json(orari);
 });
 
@@ -222,7 +222,7 @@ app.put("/api/orari-apertura", async (req, res) => {
         prisma.orarioApertura.update({ where: { id }, data: { ore } })
       )
     );
-    const aggiornati = await prisma.orarioApertura.findMany();
+    const aggiornati = await prisma.orarioApertura.findMany({ orderBy: { id: 'asc' } });
     res.json(aggiornati);
   } catch (err) {
     console.error("Errore modifica orari apertura:", err);
