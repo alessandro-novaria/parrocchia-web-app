@@ -161,6 +161,15 @@ app.put("/api/hero/:id", async (req, res) => {
   res.json(hero)
 })
 
+// PATCH riordine attività
+app.patch("/api/attivita/ordine", async (req, res) => {
+  const ordini: { id: number; ordine: number }[] = req.body
+  await prisma.$transaction(
+    ordini.map(({ id, ordine }) => prisma.attivita.update({ where: { id }, data: { ordine } }))
+  )
+  res.json({ ok: true })
+})
+
 // PATCH riordine opere (non PUT perchè aggiormno solo il campo ordine, non tutta l'opera)
 app.patch("/api/opere/ordine", async (req, res) => {
   // Array di ordini dove ogni elemento ha id opera e ordine

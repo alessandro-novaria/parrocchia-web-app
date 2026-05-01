@@ -36,7 +36,10 @@ function CardAttivita({ attivita, isAdmin = false, onEliminaAttivita }: Props) {
           onClick={() => attivita.slug && navigate(`/attivita/${attivita.slug}`)}
           disabled={!attivita.slug}
         >
-          <span className="attivita-card-titolo">{attivita.titolo}</span>
+          <span className="attivita-card-titolo">
+            {isAdmin && <span className="attivita-drag-handle" title="Trascina per riordinare">⠿</span>}
+            {attivita.titolo}
+          </span>
         </button>
 
         {isAdmin && (

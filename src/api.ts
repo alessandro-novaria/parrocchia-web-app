@@ -224,6 +224,15 @@ export async function riordinaOpere(ordini: { id: number; ordine: number }[]): P
   })
 }
 
+// PATCH riordine attività
+export async function riordinaAttivita(ordini: { id: number; ordine: number }[]): Promise<void> {
+  await fetch(`${BASE}/api/attivita/ordine`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(ordini)
+  })
+}
+
 // Modifica l'hero della home
 export async function modificaHero(id: number, dati: { titolo: string; sottotitolo: string; immagine: string; testo_bottone: string; descrizione: string }): Promise<Hero> {
   const res = await fetch(`${BASE}/api/hero/${id}`, {

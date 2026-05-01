@@ -6,7 +6,7 @@ import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import CardAttivita from '../components/CardAttivita'
 import EditorRichText from '../components/EditorRichText'
-import { modificaPaginaAttivita } from '../api'
+import { modificaPaginaAttivita, riordinaAttivita } from '../api'
 import type { Attivita as AttivitaType, PaginaAttivita } from '../api'
 import { useAdmin } from '../AdminContext'
 
@@ -23,6 +23,8 @@ function Attivita() {
   // State per attività, pagina e form
   const [attivita, setAttivita] = useState<AttivitaType[]>(attivitaIniziale)
   const [pagina, setPagina] = useState<PaginaAttivita>(paginaIniziale)
+  const [dragIndex, setDragIndex] = useState<number | null>(null)
+  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null)
   const [formTitolo, setFormTitolo] = useState('')
   const [formSottotitolo, setFormSottotitolo] = useState('')
   const [formDescrizione, setFormDescrizione] = useState('')
@@ -38,6 +40,19 @@ function Attivita() {
       setFormDescrizione(pagina.descrizione)
     }
   }, [isEditMode])
+
+  // Funzione drop: riordina attività localmente e salva sul server
+  async function handleDrop(dropIndex: number) {
+    if (dragIndex === null || dragIndex === dropIndex) {
+      setDragIndex(null); setDragOverIndex(null); return
+    }
+    const nuove = [...attivita]
+    const [mossa] = nuove.splice(dragIndex, 1)
+    nuove.splice(dropIndex, 0, mossa)
+    setAttivita(nuove)
+    setDragIndex(null); setDragOverIndex(null)
+    await riordinaAttivita(nuove.map((a, i) => ({ id: a.id, ordine: i })))
+  }
 
   // Funzione per salvare le modifiche alla pagina
   async function salvaHeader() {
@@ -102,13 +117,29 @@ function Attivita() {
       {/* Lista card attività */}
       <div className="attivita-lista">
         <h2 className="chiesa-griglia-titolo">Le nostre attività</h2>
-        {attivita.map(att => (
-          <CardAttivita
+        {attivita.map((att, i) => (
+          <div
             key={att.id}
-            attivita={att}
-            isAdmin={isAdmin}
-            onEliminaAttivita={() => setAttivita(prev => prev.filter(a => a.id !== att.id))}
-          />
+            draggable={isAdmin}
+            onDragStart={() => setDragIndex(i)}
+            onDragOver={e => { e.preventDefault(); setDragOverIndex(i) }}
+            onDrop={() => handleDrop(i)}
+            onDragEnd={() => { setDragIndex(null); setDragOverIndex(null) }}
+            style={{
+              opacity: dragIndex === i ? 0.4 : 1,
+              boxShadow: dragOverIndex === i && dragIndex !== null && dragIndex !== i
+                ? (dragIndex > i ? '0 -4px 0 #926d6d' : '0 4px 0 #926d6d')
+                : 'none',
+              borderRadius: '16px',
+              transition: 'opacity 0.15s',
+            }}
+          >
+            <CardAttivita
+              attivita={att}
+              isAdmin={isAdmin}
+              onEliminaAttivita={() => setAttivita(prev => prev.filter(a => a.id !== att.id))}
+            />
+          </div>
         ))}
         {isAdmin && (
           <button className="attivita-card attivita-card-aggiungi" onClick={() => navigate('/attivita/nuova')}>
