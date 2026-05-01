@@ -27,17 +27,21 @@ function Navbar() {
         {/* Logo e titolo */}
         <div className="navbar-logo">
           <button className="navbar-home-btn" onClick={() => navigate('/')}>
-            <img
-              src={logoChiesa?.percorso ?? '/img/logo1.png'}
-              alt="Logo"
-              className="navbar-logo-img"
-              style={logoChiesa?.dimensione ? { width: logoChiesa.dimensione + 'px', height: 'auto', maxWidth: 'none' } : undefined}
-              onError={e => (e.currentTarget.src = '/img/logo1.png')}
-            />
-            {logoChiesa
-              ? (logoChiesa.nome ? <span className="navbar-titolo" style={logoChiesa.dimensione_nome ? { fontSize: logoChiesa.dimensione_nome + 'px' } : undefined}>{logoChiesa.nome}</span> : null)
-              : <span className="navbar-titolo">Santuario della<br />Madonna Miracolosa</span>
-            }
+            {logoChiesa && (
+              <>
+                <img
+                  src={logoChiesa.percorso}
+                  alt="Logo"
+                  className="navbar-logo-img"
+                  style={logoChiesa.dimensione ? { width: logoChiesa.dimensione + 'px', height: 'auto', maxWidth: 'none' } : undefined}
+                />
+                {logoChiesa.nome && (
+                  <span className="navbar-titolo" style={logoChiesa.dimensione_nome ? { fontSize: logoChiesa.dimensione_nome + 'px' } : undefined}>
+                    {logoChiesa.nome}
+                  </span>
+                )}
+              </>
+            )}
           </button>
         </div>
 

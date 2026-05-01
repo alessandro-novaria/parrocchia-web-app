@@ -234,7 +234,7 @@ export async function modificaHero(id: number, dati: { titolo: string; sottotito
   return res.json()
 }
 
-// PUT informazioni sulla chiesa nel footer
+// Modifica informazioni sulla chiesa nel footer
 export async function modificaInfoChiesa(id: number, dati: Omit<InfoChiesa, 'id'>): Promise<InfoChiesa> {
   const res = await fetch(`${BASE}/api/info-chiesa/${id}`, {
     method: 'PUT',
@@ -244,7 +244,7 @@ export async function modificaInfoChiesa(id: number, dati: Omit<InfoChiesa, 'id'
   return res.json()
 }
 
-// PUT orari di apertura nel footer
+// Modifica orari di apertura nel footer
 export async function modificaOrariApertura(orari: { id: number; ore: string }[]): Promise<OrarioApertura[]> {
   const res = await fetch(`${BASE}/api/orari-apertura`, {
     method: 'PUT',
@@ -279,10 +279,14 @@ export async function creaAttivita(dati: Omit<AttivitaInput, 'ordine'>): Promise
 // Carica un nuovo logo
 export async function uploadLogo(tipo: 'chiesa' | 'diocesi', file: File | null, nome: string, dimensione: number | null, dimensione_nome: number | null): Promise<Logo> {
   const fd = new FormData()
+
   if (file) fd.append('file', file)
   fd.append('nome', nome)
+
   if (dimensione !== null) fd.append('dimensione', String(dimensione))
+
   if (dimensione_nome !== null) fd.append('dimensione_nome', String(dimensione_nome))
+
   const res = await fetch(`${BASE}/api/loghi/${tipo}`, {
     method: 'POST', body: fd
   })

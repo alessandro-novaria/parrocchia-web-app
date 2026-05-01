@@ -3,6 +3,7 @@ import express from "express";
 import cors from "cors";
 import multer from "multer";
 import path from "path";
+import fs from "fs";
 import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import bcrypt from "bcrypt";
@@ -26,6 +27,13 @@ const storage = multer.diskStorage({
   },
 });
 const upload = multer({ storage });
+
+/* Cancella un file dato il suo percorso 
+ (usato quando per rimuovere sul disco la vecchia immagine con un nuovo inserimento) */
+function cancellaFile(percorso: string | null | undefined) {
+  if (!percorso) return;
+  fs.unlink(path.join(__dirname, "../public", percorso), () => { });
+}
 
 // Permetto le richieste del frontend col backend e di leggere il body
 app.use(cors());
@@ -144,6 +152,8 @@ app.put("/api/pagina-attivita/:id", async (req, res) => {
 app.put("/api/hero/:id", async (req, res) => {
   const id = Number(req.params.id)
   const { titolo, sottotitolo, immagine, testo_bottone, descrizione } = req.body
+  const vecchio = await prisma.hero.findUnique({ where: { id }, select: { immagine: true } })
+  if (vecchio?.immagine && immagine && vecchio.immagine !== immagine) cancellaFile(vecchio.immagine)
   const hero = await prisma.hero.update({
     where: { id },
     data: { titolo, sottotitolo, immagine, testo_bottone, descrizione }
@@ -168,6 +178,9 @@ app.put("/api/opere/:id", async (req, res) => {
   const id = Number(req.params.id)
   const { titolo, sottotitolo, immagine, descrizione, qr_slug, mappa_x, mappa_y, info } = req.body
 
+  const vecchia = await prisma.opera.findUnique({ where: { id }, select: { immagine: true } })
+  if (vecchia?.immagine && immagine && vecchia.immagine !== immagine) cancellaFile(vecchia.immagine)
+
   // Cancello le info vecchie e le ricreo
   await prisma.infoOpera.deleteMany({ where: { opera_id: id } })
 
@@ -190,6 +203,9 @@ app.put("/api/opere/:id", async (req, res) => {
 app.put("/api/attivita/:id", async (req, res) => {
   const id = Number(req.params.id)
   const { slug, titolo, durata, per_chi, immagine, immagine_sfondo, sfondo, descrizione, ordine } = req.body
+  const vecchia = await prisma.attivita.findUnique({ where: { id }, select: { immagine: true, immagine_sfondo: true } })
+  if (vecchia?.immagine && immagine && vecchia.immagine !== immagine) cancellaFile(vecchia.immagine)
+  if (vecchia?.immagine_sfondo && immagine_sfondo && vecchia.immagine_sfondo !== immagine_sfondo) cancellaFile(vecchia.immagine_sfondo)
   const attivita = await prisma.attivita.update({
     where: { id },
     data: { slug, titolo, durata, per_chi, immagine, immagine_sfondo, sfondo, descrizione, ordine }
@@ -216,15 +232,18 @@ app.put("/api/info-chiesa/:id", async (req, res) => {
 // PUT orari apertura (footer)
 app.put("/api/orari-apertura", async (req, res) => {
   const orari: { id: number; ore: string }[] = req.body;
+
   try {
     await Promise.all(
       orari.map(({ id, ore }) =>
         prisma.orarioApertura.update({ where: { id }, data: { ore } })
       )
     );
+
     const aggiornati = await prisma.orarioApertura.findMany({ orderBy: { id: 'asc' } });
     res.json(aggiornati);
-  } catch (err) {
+  }
+  catch (err) {
     console.error("Errore modifica orari apertura:", err);
     res.status(503).json({ errore: "Errore del server" });
   }
@@ -273,29 +292,36 @@ app.post("/api/upload", upload.single("immagine"), (req, res) => {
 // POST logo (crea o aggiorna per tipo: chiesa | diocesi)
 app.post("/api/loghi/:tipo", upload.single("file"), async (req, res) => {
   const tipo = req.params.tipo as string;
+
   if (!["chiesa", "diocesi"].includes(tipo)) {
     res.status(400).json({ errore: "Tipo non valido" });
     return;
   }
+
   const nome = (req.body.nome as string) || null;
   const dimensione = req.body.dimensione ? Number(req.body.dimensione) : null;
   const dimensione_nome = req.body.dimensione_nome ? Number(req.body.dimensione_nome) : null;
   const percorso = req.file ? "/img/" + req.file.filename : undefined;
+
   try {
     const esistente = await prisma.logo.findUnique({ where: { tipo } });
+    if (esistente?.percorso && percorso) cancellaFile(esistente.percorso);
     let logo;
+
     if (esistente) {
       logo = await prisma.logo.update({
         where: { tipo },
         data: { nome, dimensione, dimensione_nome, ...(percorso !== undefined && { percorso }) },
       });
-    } else {
+    }
+    else {
       logo = await prisma.logo.create({
         data: { tipo, percorso: percorso ?? "", nome, dimensione, dimensione_nome },
       });
     }
     res.json(logo);
-  } catch (err) {
+  }
+  catch (err) {
     console.error("Errore salvataggio logo:", err);
     res.status(503).json({ errore: "Errore del server" });
   }
@@ -305,13 +331,20 @@ app.post("/api/loghi/:tipo", upload.single("file"), async (req, res) => {
 // * DELETE: per cancellare attività, opere o card orario
 // DELETE card Attività
 app.delete("/api/attivita/:id", async (req, res) => {
-  await prisma.attivita.delete({ where: { id: Number(req.params.id) } })
+  const id = Number(req.params.id)
+  const attivita = await prisma.attivita.findUnique({ where: { id }, select: { immagine: true, immagine_sfondo: true } })
+  cancellaFile(attivita?.immagine)
+  cancellaFile(attivita?.immagine_sfondo)
+  await prisma.attivita.delete({ where: { id } })
   res.json({ ok: true })
 })
 
 // DELETE opera
 app.delete("/api/opere/:id", async (req, res) => {
-  await prisma.opera.delete({ where: { id: Number(req.params.id) } })
+  const id = Number(req.params.id)
+  const opera = await prisma.opera.findUnique({ where: { id }, select: { immagine: true } })
+  cancellaFile(opera?.immagine)
+  await prisma.opera.delete({ where: { id } })
   res.json({ ok: true })
 })
 
