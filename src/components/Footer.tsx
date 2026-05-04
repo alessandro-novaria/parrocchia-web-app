@@ -75,7 +75,7 @@ function Footer() {
       </div>
 
       {/* Copyright + credits */}
-      <p className="footer-copyright">© {new Date().getFullYear()} Santuario della Madonna Miracolosa – Taggia</p>
+      <p className="footer-copyright">© {new Date().getFullYear()} {info?.nome ?? ''}</p>
       <p className="footer-credits-bottom">Developed by Alessandro Novaria</p>
 
       {/* Bottone accesso admin o area personale */}

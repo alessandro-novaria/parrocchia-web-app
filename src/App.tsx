@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { Outlet, useLocation, useNavigation } from 'react-router-dom'
 import './style/App.css'
 import { AdminContext, useAdmin } from './AdminContext'
-import { loginAdmin, fetchLoghi } from './api'
+import { loginAdmin, fetchLoghi, richiestaResetPassword } from './api'
 import type { Logo } from './api'
 import CampoPassword from './components/CampoPassword'
 
@@ -61,6 +61,25 @@ function App() {
   const [loginUtente, setLoginUtente] = useState('')
   const [loginPassword, setLoginPassword] = useState('')
   const [loginErrore, setLoginErrore] = useState<'credenziali' | 'errore' | null>(null)
+  const [vistaModal, setVistaModal] = useState<'login' | 'richiesta_reset' | 'reset_inviato'>('login')
+  const [resetEmail, setResetEmail] = useState('')
+  const [resetCaricamento, setResetCaricamento] = useState(false)
+
+  function chiudiModal() {
+    setMostraLogin(false)
+    setLoginErrore(null)
+    setLoginUtente('')
+    setLoginPassword('')
+    setVistaModal('login')
+    setResetEmail('')
+  }
+
+  async function handleRichiestaReset() {
+    setResetCaricamento(true)
+    await richiestaResetPassword(resetEmail.trim())
+    setResetCaricamento(false)
+    setVistaModal('reset_inviato')
+  }
 
   // Stato navigazione per la barra di caricamento
   const navigation = useNavigation()
@@ -100,38 +119,89 @@ function App() {
       {/* Render della pagina corrente (sostituisce <Routes>) */}
       <Outlet />
 
-      {/* Modal login (campo username e password con bottone mostra/nascondi password) */}
+      {/* Modal login / recupero password */}
       {mostraLogin && (
-        <div className="modal-overlay" onClick={() => { setMostraLogin(false); setLoginErrore(null) }}>
-          <div className="modal-box" onClick={e => e.stopPropagation()}>
-            <h2 className="modal-titolo">Accesso amministratori</h2>
+        <div className="modal-overlay" onClick={chiudiModal}>
+          <div className="area-personale-box" onClick={e => e.stopPropagation()}>
 
-            <input
-              className="modal-campo"
-              type="text"
-              placeholder="Nome utente"
-              value={loginUtente}
-              onChange={e => setLoginUtente(e.target.value)}
-              onKeyDown={e => { if (e.key === 'Enter') handleLogin() }}
-            />
-
-            <CampoPassword
-              value={loginPassword}
-              onChange={setLoginPassword}
-              placeholder="Password"
-              onKeyDown={e => { if (e.key === 'Enter') handleLogin() }}
-            />
-
-            {loginErrore === 'credenziali' && <p className="modal-errore">Username o password errati</p>}
-            {loginErrore === 'errore' && <p className="modal-errore">Errore di connessione, riprova</p>}
-
-            <div className="modal-bottoni">
-              <button className="modal-btn-annulla" onClick={() => {
-                setMostraLogin(false); setLoginErrore(null); setLoginUtente(''); setLoginPassword('')
-              }}>Annulla</button>
-
-              <button className="modal-btn-accedi" onClick={handleLogin}>Accedi</button>
+            <div className="area-personale-header">
+              {vistaModal !== 'login' && vistaModal !== 'reset_inviato' && (
+                <button className="area-personale-back" onClick={() => setVistaModal('login')}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <polyline points="15 18 9 12 15 6" />
+                  </svg>
+                </button>
+              )}
+              <h2 className="modal-titolo" style={{ flex: 1 }}>
+                {vistaModal === 'login' && 'Accesso amministratori'}
+                {vistaModal === 'richiesta_reset' && 'Recupero password'}
+                {vistaModal === 'reset_inviato' && 'Email inviata'}
+              </h2>
             </div>
+
+            {vistaModal === 'login' && (
+              <div className="area-personale-form">
+                <input
+                  className="modal-campo"
+                  type="text"
+                  placeholder="Nome utente"
+                  value={loginUtente}
+                  onChange={e => setLoginUtente(e.target.value)}
+                  onKeyDown={e => { if (e.key === 'Enter') handleLogin() }}
+                />
+                <CampoPassword
+                  value={loginPassword}
+                  onChange={setLoginPassword}
+                  placeholder="Password"
+                  onKeyDown={e => { if (e.key === 'Enter') handleLogin() }}
+                />
+                {loginErrore === 'credenziali' && <p className="modal-errore">Username o password errati</p>}
+                {loginErrore === 'errore' && <p className="modal-errore">Errore di connessione, riprova</p>}
+                <div className="modal-bottoni">
+                  <button className="modal-btn-annulla" onClick={chiudiModal}>Annulla</button>
+                  <button className="modal-btn-accedi" onClick={handleLogin}>Accedi</button>
+                </div>
+                <button
+                  onClick={() => setVistaModal('richiesta_reset')}
+                  style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '0.8rem', color: '#9a8a7a', padding: 0, alignSelf: 'center' }}
+                >
+                  Password dimenticata?
+                </button>
+              </div>
+            )}
+
+            {vistaModal === 'richiesta_reset' && (
+              <div className="area-personale-form">
+                <p className="area-personale-suggerimento" style={{ textAlign: 'center' }}>
+                  Inserisci l'email associata all'account. Riceverai un link per impostare una nuova password.
+                </p>
+                <input
+                  className="modal-campo"
+                  type="email"
+                  placeholder="Email"
+                  value={resetEmail}
+                  onChange={e => setResetEmail(e.target.value)}
+                  onKeyDown={e => { if (e.key === 'Enter') handleRichiestaReset() }}
+                />
+                <div className="modal-bottoni">
+                  <button className="modal-btn-annulla" onClick={() => setVistaModal('login')}>Annulla</button>
+                  <button className="modal-btn-accedi" onClick={handleRichiestaReset} disabled={resetCaricamento}>
+                    {resetCaricamento ? 'Invio…' : 'Invia link'}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {vistaModal === 'reset_inviato' && (
+              <div className="area-personale-form">
+                <p className="area-personale-suggerimento" style={{ textAlign: 'center' }}>
+                  Se l'email è associata a un account, riceverai un link entro pochi secondi. Controlla anche la cartella spam.
+                </p>
+                <div className="modal-bottoni" style={{ justifyContent: 'center' }}>
+                  <button className="modal-btn-accedi" onClick={chiudiModal}>Chiudi</button>
+                </div>
+              </div>
+            )}
 
           </div>
         </div>

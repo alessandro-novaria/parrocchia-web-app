@@ -432,7 +432,7 @@ export async function cambiaEmail(nuovaEmail: string, passwordAttuale: string): 
   }
 }
 
-// PUT password (cambio password)
+// PUT per cambiare la password dall'area personale admin
 export async function cambiaPassword(vecchiaPassword: string, nuovaPassword: string, confermaPassword: string): Promise<EsitoCredenziali | 'non_coincidono'> {
   try {
     const res = await fetch(`${BASE}/api/credenziali/password`, {
@@ -441,11 +441,74 @@ export async function cambiaPassword(vecchiaPassword: string, nuovaPassword: str
       body: JSON.stringify({ vecchiaPassword, nuovaPassword, confermaPassword })
     })
 
-    if (res.ok) return 'ok'
+    if (res.ok)
+      return 'ok'
 
-    if (res.status === 401) return 'password_errata'
+    if (res.status === 401)
+      return 'password_errata'
 
-    if (res.status === 400) return 'non_coincidono'
+    if (res.status === 400)
+      return 'non_coincidono'
+
+    return 'errore'
+  }
+  catch {
+    return 'errore'
+  }
+}
+
+//* ----------------------------------------------------------------------------------------------------
+//* RESET PASSOWRD DIMENTICATA
+
+// GET per verificare la validità del token (se esiste, non usato, non scaduto)
+export async function verificaTokenReset(token: string): Promise<'valido' | 'token_non_valido' | 'scaduto' | 'errore'> {
+  try {
+    const res = await fetch(`${BASE}/api/reset-password/verifica?token=${token}`)
+    if (res.ok)
+      return 'valido'
+
+    const body = await res.json()
+    if (body.errore === 'scaduto')
+      return 'scaduto'
+
+    if (body.errore === 'token_non_valido')
+      return 'token_non_valido'
+
+    return 'errore'
+  }
+  catch {
+    return 'errore'
+  }
+}
+
+// POST per la richiesta di reset passowrd inserendo l'email
+export async function richiestaResetPassword(email: string): Promise<void> {
+  await fetch(`${BASE}/api/reset-password/richiedi`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email })
+  })
+}
+
+// POST per confermare il reset password con token e nuova password
+export async function confermaResetPassword(token: string, nuovaPassword: string): Promise<'ok' | 'token_non_valido' | 'scaduto' | 'errore'> {
+  try {
+    const res = await fetch(`${BASE}/api/reset-password/conferma`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token, nuovaPassword })
+    })
+
+    if (res.ok)
+      return 'ok'
+
+    const body = await res.json()
+
+    if (body.errore === 'scaduto')
+      return 'scaduto'
+
+    if (body.errore === 'token_non_valido')
+      return 'token_non_valido'
 
     return 'errore'
   }

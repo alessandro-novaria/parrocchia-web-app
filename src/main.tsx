@@ -11,6 +11,7 @@ import PaginaFormAttivita from './pages/PaginaFormAttivita'
 import Opere from './pages/Opere'
 import PaginaFormOpera from './pages/PaginaFormOpera'
 import { fetchHero, fetchOrari, fetchOpere, fetchPaginaChiesa, fetchAttivita, fetchPaginaAttivita, fetchOpera, fetchAttivitaSingola } from './api'
+import ResetPassword from './pages/ResetPassword'
 
 /* Router con fetch dei dati per ogni route. In questo modo prima di caricare una componente
 carico i dati necessari della sua route, invece di caricare la 
@@ -70,6 +71,10 @@ const router = createBrowserRouter([
           const opere = await fetchOpere()
           return { opere }
         },
+      },
+      {
+        path: '/reset-password',
+        element: <ResetPassword />,
       },
       {
         path: '/opera/:slug',

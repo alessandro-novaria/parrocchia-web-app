@@ -4,9 +4,14 @@ import cors from "cors";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
+import crypto from "crypto";
 import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import bcrypt from "bcrypt";
+import { Resend } from "resend";
+
+const resend = new Resend(process.env.RESEND_API_KEY);
+const FRONTEND_URL = process.env.FRONTEND_URL ?? "http://localhost:5173";
 
 //* ----------------------------------------------------------------------------------------------------
 //* SETUP PRISMA 
@@ -405,7 +410,6 @@ app.post("/api/riga-orario", async (req, res) => {
   res.json(riga)
 })
 
-// PUT riga orario
 app.put("/api/riga-orario/:id", async (req, res) => {
   const id = Number(req.params.id)
   const { nome, fascia_oraria } = req.body
@@ -416,7 +420,6 @@ app.put("/api/riga-orario/:id", async (req, res) => {
   res.json(riga)
 })
 
-// DELETE riga orario
 app.delete("/api/riga-orario/:id", async (req, res) => {
   await prisma.rigaOrario.delete({ where: { id: Number(req.params.id) } })
   res.json({ ok: true })
@@ -449,7 +452,9 @@ app.post("/api/login", async (req, res) => {
 });
 
 //* ----------------------------------------------------------------------------------------------------
-//* Info admin (username ed email per visualizzarli nell'area personale)
+//* MODIFICHE AREA PERSONALE
+
+// GET per ricavare le info admin (username e email)
 app.get("/api/admin-info", async (_req, res) => {
   try {
     const utenti = await prisma.utente.findMany();
@@ -467,8 +472,7 @@ app.get("/api/admin-info", async (_req, res) => {
   }
 });
 
-//* ----------------------------------------------------------------------------------------------------
-//* Cambia username (richiede password attuale per conferma)
+// PUT per cambiare username
 app.put("/api/credenziali/username", async (req, res) => {
   const { nuovoUsername, passwordAttuale } = req.body;
   try {
@@ -494,8 +498,7 @@ app.put("/api/credenziali/username", async (req, res) => {
   }
 });
 
-//* ----------------------------------------------------------------------------------------------------
-//* Cambia email (richiede password attuale per conferma)
+// PUT per cambiare email
 app.put("/api/credenziali/email", async (req, res) => {
   const { nuovaEmail, passwordAttuale } = req.body;
   try {
@@ -521,8 +524,7 @@ app.put("/api/credenziali/email", async (req, res) => {
   }
 });
 
-//* ----------------------------------------------------------------------------------------------------
-//* Cambia password (richiede vecchia password + nuova x2)
+// PUT per cambiare password
 app.put("/api/credenziali/password", async (req, res) => {
   const { vecchiaPassword, nuovaPassword, confermaPassword } = req.body;
 
@@ -551,6 +553,128 @@ app.put("/api/credenziali/password", async (req, res) => {
   catch (err) {
     console.error("Errore cambia password:", err);
     res.status(503).json({ errore: "Errore del server" });
+  }
+});
+
+// * ----------------------------------------------------------------------------------------------------
+// * RESET PASSWORD 
+
+// VERIFICA: verifico la validità del token (se esiste, non usato, non scaduto)
+app.get("/api/reset-password/verifica", async (req, res) => {
+  const token = req.query.token as string;
+  if (!token) {
+    res.status(400).json({ errore: "token_non_valido" });
+    return;
+  }
+  try {
+    const risultato = await prisma.$queryRaw<{ scadenza: Date; usato: boolean }[]>`
+      SELECT scadenza, usato FROM "ResetToken" WHERE token = ${token} LIMIT 1
+    `;
+    if (risultato.length === 0) {
+      res.status(400).json({ errore: "token_non_valido" });
+      return;
+    }
+    const rt = risultato[0];
+
+    if (rt.usato) {
+      res.status(400).json({ errore: "token_non_valido" });
+      return;
+    }
+
+
+    if (new Date() > new Date(rt.scadenza)) {
+      res.status(400).json({ errore: "scaduto" });
+      return;
+    }
+
+
+    res.json({ ok: true });
+  }
+  catch (err) {
+    console.error("Errore verifica token:", err);
+    res.status(500).json({ errore: "Errore del server" });
+  }
+});
+
+// RICHIESTA: invio email con il link composto dal token per il reset
+app.post("/api/reset-password/richiedi", async (req, res) => {
+  const { email } = req.body;
+  try {
+    const risultato = await prisma.$queryRaw<{ id: number }[]>`
+      SELECT id FROM "Utente" WHERE email = ${email} LIMIT 1
+    `;
+    if (risultato.length === 0) {
+      // Non rivelo se l'email esiste o meno
+      res.json({ ok: true });
+      return;
+    }
+    const utente = risultato[0];
+    const token = crypto.randomBytes(32).toString("hex");
+    const scadenza = new Date(Date.now() + 15 * 60 * 1000); // 15 minuti
+
+    await prisma.$executeRaw`
+      INSERT INTO "ResetToken" (token, scadenza, usato, utente_id)
+      VALUES (${token}, ${scadenza}, false, ${utente.id})
+    `;
+
+    const link = `${FRONTEND_URL}/reset-password?token=${token}`;
+    await resend.emails.send({
+      from: "onboarding@resend.dev",
+      to: email,
+      subject: "Recupero password — Parrocchia",
+      html: `
+        <p>Hai richiesto il recupero della password.</p>
+        <p>Clicca il link qui sotto per impostare una nuova password. Il link scade tra 15 minuti.</p>
+        <p><a href="${link}">${link}</a></p>
+        <p>Se non hai richiesto tu il recupero, ignora questa mail.</p>
+      `,
+    });
+
+    res.json({ ok: true });
+  }
+  catch (err) {
+    console.error("Errore reset password richiedi:", err);
+    res.status(500).json({ errore: "Errore del server" });
+  }
+});
+
+// CONFERMA: verifico il token e aggiorno la password se tutto è valido
+app.post("/api/reset-password/conferma", async (req, res) => {
+  const { token, nuovaPassword } = req.body;
+  if (!token || !nuovaPassword || nuovaPassword.length < 6) {
+    res.status(400).json({ errore: "Dati non validi" });
+    return;
+  }
+  try {
+    const risultato = await prisma.$queryRaw<{ id: number; scadenza: Date; usato: boolean; utente_id: number }[]>`
+      SELECT id, scadenza, usato, utente_id FROM "ResetToken" WHERE token = ${token} LIMIT 1
+    `;
+
+    if (risultato.length === 0) {
+      res.status(400).json({ errore: "token_non_valido" });
+      return;
+    }
+    const rt = risultato[0];
+
+    if (rt.usato) {
+      res.status(400).json({ errore: "token_non_valido" });
+      return;
+    }
+
+    if (new Date() > new Date(rt.scadenza)) {
+      res.status(400).json({ errore: "scaduto" });
+      return;
+    }
+
+    const nuovoHash = await bcrypt.hash(nuovaPassword.trim(), 10);
+    await prisma.$executeRaw`UPDATE "Utente" SET password_hash = ${nuovoHash} WHERE id = ${rt.utente_id}`;
+    await prisma.$executeRaw`UPDATE "ResetToken" SET usato = true WHERE id = ${rt.id}`;
+
+    res.json({ ok: true });
+  }
+  catch (err) {
+    console.error("Errore reset password conferma:", err);
+    res.status(500).json({ errore: "Errore del server" });
   }
 });
 

@@ -128,8 +128,19 @@ model Logo {
 
 // Utente amministratore (il parroco)
 model Utente {
-  id             Int    @id @default(autoincrement())
-  username       String @unique
+  id             Int          @id @default(autoincrement())
+  username       String       @unique
   password_hash  String
-  email          String @unique
+  email          String       @unique
+  reset_tokens   ResetToken[]
+}
+
+// Token temporanei per il reset password (scadono dopo 15 minuti)
+model ResetToken {
+  id        Int      @id @default(autoincrement())
+  token     String   @unique
+  scadenza  DateTime
+  usato     Boolean  @default(false)
+  utente    Utente   @relation(fields: [utente_id], references: [id], onDelete: Cascade)
+  utente_id Int
 }
