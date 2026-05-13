@@ -16,15 +16,22 @@ function ordinaGiorni(orari: OrarioApertura[]): OrarioApertura[] {
 //* ----------------------------------------------------------------------------------------------------
 //* Componente Footer
 function Footer() {
+  // State per info chiesa, orari di apertura e gestione area personale admin
   const { isAdmin, onApriAdmin, logoDiocesi } = useAdmin()
   const [info, setInfo] = useState<InfoChiesa | null>(null)
   const [orari, setOrari] = useState<OrarioApertura[]>([])
   const [mostraAreaPersonale, setMostraAreaPersonale] = useState(false)
 
+  // UseEffect per fetchare le info della chiesa e gli orari di apertura all'avvio del componente
   useEffect(() => {
     fetchInfoChiesa().then(setInfo)
     fetchOrariApertura().then(o => setOrari(ordinaGiorni(o)))
   }, [])
+
+  // UseEffect per aggiornare il titolo della pagina in base al nome della chiesa
+  useEffect(() => {
+    document.title = info?.nome ?? 'Parrocchia'
+  }, [info])
 
   //* ----------------------------------------------------------------------------------------------------
   //* Render

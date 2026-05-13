@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { fetchAdminInfo, cambiaUsername, cambiaEmail, cambiaPassword, modificaInfoChiesa, modificaOrariApertura, uploadLogo } from '../api'
+import { fetchAdminInfo, cambiaUsername, cambiaEmail, cambiaPassword, modificaInfoChiesa, modificaOrariApertura, uploadLogo, eliminaLogo } from '../api'
 import type { InfoChiesa, OrarioApertura } from '../api'
 import { useAdmin } from '../AdminContext'
 import CampoPassword from './CampoPassword'
@@ -23,7 +23,7 @@ interface Props {
 //* ----------------------------------------------------------------------------------------------------
 //* Componente AreaPersonale
 function AreaPersonale({ info, orari, setInfo, setOrari, onChiudi }: Props) {
-  const { onLogout, logoChiesa, logoDiocesi, setLogoChiesa, setLogoDiocesi } = useAdmin()
+  const { onLogout, logoChiesa, logoDiocesi, logoFavicon, setLogoChiesa, setLogoDiocesi, setLogoFavicon } = useAdmin()
 
   type Vista = 'principale' | 'username' | 'email' | 'password' | 'chiesa' | 'orari' | 'loghi'
   const [vista, setVista] = useState<Vista>('principale')
@@ -47,10 +47,13 @@ function AreaPersonale({ info, orari, setInfo, setOrari, onChiudi }: Props) {
   const logoVuoto: StatoFormLogo = { file: null, nome: '', dimensione: null, dimensione_nome: null, errore: '', successo: false, caricamento: false }
   const [formLogoChiesa, setFormLogoChiesa] = useState<StatoFormLogo>(logoVuoto)
   const [formLogoDiocesi, setFormLogoDiocesi] = useState<StatoFormLogo>(logoVuoto)
+  const [formLogoFavicon, setFormLogoFavicon] = useState<StatoFormLogo>(logoVuoto)
   const [mostraModificaChiesa, setMostraModificaChiesa] = useState(false)
   const [mostraModificaDiocesi, setMostraModificaDiocesi] = useState(false)
+  const [mostraModificaFavicon, setMostraModificaFavicon] = useState(false)
   const [previewChiesa, setPreviewChiesa] = useState<string | null>(null)
   const [previewDiocesi, setPreviewDiocesi] = useState<string | null>(null)
+  const [previewFavicon, setPreviewFavicon] = useState<string | null>(null)
 
   // State per il form modifica orari apertura
   const [formOrari, setFormOrari] = useState<OrarioApertura[]>([])
@@ -69,6 +72,7 @@ function AreaPersonale({ info, orari, setInfo, setOrari, onChiudi }: Props) {
   const [successoChiesa, setSuccessoChiesa] = useState(false)
   const [caricamentoChiesa, setCaricamentoChiesa] = useState(false)
 
+  // UseEffect per fetchare le info dell'admin all'apertura dell'area personale
   useEffect(() => {
     fetchAdminInfo().then(dati => {
       setAdminUsername(dati.username)
@@ -78,6 +82,7 @@ function AreaPersonale({ info, orari, setInfo, setOrari, onChiudi }: Props) {
 
   //* ----------------------------------------------------------------------------------------------------
   //* Funzioni
+  // Funzione per aprire una vista specifica dell'area personale, resettando i form e gli stati associati
   function apriVista(v: Vista) {
     setFormPassword('')
     setFormCampo('')
@@ -88,10 +93,13 @@ function AreaPersonale({ info, orari, setInfo, setOrari, onChiudi }: Props) {
     if (v === 'loghi') {
       setFormLogoChiesa({ file: null, nome: logoChiesa?.nome ?? '', dimensione: logoChiesa?.dimensione ?? null, dimensione_nome: logoChiesa?.dimensione_nome ?? null, errore: '', successo: false, caricamento: false })
       setFormLogoDiocesi({ file: null, nome: logoDiocesi?.nome ?? '', dimensione: logoDiocesi?.dimensione ?? null, dimensione_nome: logoDiocesi?.dimensione_nome ?? null, errore: '', successo: false, caricamento: false })
+      setFormLogoFavicon({ ...logoVuoto })
       setMostraModificaChiesa(false)
       setMostraModificaDiocesi(false)
+      setMostraModificaFavicon(false)
       setPreviewChiesa(null)
       setPreviewDiocesi(null)
+      setPreviewFavicon(null)
     }
     if (v === 'orari') {
       setFormOrari(ordinaGiorni(orari).map(o => ({ ...o })))
@@ -111,6 +119,7 @@ function AreaPersonale({ info, orari, setInfo, setOrari, onChiudi }: Props) {
     setVista(v)
   }
 
+  // Funzione per gestire il logout, chiudendo l'area personale e mostrando la conferma logout 
   async function salvaOrari() {
     setCaricamentoOrari(true)
     setErroreOrari('')
@@ -125,20 +134,35 @@ function AreaPersonale({ info, orari, setInfo, setOrari, onChiudi }: Props) {
     }
   }
 
-  async function salvaLogo(tipo: 'chiesa' | 'diocesi') {
-    const form = tipo === 'chiesa' ? formLogoChiesa : formLogoDiocesi
-    const setForm = tipo === 'chiesa' ? setFormLogoChiesa : setFormLogoDiocesi
+  // Funzione per salvare un logo (chiesa, diocesi o favicon) a seconda del tipo, gestendo i form e gli stati associati
+  async function salvaLogo(tipo: 'chiesa' | 'diocesi' | 'favicon') {
+    const form = tipo === 'chiesa' ? formLogoChiesa : tipo === 'diocesi' ? formLogoDiocesi : formLogoFavicon
+    const setForm = tipo === 'chiesa' ? setFormLogoChiesa : tipo === 'diocesi' ? setFormLogoDiocesi : setFormLogoFavicon
     setForm(p => ({ ...p, caricamento: true, errore: '' }))
     try {
       const aggiornato = await uploadLogo(tipo, form.file, form.nome, form.dimensione, form.dimensione_nome)
       if (tipo === 'chiesa') { setLogoChiesa(aggiornato); setMostraModificaChiesa(false) }
-      else { setLogoDiocesi(aggiornato); setMostraModificaDiocesi(false) }
+      else if (tipo === 'diocesi') { setLogoDiocesi(aggiornato); setMostraModificaDiocesi(false) }
+      else { setLogoFavicon(aggiornato); setMostraModificaFavicon(false) }
       setForm(p => ({ ...p, successo: false, caricamento: false }))
     } catch {
       setForm(p => ({ ...p, errore: 'Errore di connessione, riprova.', caricamento: false }))
     }
   }
 
+  // Funzione per rimuovere un logo (chiesa, diocesi o favicon) a seconda del tipo, gestendo i form e gli stati associati
+  async function rimuoviLogo(tipo: 'chiesa' | 'diocesi' | 'favicon') {
+    try {
+      await eliminaLogo(tipo)
+      if (tipo === 'chiesa') setLogoChiesa(null)
+      else if (tipo === 'diocesi') setLogoDiocesi(null)
+      else setLogoFavicon(null)
+    } catch {
+      // errore silenzioso — poco probabile, il file potrebbe già non esserci
+    }
+  }
+
+  // Funzione per salvare le modifiche alle informazioni della chiesa, gestendo il form e gli stati associati
   async function salvaChiesa() {
     if (!info) return
     setCaricamentoChiesa(true)
@@ -161,6 +185,7 @@ function AreaPersonale({ info, orari, setInfo, setOrari, onChiudi }: Props) {
     }
   }
 
+  // Funzione per salvare le modifiche a username/email/password a seconda della vista, gestendo i form e gli stati associati
   async function salva() {
     setErrore('')
     setCaricamento(true)
@@ -385,11 +410,14 @@ function AreaPersonale({ info, orari, setInfo, setOrari, onChiudi }: Props) {
                 <p className="loghi-sezione-titolo">Logo chiesa</p>
                 {!mostraModificaChiesa && (
                   <>
-                    <div className="logo-preview-area">
+                    <div className="logo-preview-area" style={{ position: 'relative' }}>
                       {logoChiesa?.percorso
                         ? <img src={logoChiesa.percorso} alt="Logo chiesa" style={logoChiesa.dimensione ? { width: logoChiesa.dimensione + 'px', maxWidth: 'none', maxHeight: 'none' } : undefined} className="logo-preview-img" />
                         : <span className="logo-preview-vuoto">Nessun logo</span>}
                       {logoChiesa?.nome && <span className="logo-preview-nome" style={logoChiesa.dimensione_nome ? { fontSize: logoChiesa.dimensione_nome + 'px' } : undefined}>{logoChiesa.nome}</span>}
+                      {logoChiesa && (
+                        <button className="logo-elimina-btn" title="Rimuovi logo" onClick={() => rimuoviLogo('chiesa')}>✕</button>
+                      )}
                     </div>
                     <button className="modal-btn-accedi" style={{ width: '100%' }} onClick={() => setMostraModificaChiesa(true)}>Modifica</button>
                   </>
@@ -440,11 +468,14 @@ function AreaPersonale({ info, orari, setInfo, setOrari, onChiudi }: Props) {
                 <p className="loghi-sezione-titolo">Logo diocesi</p>
                 {!mostraModificaDiocesi && (
                   <>
-                    <div className="logo-preview-area">
+                    <div className="logo-preview-area" style={{ position: 'relative' }}>
                       {logoDiocesi?.percorso
                         ? <img src={logoDiocesi.percorso} alt="Logo diocesi" style={logoDiocesi.dimensione ? { width: logoDiocesi.dimensione + 'px', maxWidth: 'none', maxHeight: 'none' } : undefined} className="logo-preview-img" />
                         : <span className="logo-preview-vuoto">Nessun logo</span>}
                       {logoDiocesi?.nome && <span className="logo-preview-nome" style={logoDiocesi.dimensione_nome ? { fontSize: logoDiocesi.dimensione_nome + 'px' } : undefined}>{logoDiocesi.nome}</span>}
+                      {logoDiocesi && (
+                        <button className="logo-elimina-btn" title="Rimuovi logo" onClick={() => rimuoviLogo('diocesi')}>✕</button>
+                      )}
                     </div>
                     <button className="modal-btn-accedi" style={{ width: '100%' }} onClick={() => setMostraModificaDiocesi(true)}>Modifica</button>
                   </>
@@ -483,6 +514,50 @@ function AreaPersonale({ info, orari, setInfo, setOrari, onChiudi }: Props) {
                     <div className="modal-bottoni">
                       <button className="modal-btn-annulla" onClick={() => { setMostraModificaDiocesi(false); setPreviewDiocesi(null) }}>Annulla</button>
                       <button className="modal-btn-accedi" onClick={() => salvaLogo('diocesi')} disabled={formLogoDiocesi.caricamento}>{formLogoDiocesi.caricamento ? 'Salvataggio…' : 'Salva'}</button>
+                    </div>
+                  </>
+                )}
+              </div>
+
+              <hr className="area-personale-separatore" />
+
+              {/* Favicon */}
+              <div className="loghi-sezione">
+                <p className="loghi-sezione-titolo">Favicon (icona browser)</p>
+                {!mostraModificaFavicon && (
+                  <>
+                    <div className="logo-preview-area" style={{ position: 'relative' }}>
+                      {logoFavicon?.percorso
+                        ? <img src={logoFavicon.percorso} alt="Favicon" className="logo-preview-img" style={{ maxWidth: '48px', maxHeight: '48px' }} />
+                        : <span className="logo-preview-vuoto">Usa logo chiesa come fallback</span>}
+                      {logoFavicon && (
+                        <button className="logo-elimina-btn" title="Rimuovi favicon" onClick={() => rimuoviLogo('favicon')}>✕</button>
+                      )}
+                    </div>
+                    <button className="modal-btn-accedi" style={{ width: '100%' }} onClick={() => setMostraModificaFavicon(true)}>Modifica</button>
+                  </>
+                )}
+                {mostraModificaFavicon && (
+                  <>
+                    <div className="logo-edit-area">
+                      <label className="logo-edit-immagine" title="Clicca per cambiare la favicon">
+                        {previewFavicon || logoFavicon?.percorso
+                          ? <img src={previewFavicon ?? logoFavicon!.percorso} alt="Favicon" style={{ maxWidth: '48px', maxHeight: '48px' }} />
+                          : <span className="logo-edit-immagine-vuoto">Clicca per<br />aggiungere</span>}
+                        <input type="file" accept=".png,.jpg,.jpeg,.svg,.ico,image/svg+xml,image/x-icon" style={{ display: 'none' }}
+                          onChange={e => {
+                            const f = e.target.files?.[0] ?? null
+                            setFormLogoFavicon(p => ({ ...p, file: f }))
+                            if (f) { if (previewFavicon) URL.revokeObjectURL(previewFavicon); setPreviewFavicon(URL.createObjectURL(f)) }
+                          }}
+                        />
+                      </label>
+                    </div>
+                    <p className="area-personale-suggerimento">Se lasci vuoto, viene usato il logo della chiesa. Formati consigliati: PNG, SVG, ICO.</p>
+                    {formLogoFavicon.errore && <p className="modal-errore">{formLogoFavicon.errore}</p>}
+                    <div className="modal-bottoni">
+                      <button className="modal-btn-annulla" onClick={() => { setMostraModificaFavicon(false); setPreviewFavicon(null) }}>Annulla</button>
+                      <button className="modal-btn-accedi" onClick={() => salvaLogo('favicon')} disabled={formLogoFavicon.caricamento}>{formLogoFavicon.caricamento ? 'Salvataggio…' : 'Salva'}</button>
                     </div>
                   </>
                 )}

@@ -64,12 +64,13 @@ app.get("/api/orari-apertura", async (req, res) => {
   res.json(orari);
 });
 
-// GET loghi (chiesa e diocesi)
+// GET loghi (chiesa, diocesi e favicon)
 app.get("/api/loghi", async (_req, res) => {
   const loghi = await prisma.logo.findMany();
   res.json({
     chiesa: loghi.find((l) => l.tipo === "chiesa") ?? null,
     diocesi: loghi.find((l) => l.tipo === "diocesi") ?? null,
+    favicon: loghi.find((l) => l.tipo === "favicon") ?? null,
   });
 });
 
@@ -303,11 +304,11 @@ app.post("/api/upload", upload.single("immagine"), (req, res) => {
   res.json({ path: `/img/${req.file.filename}` });
 });
 
-// POST logo (crea o aggiorna per tipo: chiesa | diocesi)
+// POST logo (crea o aggiorna per tipo: chiesa | diocesi | favicon)
 app.post("/api/loghi/:tipo", upload.single("file"), async (req, res) => {
   const tipo = req.params.tipo as string;
 
-  if (!["chiesa", "diocesi"].includes(tipo)) {
+  if (!["chiesa", "diocesi", "favicon"].includes(tipo)) {
     res.status(400).json({ errore: "Tipo non valido" });
     return;
   }
@@ -361,6 +362,25 @@ app.delete("/api/opere/:id", async (req, res) => {
   await prisma.opera.delete({ where: { id } })
   res.json({ ok: true })
 })
+
+// DELETE logo (elimina dal DB e dal disco)
+app.delete("/api/loghi/:tipo", async (req, res) => {
+  const tipo = req.params.tipo;
+  if (!["chiesa", "diocesi", "favicon"].includes(tipo)) {
+    res.status(400).json({ errore: "Tipo non valido" });
+    return;
+  }
+  try {
+    const esistente = await prisma.logo.findUnique({ where: { tipo } });
+    if (!esistente) { res.json({ ok: true }); return; }
+    cancellaFile(esistente.percorso);
+    await prisma.logo.delete({ where: { tipo } });
+    res.json({ ok: true });
+  } catch (err) {
+    console.error("Errore eliminazione logo:", err);
+    res.status(500).json({ errore: "Errore del server" });
+  }
+});
 
 // * ----------------------------------------------------------------------------------------------------
 // * CRUD card orario e righe che la compongono

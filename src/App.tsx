@@ -53,10 +53,9 @@ function App() {
   const [isEditMode, setIsEditMode] = useState(false)
   const [logoChiesa, setLogoChiesa] = useState<Logo | null>(null)
   const [logoDiocesi, setLogoDiocesi] = useState<Logo | null>(null)
+  const [logoFavicon, setLogoFavicon] = useState<Logo | null>(null)
 
-  useEffect(() => {
-    fetchLoghi().then(l => { setLogoChiesa(l.chiesa); setLogoDiocesi(l.diocesi) })
-  }, [])
+  // State per gestione modal login e recupero password
   const [mostraLogin, setMostraLogin] = useState(false)
   const [loginUtente, setLoginUtente] = useState('')
   const [loginPassword, setLoginPassword] = useState('')
@@ -65,6 +64,36 @@ function App() {
   const [resetEmail, setResetEmail] = useState('')
   const [resetCaricamento, setResetCaricamento] = useState(false)
 
+  // Stato navigazione per la barra di caricamento
+  const navigation = useNavigation()
+
+  // UseEffect per i loghi (fetchati all'avvio dell'app)
+  useEffect(() => {
+    fetchLoghi().then(l => { setLogoChiesa(l.chiesa); setLogoDiocesi(l.diocesi); setLogoFavicon(l.favicon) })
+  }, [])
+
+  // Costante per definire la favicon di default
+  const FAVICON_DEFAULT = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect x="42" y="8" width="16" height="84" rx="3" fill="%237a5a5a"/><rect x="13" y="28" width="74" height="16" rx="3" fill="%237a5a5a"/></svg>')}`
+
+  // UseEffect per aggiornare la favicon dinamicamente in base al logo (favicon > chiesa > default)
+  useEffect(() => {
+    const link = document.querySelector<HTMLLinkElement>('link[rel="icon"]') ?? document.createElement('link')
+    link.rel = 'icon'
+
+    if (logoFavicon?.percorso)
+      link.href = logoFavicon.percorso
+    else if (logoChiesa?.percorso)
+      link.href = logoChiesa.percorso
+    else
+      link.href = FAVICON_DEFAULT
+
+    if (!document.head.contains(link))
+      document.head.appendChild(link)
+  }, [logoFavicon, logoChiesa])
+
+  //* ------------------------------------------------------------------------------------------------
+  //* Funzioni
+  // Funzione per chiudere la modal di login/reset e resettare tutti i campi e stati associati
   function chiudiModal() {
     setMostraLogin(false)
     setLoginErrore(null)
@@ -74,15 +103,13 @@ function App() {
     setResetEmail('')
   }
 
+  // Funzione per gestire la richiesta di reset password
   async function handleRichiestaReset() {
     setResetCaricamento(true)
     await richiestaResetPassword(resetEmail.trim())
     setResetCaricamento(false)
     setVistaModal('reset_inviato')
   }
-
-  // Stato navigazione per la barra di caricamento
-  const navigation = useNavigation()
 
   // Fetch api per il login come admin
   async function handleLogin() {
@@ -109,7 +136,7 @@ function App() {
   //* ------------------------------------------------------------------------------------------------
   //* Render (passando come props del context le funzioni e stati per la gestione admin)
   return (
-    <AdminContext.Provider value={{ isAdmin, onApriAdmin: () => setMostraLogin(true), onLogout: handleLogout, isEditMode, setIsEditMode, logoChiesa, logoDiocesi, setLogoChiesa, setLogoDiocesi }}>
+    <AdminContext.Provider value={{ isAdmin, onApriAdmin: () => setMostraLogin(true), onLogout: handleLogout, isEditMode, setIsEditMode, logoChiesa, logoDiocesi, logoFavicon, setLogoChiesa, setLogoDiocesi, setLogoFavicon }}>
 
       {/* Barra di caricamento durante la navigazione (visibile mentre il loader gira) */}
       {navigation.state === 'loading' && <div className="pagina-caricamento-bar" />}

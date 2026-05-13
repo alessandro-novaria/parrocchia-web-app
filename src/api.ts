@@ -163,7 +163,7 @@ export async function fetchPaginaAttivita(): Promise<PaginaAttivita | null> {
 }
 
 // Fetch loghi (chiesa e diocesi)
-export async function fetchLoghi(): Promise<{ chiesa: Logo | null; diocesi: Logo | null }> {
+export async function fetchLoghi(): Promise<{ chiesa: Logo | null; diocesi: Logo | null; favicon: Logo | null }> {
   const res = await fetch(`${BASE}/api/loghi`)
   return res.json()
 }
@@ -286,7 +286,7 @@ export async function creaAttivita(dati: Omit<AttivitaInput, 'ordine'>): Promise
 }
 
 // Carica un nuovo logo
-export async function uploadLogo(tipo: 'chiesa' | 'diocesi', file: File | null, nome: string, dimensione: number | null, dimensione_nome: number | null): Promise<Logo> {
+export async function uploadLogo(tipo: 'chiesa' | 'diocesi' | 'favicon', file: File | null, nome: string, dimensione: number | null, dimensione_nome: number | null): Promise<Logo> {
   const fd = new FormData()
 
   if (file) fd.append('file', file)
@@ -312,6 +312,11 @@ export async function eliminaOpera(id: number): Promise<void> {
 // Elimina un'attività per id
 export async function eliminaAttivita(id: number): Promise<void> {
   await fetch(`${BASE}/api/attivita/${id}`, { method: 'DELETE' })
+}
+
+// Elimina un logo (chiesa, diocesi o favicon)
+export async function eliminaLogo(tipo: 'chiesa' | 'diocesi' | 'favicon'): Promise<void> {
+  await fetch(`${BASE}/api/loghi/${tipo}`, { method: 'DELETE' })
 }
 
 //* ----------------------------------------------------------------------------------------------------

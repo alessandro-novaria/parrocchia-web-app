@@ -10,8 +10,10 @@ interface AdminCtx {
   setIsEditMode: (v: boolean) => void
   logoChiesa: Logo | null
   logoDiocesi: Logo | null
-  setLogoChiesa: (logo: Logo) => void
-  setLogoDiocesi: (logo: Logo) => void
+  logoFavicon: Logo | null
+  setLogoChiesa: (logo: Logo | null) => void
+  setLogoDiocesi: (logo: Logo | null) => void
+  setLogoFavicon: (logo: Logo | null) => void
 }
 
 // Creo un context di tipo AdminCtx con valori di default
@@ -23,8 +25,10 @@ export const AdminContext = createContext<AdminCtx>({
   setIsEditMode: () => { },
   logoChiesa: null,
   logoDiocesi: null,
+  logoFavicon: null,
   setLogoChiesa: () => { },
   setLogoDiocesi: () => { },
+  setLogoFavicon: () => { },
 })
 
 // Hook/alias per usare AdminContext nei componenti
