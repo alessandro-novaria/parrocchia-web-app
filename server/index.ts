@@ -231,11 +231,11 @@ app.put("/api/attivita/:id", async (req, res) => {
 // PUT info chiesa (footer)
 app.put("/api/info-chiesa/:id", async (req, res) => {
   const id = Number(req.params.id);
-  const { nome, indirizzo, telefono, anno_inaugurazione, stile, provincia } = req.body;
+  const { nome, indirizzo, telefono, anno_inaugurazione, stile, provincia, latitudine, longitudine } = req.body;
   try {
     const aggiornata = await prisma.infoChiesa.update({
       where: { id },
-      data: { nome, indirizzo, telefono, anno_inaugurazione, stile, provincia },
+      data: { nome, indirizzo, telefono, anno_inaugurazione, stile, provincia, latitudine, longitudine },
     });
     res.json(aggiornata);
   } catch (err) {

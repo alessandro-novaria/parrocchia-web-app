@@ -79,6 +79,8 @@ export interface InfoChiesa {
   anno_inaugurazione: string
   stile: string
   provincia: string
+  latitudine: number | null
+  longitudine: number | null
 }
 
 // Per gli orari di apertura nel footer
@@ -250,7 +252,36 @@ export async function modificaInfoChiesa(id: number, dati: Omit<InfoChiesa, 'id'
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(dati),
   })
+  if (!res.ok) throw new Error('Errore server')
   return res.json()
+}
+
+// Salva solo le coordinate della chiesa (lat/lon) senza toccare gli altri campi
+export async function aggiornaPosizione(id: number, latitudine: number, longitudine: number): Promise<InfoChiesa> {
+  const attuale = await fetchInfoChiesa()
+  if (!attuale) throw new Error('InfoChiesa non trovata')
+  return modificaInfoChiesa(id, { ...attuale, latitudine, longitudine })
+}
+
+// Cerca coordinate tramite Nominatim (OpenStreetMap) — nessuna API key richiesta
+export interface RisultatoCerca { lat: number; lon: number; nome: string }
+export async function cercaCoordinate(indirizzo: string): Promise<RisultatoCerca[]> {
+  const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(indirizzo)}&format=json&limit=5&addressdetails=1`
+  const res = await fetch(url, { headers: { 'Accept-Language': 'it', 'User-Agent': 'ChurchWebApp/1.0' } })
+  const dati = await res.json()
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return dati.map((r: any) => {
+    const a = r.address ?? {}
+    const via = a.road ? (a.house_number ? `${a.road} ${a.house_number}` : a.road) : null
+    const comune = a.city || a.town || a.village || a.municipality || null
+    const provincia = a.state_district || a.county || null
+    const nome = [via, comune, provincia].filter(Boolean).join(', ') || r.display_name
+    return {
+      lat: parseFloat(r.lat),
+      lon: parseFloat(r.lon),
+      nome,
+    }
+  })
 }
 
 // Modifica orari di apertura nel footer

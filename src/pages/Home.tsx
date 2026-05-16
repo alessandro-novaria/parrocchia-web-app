@@ -4,8 +4,9 @@ import '../style/Home.css'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import EditorRichText from '../components/EditorRichText'
+import MappaLeaflet from '../components/MappaLeaflet'
 import { modificaHero, modificaCardOrario, eliminaCardOrario, creaCardOrario, modificaRigaOrario, eliminaRigaOrario, creaRigaOrario } from '../api'
-import type { Hero, CardOrario } from '../api'
+import type { Hero, CardOrario, InfoChiesa } from '../api'
 import { useAdmin } from '../AdminContext'
 
 // URL base per le chiamate aPI
@@ -20,7 +21,7 @@ function Home() {
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   // Dati iniziali dal loader (già disponibili al primo render, nessun flash)
-  const { hero: heroIniziale, orari: orariIniziali } = useLoaderData() as { hero: Hero; orari: CardOrario[] }
+  const { hero: heroIniziale, orari: orariIniziali, infoChiesa } = useLoaderData() as { hero: Hero; orari: CardOrario[]; infoChiesa: InfoChiesa | null }
 
   // State per hero e orari (inizializzati dal loader, aggiornabili dopo le modifiche)
   const [hero, setHero] = useState<Hero>(heroIniziale)
@@ -354,20 +355,23 @@ function Home() {
         {/* Colonna mappa */}
         <div className="home-mappa">
           <h2 className="home-sezione-titolo">Dove siamo</h2>
-          <iframe
-            className="home-mappa-iframe"
-            src="https://www.openstreetmap.org/export/embed.html?bbox=7.845,43.843,7.862,43.851&layer=mapnik&marker=43.847,7.853"
-            title="Posizione della chiesa"
-            allowFullScreen
-          />
-          <a
-            className="home-mappa-link"
-            href="https://www.openstreetmap.org/?mlat=43.847&mlon=7.853#map=16/43.847/7.853"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Apri in OpenStreetMap ↗
-          </a>
+          {infoChiesa?.latitudine && infoChiesa?.longitudine ? (
+            <>
+              <MappaLeaflet lat={infoChiesa.latitudine} lon={infoChiesa.longitudine} />
+              <a
+                className="home-mappa-link"
+                href={`https://www.google.com/maps?q=${infoChiesa.latitudine},${infoChiesa.longitudine}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Apri in Google Maps ↗
+              </a>
+            </>
+          ) : (
+            <p style={{ color: '#9a8a7a', fontSize: '0.9rem', textAlign: 'center', padding: '2rem 0' }}>
+              Posizione non configurata
+            </p>
+          )}
         </div>
 
       </div>

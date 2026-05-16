@@ -10,7 +10,7 @@ import PaginaAttivita from './pages/PaginaAttivita'
 import PaginaFormAttivita from './pages/PaginaFormAttivita'
 import Opere from './pages/Opere'
 import PaginaFormOpera from './pages/PaginaFormOpera'
-import { fetchHero, fetchOrari, fetchOpere, fetchPaginaChiesa, fetchAttivita, fetchPaginaAttivita, fetchOpera, fetchAttivitaSingola } from './api'
+import { fetchHero, fetchOrari, fetchOpere, fetchPaginaChiesa, fetchAttivita, fetchPaginaAttivita, fetchOpera, fetchAttivitaSingola, fetchInfoChiesa } from './api'
 import ResetPassword from './pages/ResetPassword'
 
 /* Router con fetch dei dati per ogni route. In questo modo prima di caricare una componente
@@ -31,8 +31,8 @@ const router = createBrowserRouter([
         path: '/',
         element: <Home />,
         loader: async () => {
-          const [hero, orari] = await Promise.all([fetchHero(), fetchOrari()])
-          return { hero, orari }
+          const [hero, orari, infoChiesa] = await Promise.all([fetchHero(), fetchOrari(), fetchInfoChiesa()])
+          return { hero, orari, infoChiesa }
         },
       },
       {

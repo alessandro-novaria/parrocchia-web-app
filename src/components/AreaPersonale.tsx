@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react'
-import { fetchAdminInfo, cambiaUsername, cambiaEmail, cambiaPassword, modificaInfoChiesa, modificaOrariApertura, uploadLogo, eliminaLogo } from '../api'
-import type { InfoChiesa, OrarioApertura } from '../api'
+import { useRevalidator } from 'react-router-dom'
+import { fetchAdminInfo, cambiaUsername, cambiaEmail, cambiaPassword, modificaInfoChiesa, modificaOrariApertura, uploadLogo, eliminaLogo, cercaCoordinate } from '../api'
+import type { InfoChiesa, OrarioApertura, RisultatoCerca } from '../api'
 import { useAdmin } from '../AdminContext'
 import CampoPassword from './CampoPassword'
+import MappaLeaflet from './MappaLeaflet'
 
 const ORDINE_GIORNI: Record<string, number> = {
   'Lunedì': 0, 'Martedì': 1, 'Mercoledì': 2, 'Giovedì': 3,
@@ -24,6 +26,7 @@ interface Props {
 //* Componente AreaPersonale
 function AreaPersonale({ info, orari, setInfo, setOrari, onChiudi }: Props) {
   const { onLogout, logoChiesa, logoDiocesi, logoFavicon, setLogoChiesa, setLogoDiocesi, setLogoFavicon } = useAdmin()
+  const revalidator = useRevalidator()
 
   type Vista = 'principale' | 'username' | 'email' | 'password' | 'chiesa' | 'orari' | 'loghi'
   const [vista, setVista] = useState<Vista>('principale')
@@ -61,7 +64,7 @@ function AreaPersonale({ info, orari, setInfo, setOrari, onChiudi }: Props) {
   const [successoOrari, setSuccessoOrari] = useState(false)
   const [caricamentoOrari, setCaricamentoOrari] = useState(false)
 
-  // State per il form modifica info chiesa
+  // State per il form modifica info chiesa (campi testo)
   const [formNome, setFormNome] = useState('')
   const [formIndirizzo, setFormIndirizzo] = useState('')
   const [formTelefono, setFormTelefono] = useState('')
@@ -71,6 +74,16 @@ function AreaPersonale({ info, orari, setInfo, setOrari, onChiudi }: Props) {
   const [erroreChiesa, setErroreChiesa] = useState('')
   const [successoChiesa, setSuccessoChiesa] = useState(false)
   const [caricamentoChiesa, setCaricamentoChiesa] = useState(false)
+
+  // State per la sezione posizione mappa (separata)
+  const [cercaPosizioneQuery, setCercaPosizioneQuery] = useState('')
+  const [risultatiCerca, setRisultatiCerca] = useState<RisultatoCerca[]>([])
+  const [errorePosizione, setErrorePosizione] = useState('')
+  const [caricamentoCerca, setCaricamentoCerca] = useState(false)
+  const [latManuale, setLatManuale] = useState('')
+  const [lonManuale, setLonManuale] = useState('')
+  const [caricamentoPosizione, setCaricamentoPosizione] = useState(false)
+  const [successoPosizione, setSuccessoPosizione] = useState(false)
 
   // UseEffect per fetchare le info dell'admin all'apertura dell'area personale
   useEffect(() => {
@@ -115,6 +128,12 @@ function AreaPersonale({ info, orari, setInfo, setOrari, onChiudi }: Props) {
       setFormProvincia(info.provincia)
       setErroreChiesa('')
       setSuccessoChiesa(false)
+      setCercaPosizioneQuery('')
+      setRisultatiCerca([])
+      setErrorePosizione('')
+      setLatManuale(info.latitudine?.toString() ?? '')
+      setLonManuale(info.longitudine?.toString() ?? '')
+      setSuccessoPosizione(false)
     }
     setVista(v)
   }
@@ -127,9 +146,11 @@ function AreaPersonale({ info, orari, setInfo, setOrari, onChiudi }: Props) {
       const aggiornati = await modificaOrariApertura(formOrari.map(({ id, ore }) => ({ id, ore })))
       setOrari(ordinaGiorni(aggiornati))
       setSuccessoOrari(true)
-    } catch {
+    }
+    catch {
       setErroreOrari('Errore di connessione, riprova.')
-    } finally {
+    }
+    finally {
       setCaricamentoOrari(false)
     }
   }
@@ -141,11 +162,21 @@ function AreaPersonale({ info, orari, setInfo, setOrari, onChiudi }: Props) {
     setForm(p => ({ ...p, caricamento: true, errore: '' }))
     try {
       const aggiornato = await uploadLogo(tipo, form.file, form.nome, form.dimensione, form.dimensione_nome)
-      if (tipo === 'chiesa') { setLogoChiesa(aggiornato); setMostraModificaChiesa(false) }
-      else if (tipo === 'diocesi') { setLogoDiocesi(aggiornato); setMostraModificaDiocesi(false) }
-      else { setLogoFavicon(aggiornato); setMostraModificaFavicon(false) }
+      if (tipo === 'chiesa') {
+        setLogoChiesa(aggiornato);
+        setMostraModificaChiesa(false)
+      }
+      else if (tipo === 'diocesi') {
+        setLogoDiocesi(aggiornato);
+        setMostraModificaDiocesi(false)
+      }
+      else {
+        setLogoFavicon(aggiornato);
+        setMostraModificaFavicon(false)
+      }
       setForm(p => ({ ...p, successo: false, caricamento: false }))
-    } catch {
+    }
+    catch {
       setForm(p => ({ ...p, errore: 'Errore di connessione, riprova.', caricamento: false }))
     }
   }
@@ -157,12 +188,13 @@ function AreaPersonale({ info, orari, setInfo, setOrari, onChiudi }: Props) {
       if (tipo === 'chiesa') setLogoChiesa(null)
       else if (tipo === 'diocesi') setLogoDiocesi(null)
       else setLogoFavicon(null)
-    } catch {
+    }
+    catch {
       // errore silenzioso — poco probabile, il file potrebbe già non esserci
     }
   }
 
-  // Funzione per salvare le modifiche alle informazioni della chiesa, gestendo il form e gli stati associati
+  // Salva i campi testo della chiesa (indirizzo, telefono ecc.) preservando le coordinate esistenti
   async function salvaChiesa() {
     if (!info) return
     setCaricamentoChiesa(true)
@@ -175,13 +207,67 @@ function AreaPersonale({ info, orari, setInfo, setOrari, onChiudi }: Props) {
         anno_inaugurazione: formAnno.trim(),
         stile: formStile.trim(),
         provincia: formProvincia.trim(),
+        latitudine: info.latitudine,
+        longitudine: info.longitudine,
       })
       setInfo(aggiornata)
       setSuccessoChiesa(true)
-    } catch {
+    }
+    catch {
       setErroreChiesa('Errore di connessione, riprova.')
-    } finally {
+    }
+    finally {
       setCaricamentoChiesa(false)
+    }
+  }
+
+  // Cerca coordinate tramite Nominatim usando il campo di ricerca della sezione mappa
+  async function handleCercaPosizione() {
+    if (!cercaPosizioneQuery.trim()) return
+    setCaricamentoCerca(true)
+    setErrorePosizione('')
+    setRisultatiCerca([])
+    try {
+      const risultati = await cercaCoordinate(cercaPosizioneQuery.trim())
+      if (risultati.length === 0) setErrorePosizione('Nessun risultato trovato. Prova con un nome diverso o inserisci le coordinate manualmente.')
+      else setRisultatiCerca(risultati)
+    }
+    catch {
+      setErrorePosizione('Errore di connessione, riprova.')
+    }
+    finally {
+      setCaricamentoCerca(false)
+    }
+  }
+
+  // Salva la posizione sulla mappa (lat/lon) preservando i campi testo esistenti
+  async function salvaPosizione() {
+    if (!info) return
+    const lat = parseFloat(latManuale)
+    const lon = parseFloat(lonManuale)
+    if (isNaN(lat) || isNaN(lon)) { setErrorePosizione('Coordinate non valide.'); return }
+    setCaricamentoPosizione(true)
+    setErrorePosizione('')
+    try {
+      const aggiornata = await modificaInfoChiesa(info.id, {
+        nome: info.nome,
+        indirizzo: info.indirizzo,
+        telefono: info.telefono,
+        anno_inaugurazione: info.anno_inaugurazione,
+        stile: info.stile,
+        provincia: info.provincia,
+        latitudine: lat,
+        longitudine: lon,
+      })
+      setInfo(aggiornata)
+      setSuccessoPosizione(true)
+      revalidator.revalidate()
+    }
+    catch {
+      setErrorePosizione('Errore di connessione, riprova.')
+    }
+    finally {
+      setCaricamentoPosizione(false)
     }
   }
 
@@ -191,22 +277,44 @@ function AreaPersonale({ info, orari, setInfo, setOrari, onChiudi }: Props) {
     setCaricamento(true)
     let esito: string
     if (vista === 'username') {
-      if (!formCampo.trim()) { setErrore('Inserisci il nuovo username.'); setCaricamento(false); return }
+      if (!formCampo.trim()) {
+        setErrore('Inserisci il nuovo username.');
+        setCaricamento(false); return
+      }
       esito = await cambiaUsername(formCampo, formPassword)
-      if (esito === 'ok') setAdminUsername(formCampo.trim())
-    } else if (vista === 'email') {
-      if (!formCampo.trim()) { setErrore('Inserisci la nuova email.'); setCaricamento(false); return }
+      if (esito === 'ok')
+        setAdminUsername(formCampo.trim())
+
+    }
+    else if (vista === 'email') {
+      if (!formCampo.trim()) {
+        setErrore('Inserisci la nuova email.');
+        setCaricamento(false);
+        return
+      }
+
       esito = await cambiaEmail(formCampo, formPassword)
-      if (esito === 'ok') setAdminEmail(formCampo.trim())
-    } else {
-      if (!formNuovaPassword.trim()) { setErrore('Inserisci la nuova password.'); setCaricamento(false); return }
+      if (esito === 'ok')
+        setAdminEmail(formCampo.trim())
+    }
+    else {
+      if (!formNuovaPassword.trim()) {
+        setErrore('Inserisci la nuova password.');
+        setCaricamento(false);
+        return
+      }
       esito = await cambiaPassword(formPassword, formNuovaPassword, formConfermaPassword)
     }
     setCaricamento(false)
-    if (esito! === 'ok') setSuccesso(true)
-    else if (esito! === 'password_errata') setErrore(vista === 'password' ? 'Password attuale errata.' : 'Password errata.')
-    else if (esito! === 'non_coincidono') setErrore('Le due password non coincidono.')
-    else setErrore('Errore di connessione, riprova.')
+
+    if (esito! === 'ok')
+      setSuccesso(true)
+    else if (esito! === 'password_errata')
+      setErrore(vista === 'password' ? 'Password attuale errata.' : 'Password errata.')
+    else if (esito! === 'non_coincidono')
+      setErrore('Le due password non coincidono.')
+    else
+      setErrore('Errore di connessione, riprova.')
   }
 
   //* ----------------------------------------------------------------------------------------------------
@@ -349,12 +457,13 @@ function AreaPersonale({ info, orari, setInfo, setOrari, onChiudi }: Props) {
           {/* Vista modifica informazioni chiesa */}
           {vista === 'chiesa' && (
             <div className="area-personale-form">
+              {/* Sezione campi testo */}
               {successoChiesa ? (
                 <p className="area-personale-successo">Informazioni aggiornate.</p>
               ) : (
                 <>
                   <input className="modal-campo" type="text" placeholder="Nome chiesa" value={formNome} onChange={e => setFormNome(e.target.value)} />
-                  <input className="modal-campo" type="text" placeholder="Indirizzo" value={formIndirizzo} onChange={e => setFormIndirizzo(e.target.value)} />
+                  <input className="modal-campo" type="text" placeholder="Indirizzo (mostrato nel footer)" value={formIndirizzo} onChange={e => setFormIndirizzo(e.target.value)} />
                   <input className="modal-campo" type="text" placeholder="Telefono" value={formTelefono} onChange={e => setFormTelefono(e.target.value)} />
                   <input className="modal-campo" type="text" placeholder="Anno inaugurazione" value={formAnno} onChange={e => setFormAnno(e.target.value)} />
                   <input className="modal-campo" type="text" placeholder="Stile architettonico" value={formStile} onChange={e => setFormStile(e.target.value)} />
@@ -366,6 +475,71 @@ function AreaPersonale({ info, orari, setInfo, setOrari, onChiudi }: Props) {
                   </div>
                 </>
               )}
+
+              {/* Sezione posizione mappa */}
+              <div className="loghi-sezione" style={{ marginTop: '1.5rem' }}>
+                <p className="loghi-sezione-titolo">Posizione sulla mappa</p>
+
+                {/* Anteprima mappa corrente o in base ai valori dei campi */}
+                {(() => {
+                  const lat = parseFloat(latManuale)
+                  const lon = parseFloat(lonManuale)
+                  return !isNaN(lat) && !isNaN(lon)
+                    ? <div style={{ marginBottom: '0.75rem' }}><MappaLeaflet lat={lat} lon={lon} altezza="180px" /></div>
+                    : null
+                })()}
+
+                {successoPosizione && <p className="area-personale-successo" style={{ marginBottom: '0.5rem' }}>Posizione aggiornata.</p>}
+
+                {/* Ricerca tramite nome o indirizzo */}
+                <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.4rem' }}>
+                  <input
+                    className="modal-campo"
+                    type="text"
+                    placeholder="Cerca luogo (es. Santuario Madonna Taggia)"
+                    value={cercaPosizioneQuery}
+                    onChange={e => { setCercaPosizioneQuery(e.target.value); setRisultatiCerca([]) }}
+                    onKeyDown={e => { if (e.key === 'Enter') handleCercaPosizione() }}
+                    style={{ flex: 1 }}
+                  />
+                  <button className="modal-btn-accedi" onClick={handleCercaPosizione} disabled={caricamentoCerca} style={{ whiteSpace: 'nowrap' }}>
+                    {caricamentoCerca ? '…' : 'Cerca'}
+                  </button>
+                </div>
+
+                {/* Lista risultati ricerca */}
+                {risultatiCerca.length > 0 && (
+                  <ul style={{ listStyle: 'none', padding: 0, margin: '0.25rem 0 0.5rem', display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+                    {risultatiCerca.map((r, i) => (
+                      <li key={i}>
+                        <button
+                          onClick={() => { setLatManuale(r.lat.toString()); setLonManuale(r.lon.toString()); setRisultatiCerca([]) }}
+                          style={{ width: '100%', textAlign: 'left', background: '#f5f0eb', border: '1px solid #d5c9be', borderRadius: '6px', padding: '0.5rem 0.75rem', cursor: 'pointer', fontSize: '0.8rem', color: '#5a4a3a' }}
+                        >
+                          {r.nome}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
+                {/* Inserimento manuale coordinate */}
+                <p className="area-personale-suggerimento" style={{ margin: '0.5rem 0 0.4rem', textAlign: 'left' }}>
+                  Oppure incolla le coordinate da Google Maps (click destro → copia coordinate):
+                </p>
+                <div style={{ display: 'flex', gap: '0.5rem' }}>
+                  <input className="modal-campo" type="text" placeholder="Latitudine (es. 43.8476)" value={latManuale} onChange={e => { setLatManuale(e.target.value); setSuccessoPosizione(false) }} style={{ flex: 1 }} />
+                  <input className="modal-campo" type="text" placeholder="Longitudine (es. 7.8534)" value={lonManuale} onChange={e => { setLonManuale(e.target.value); setSuccessoPosizione(false) }} style={{ flex: 1 }} />
+                </div>
+
+                {errorePosizione && <p className="modal-errore">{errorePosizione}</p>}
+
+                <div className="modal-bottoni" style={{ marginTop: '0.75rem' }}>
+                  <button className="modal-btn-accedi" onClick={salvaPosizione} disabled={caricamentoPosizione}>
+                    {caricamentoPosizione ? 'Salvataggio…' : 'Salva posizione'}
+                  </button>
+                </div>
+              </div>
             </div>
           )}
 

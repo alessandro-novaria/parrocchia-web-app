@@ -42,7 +42,15 @@ function Footer() {
         {/* Colonna info chiesa + logo diocesi */}
         <div className="footer-colonna footer-colonna-sinistra">
           <h3 className="footer-titolo">{info?.nome ?? ''}</h3>
-          <p className="footer-riga">📍 {info?.indirizzo}</p>
+          <p className="footer-riga">📍 {info?.indirizzo
+            ? <a
+                href={info.latitudine && info.longitudine
+                  ? `https://www.google.com/maps?q=${info.latitudine},${info.longitudine}`
+                  : `https://www.google.com/maps?q=${encodeURIComponent(info.indirizzo)}`}
+                target="_blank" rel="noreferrer" style={{ color: 'inherit', textDecoration: 'underline' }}
+              >{info.indirizzo}</a>
+            : null}
+          </p>
           <p className="footer-riga">📞 {info?.telefono}</p>
           <p className="footer-riga">🗓 Inaugurata nel {info?.anno_inaugurazione}</p>
           <p className="footer-riga">📐 Stile architettonico {info?.stile?.toLowerCase()}</p>
