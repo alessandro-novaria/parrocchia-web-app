@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { Outlet, useLocation, useNavigation } from 'react-router-dom'
 import './style/App.css'
 import { AdminContext, useAdmin } from './AdminContext'
-import { loginAdmin, fetchLoghi, richiestaResetPassword } from './api'
+import { loginAdmin, fetchLoghi, richiestaResetPassword, impostaPrimaPassword } from './api'
 import type { Logo } from './api'
 import CampoPassword from './components/CampoPassword'
 
@@ -60,9 +60,13 @@ function App() {
   const [loginUtente, setLoginUtente] = useState('')
   const [loginPassword, setLoginPassword] = useState('')
   const [loginErrore, setLoginErrore] = useState<'credenziali' | 'errore' | null>(null)
-  const [vistaModal, setVistaModal] = useState<'login' | 'richiesta_reset' | 'reset_inviato'>('login')
+  const [vistaModal, setVistaModal] = useState<'login' | 'richiesta_reset' | 'reset_inviato' | 'primo_accesso'>('login')
   const [resetEmail, setResetEmail] = useState('')
   const [resetCaricamento, setResetCaricamento] = useState(false)
+  const [primoAccessoPassword, setPrimoAccessoPassword] = useState('')
+  const [primoAccessoConferma, setPrimoAccessoConferma] = useState('')
+  const [primoAccessoErrore, setPrimoAccessoErrore] = useState<'non_coincidono' | 'troppo_corta' | 'errore' | null>(null)
+  const [primoAccessoCaricamento, setPrimoAccessoCaricamento] = useState(false)
 
   // Stato navigazione per la barra di caricamento
   const navigation = useNavigation()
@@ -101,6 +105,10 @@ function App() {
     setLoginPassword('')
     setVistaModal('login')
     setResetEmail('')
+    setPrimoAccessoPassword('')
+    setPrimoAccessoConferma('')
+    setPrimoAccessoErrore(null)
+    setPrimoAccessoCaricamento(false)
   }
 
   // Funzione per gestire la richiesta di reset password
@@ -121,8 +129,45 @@ function App() {
       setLoginErrore(null)
       setLoginUtente('')
       setLoginPassword('')
-    } else {
+    }
+    else if (esito === 'primo_accesso') {
+      setVistaModal('primo_accesso')
+      setLoginErrore(null)
+    }
+    else {
       setLoginErrore(esito)
+    }
+  }
+
+  // Primo accesso per impostare la password e accedere direttamente
+  async function handlePrimoAccesso() {
+    if (primoAccessoPassword !== primoAccessoConferma) {
+      setPrimoAccessoErrore('non_coincidono');
+      return
+    }
+
+    if (primoAccessoPassword.length < 6) {
+      setPrimoAccessoErrore('troppo_corta');
+      return
+    }
+
+    setPrimoAccessoCaricamento(true)
+    const esito = await impostaPrimaPassword(primoAccessoPassword)
+    setPrimoAccessoCaricamento(false)
+
+    if (esito === 'ok') {
+      localStorage.setItem('isAdmin', '1')
+      setIsAdmin(true)
+      setMostraLogin(false)
+      setVistaModal('login')
+      setLoginUtente('')
+      setLoginPassword('')
+      setPrimoAccessoPassword('')
+      setPrimoAccessoConferma('')
+      setPrimoAccessoErrore(null)
+    }
+    else {
+      setPrimoAccessoErrore(esito === 'troppo_corta' ? 'troppo_corta' : 'errore')
     }
   }
 
@@ -152,7 +197,7 @@ function App() {
           <div className="area-personale-box" onClick={e => e.stopPropagation()}>
 
             <div className="area-personale-header">
-              {vistaModal !== 'login' && vistaModal !== 'reset_inviato' && (
+              {vistaModal !== 'login' && vistaModal !== 'reset_inviato' && vistaModal !== 'primo_accesso' && (
                 <button className="area-personale-back" onClick={() => setVistaModal('login')}>
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <polyline points="15 18 9 12 15 6" />
@@ -163,6 +208,7 @@ function App() {
                 {vistaModal === 'login' && 'Accesso amministratori'}
                 {vistaModal === 'richiesta_reset' && 'Recupero password'}
                 {vistaModal === 'reset_inviato' && 'Email inviata'}
+                {vistaModal === 'primo_accesso' && 'Imposta la tua password'}
               </h2>
             </div>
 
@@ -226,6 +272,34 @@ function App() {
                 </p>
                 <div className="modal-bottoni" style={{ justifyContent: 'center' }}>
                   <button className="modal-btn-accedi" onClick={chiudiModal}>Chiudi</button>
+                </div>
+              </div>
+            )}
+
+            {vistaModal === 'primo_accesso' && (
+              <div className="area-personale-form">
+                <p className="area-personale-suggerimento" style={{ textAlign: 'center' }}>
+                  Benvenuto. Scegli una password per il tuo account.
+                  Potrai modificarla in qualsiasi momento dall'area personale.
+                </p>
+                <CampoPassword
+                  value={primoAccessoPassword}
+                  onChange={setPrimoAccessoPassword}
+                  placeholder="Nuova password (min. 6 caratteri)"
+                />
+                <CampoPassword
+                  value={primoAccessoConferma}
+                  onChange={setPrimoAccessoConferma}
+                  placeholder="Conferma password"
+                  onKeyDown={e => { if (e.key === 'Enter') handlePrimoAccesso() }}
+                />
+                {primoAccessoErrore === 'non_coincidono' && <p className="modal-errore">Le password non coincidono</p>}
+                {primoAccessoErrore === 'troppo_corta' && <p className="modal-errore">La password deve essere di almeno 6 caratteri</p>}
+                {primoAccessoErrore === 'errore' && <p className="modal-errore">Errore di connessione, riprova</p>}
+                <div className="modal-bottoni" style={{ justifyContent: 'center' }}>
+                  <button className="modal-btn-accedi" onClick={handlePrimoAccesso} disabled={primoAccessoCaricamento}>
+                    {primoAccessoCaricamento ? 'Salvataggio…' : 'Conferma e accedi'}
+                  </button>
                 </div>
               </div>
             )}

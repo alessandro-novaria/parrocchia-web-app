@@ -368,8 +368,9 @@ export async function eliminaRigaOrario(id: number): Promise<void> {
 }
 
 //* ----------------------------------------------------------------------------------------------------
-//* Login amministratore con una POST (inserico username e password)
-export async function loginAdmin(username: string, password: string): Promise<'ok' | 'credenziali' | 'errore'> {
+//* Login 
+// POST per il login amministratore 
+export async function loginAdmin(username: string, password: string): Promise<'ok' | 'primo_accesso' | 'credenziali' | 'errore'> {
   try {
     const res = await fetch(`${BASE}/api/login`, {
       method: 'POST',
@@ -377,12 +378,39 @@ export async function loginAdmin(username: string, password: string): Promise<'o
       body: JSON.stringify({ username, password })
     })
 
-    if (res.ok) return 'ok'
+    if (res.ok) {
+      const body = await res.json()
+      if (body.primoAccesso) return 'primo_accesso'
+      return 'ok'
+    }
 
     if (res.status === 401) return 'credenziali'
 
     return 'errore'
-  } catch {
+  }
+  catch {
+    return 'errore'
+  }
+}
+
+// POST per impostare la prima password al primo accesso
+export async function impostaPrimaPassword(nuovaPassword: string): Promise<'ok' | 'troppo_corta' | 'errore'> {
+  try {
+    const res = await fetch(`${BASE}/api/primo-accesso`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nuovaPassword })
+    })
+    if (res.ok)
+      return 'ok'
+
+    const body = await res.json()
+    if (body.errore?.includes('6 caratteri'))
+      return 'troppo_corta'
+
+    return 'errore'
+  }
+  catch {
     return 'errore'
   }
 }

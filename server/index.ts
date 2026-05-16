@@ -370,13 +370,18 @@ app.delete("/api/loghi/:tipo", async (req, res) => {
     res.status(400).json({ errore: "Tipo non valido" });
     return;
   }
+
   try {
     const esistente = await prisma.logo.findUnique({ where: { tipo } });
-    if (!esistente) { res.json({ ok: true }); return; }
+    if (!esistente) {
+      res.json({ ok: true });
+      return;
+    }
     cancellaFile(esistente.percorso);
     await prisma.logo.delete({ where: { tipo } });
     res.json({ ok: true });
-  } catch (err) {
+  }
+  catch (err) {
     console.error("Errore eliminazione logo:", err);
     res.status(500).json({ errore: "Errore del server" });
   }
@@ -457,6 +462,11 @@ app.post("/api/login", async (req, res) => {
       return;
     }
 
+    if (!utente.password_hash) {
+      res.json({ primoAccesso: true });
+      return;
+    }
+
     const passwordCorretta = await bcrypt.compare(password, utente.password_hash);
     if (!passwordCorretta) {
       res.status(401).json({ errore: "Password errata" });
@@ -468,6 +478,39 @@ app.post("/api/login", async (req, res) => {
   catch (err) {
     console.error("Errore login:", err);
     res.status(503).json({ errore: "Errore del server, riprova" });
+  }
+});
+
+//* ----------------------------------------------------------------------------------------------------
+//* Primo accesso — imposta la password iniziale (usato quando password_hash è '' o NULL)
+app.post("/api/primo-accesso", async (req, res) => {
+  const { nuovaPassword } = req.body;
+
+  if (!nuovaPassword || nuovaPassword.length < 6) {
+    res.status(400).json({ errore: "La password deve essere di almeno 6 caratteri" });
+    return;
+  }
+
+  try {
+    const utenti = await prisma.utente.findMany();
+    const utente = utenti[0];
+    if (!utente) {
+      res.status(404).json({ errore: "Utente non trovato" });
+      return;
+    }
+
+    if (utente.password_hash) {
+      res.status(403).json({ errore: "Non autorizzato" });
+      return;
+    }
+
+    const nuovoHash = await bcrypt.hash(nuovaPassword.trim(), 10);
+    await prisma.utente.update({ where: { id: utente.id }, data: { password_hash: nuovoHash } });
+    res.json({ ok: true, username: utente.username });
+  }
+  catch (err) {
+    console.error("Errore primo accesso:", err);
+    res.status(500).json({ errore: "Errore del server" });
   }
 });
 
@@ -550,6 +593,10 @@ app.put("/api/credenziali/password", async (req, res) => {
 
   if (nuovaPassword !== confermaPassword) {
     res.status(400).json({ errore: "Le nuove password non coincidono" });
+    return;
+  }
+  if (!nuovaPassword || nuovaPassword.length < 6) {
+    res.status(400).json({ errore: "La password deve essere di almeno 6 caratteri" });
     return;
   }
   try {
