@@ -357,7 +357,7 @@ function Home() {
           <h2 className="home-sezione-titolo">Dove siamo</h2>
           {infoChiesa?.latitudine && infoChiesa?.longitudine ? (
             <>
-              <MappaLeaflet lat={infoChiesa.latitudine} lon={infoChiesa.longitudine} />
+              <MappaLeaflet lat={infoChiesa.latitudine} lon={infoChiesa.longitudine} className="home-mappa-leaflet" />
               <a
                 className="home-mappa-link"
                 href={`https://www.google.com/maps?q=${infoChiesa.latitudine},${infoChiesa.longitudine}`}

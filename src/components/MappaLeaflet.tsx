@@ -14,11 +14,12 @@ interface Props {
   lat: number
   lon: number
   altezza?: string
+  className?: string
 }
 
 //* ----------------------------------------------------------------------------------------------------
 //* Componente MappaLeaflet — mostra una mappa centrata su latitudine e longitudine specificate, con un marker
-export default function MappaLeaflet({ lat, lon, altezza = '320px' }: Props) {
+export default function MappaLeaflet({ lat, lon, altezza = '320px', className }: Props) {
   const contenitoreRef = useRef<HTMLDivElement>(null)
   const mappaRef = useRef<L.Map | null>(null)
 
@@ -49,5 +50,5 @@ export default function MappaLeaflet({ lat, lon, altezza = '320px' }: Props) {
     }
   }, [lat, lon])
 
-  return <div ref={contenitoreRef} style={{ height: altezza, width: '100%', borderRadius: '8px', overflow: 'hidden' }} />
+  return <div ref={contenitoreRef} className={className} style={{ height: altezza, width: '100%', borderRadius: '8px', overflow: 'hidden', position: 'relative', zIndex: 0 }} />
 }

@@ -174,8 +174,7 @@
 }
 
 .info-etichetta::before {
-  content: '• ';
-  color: #353535;
+  content: '';
 }
 
 .info-valore {

@@ -388,7 +388,6 @@ function AreaPersonale({ info, orari, setInfo, setOrari, onChiudi }: Props) {
                 </button>
               </div>
 
-              <hr className="area-personale-separatore" />
               <button className="area-personale-logout" onClick={() => setMostraConfermaLogout(true)}>
                 Logout
               </button>

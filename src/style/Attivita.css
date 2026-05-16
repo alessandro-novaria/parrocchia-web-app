@@ -1,11 +1,15 @@
 /* -------------------- LISTA ATTIVITÀ -------------------- */
 .attivita-lista {
-  max-width: 760px;
+  max-width: 1400px;
   margin: 2.5rem auto 4rem;
   padding: 0 2rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1.2rem;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.5rem;
+}
+
+.attivita-lista > h2 {
+  grid-column: 1 / -1;
 }
 
 /* -------------------- CARD WRAPPER -------------------- */
@@ -307,6 +311,10 @@
 
 /* -------------------- RESPONSIVE -------------------- */
 @media (max-width: 767px) {
+  .attivita-lista {
+    grid-template-columns: 1fr;
+  }
+
   .attivita-header {
     margin-top: 64px;
     padding: 2.5rem 1.5rem 2rem;
