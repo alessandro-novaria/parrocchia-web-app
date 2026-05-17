@@ -68,8 +68,8 @@ const router = createBrowserRouter([
         path: '/opera/nuova',
         element: <PaginaFormOpera />,
         loader: async () => {
-          const opere = await fetchOpere()
-          return { opere }
+          const [opere, infoChiesa] = await Promise.all([fetchOpere(), fetchInfoChiesa()])
+          return { opere, infoChiesa }
         },
       },
       {
@@ -80,9 +80,9 @@ const router = createBrowserRouter([
         path: '/opera/:slug',
         element: <Opere />,
         loader: async ({ params }) => {
-          const [opera, opere] = await Promise.all([fetchOpera(params.slug!), fetchOpere()])
+          const [opera, opere, infoChiesa] = await Promise.all([fetchOpera(params.slug!), fetchOpere(), fetchInfoChiesa()])
           if (!opera) return redirect('/chiesa')
-          return { opera, opere }
+          return { opera, opere, infoChiesa }
         },
       },
     ],

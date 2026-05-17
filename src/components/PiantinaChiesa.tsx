@@ -10,6 +10,9 @@ interface Props {
   modificabile?: boolean
   posizione?: { x: number | null; y: number | null }
   onCambiaPos?: (x: number, y: number) => void
+  planimetriaPath?: string | null
+  planimetriaDimensione?: number | null
+  planimetriaOrizzontale?: boolean
 }
 
 // Costanti per dimensioni planimetria
@@ -22,12 +25,22 @@ const CAPPELLE_DX_Y = [91, 143, 195, 247, 299, 351]
 
 //* ----------------------------------------------------------------------------------------------------
 //* Componente PiantinaChiesa
-function PiantinaChiesa({ opere, slugAttivo, visitati = new Set(), modificabile, posizione, onCambiaPos }: Props) {
+function PiantinaChiesa({ opere, slugAttivo, visitati = new Set(), modificabile, posizione, onCambiaPos, planimetriaPath, planimetriaDimensione, planimetriaOrizzontale }: Props) {
   // Navigate per navigazione programmatica al click sull'opera
   const navigate = useNavigate()
 
   // Ref all'SVG per calcolare coordinate click relative alla planimetria
   const svgRef = useRef<SVGSVGElement>(null)
+
+  // Dimensioni del viewBox: se c'è una planimetria custom, rispetta l'orientamento scelto
+  const hasCustom = Boolean(planimetriaPath)
+  const vbW = hasCustom && planimetriaOrizzontale ? VB_H : VB_W
+  const vbH = hasCustom && planimetriaOrizzontale ? VB_W : VB_H
+
+  // Max-width del contenitore: usa dimensione impostata, altrimenti 100% se custom, 280px se hardcoded
+  const wrapStyle = hasCustom
+    ? { maxWidth: planimetriaDimensione ? `${planimetriaDimensione}px` : '100%' }
+    : undefined
 
   //* ----------------------------------------------------------------------------------------------------
   //* Funzioni di gestione click e coordinate
@@ -36,8 +49,8 @@ function PiantinaChiesa({ opere, slugAttivo, visitati = new Set(), modificabile,
     const svg = svgRef.current!
     const rect = svg.getBoundingClientRect()
     return {
-      x: Math.round(((e.clientX - rect.left) / rect.width) * VB_W),
-      y: Math.round(((e.clientY - rect.top) / rect.height) * VB_H),
+      x: Math.round(((e.clientX - rect.left) / rect.width) * vbW),
+      y: Math.round(((e.clientY - rect.top) / rect.height) * vbH),
     }
   }
 
@@ -60,50 +73,58 @@ function PiantinaChiesa({ opere, slugAttivo, visitati = new Set(), modificabile,
   //* ----------------------------------------------------------------------------------------------------
   //* Render
   return (
-    <div className="planimetria-wrap">
+    <div className="planimetria-wrap" style={wrapStyle}>
       <svg
         ref={svgRef}
         className={`planimetria-svg${modificabile ? ' modificabile' : ''}`}
-        viewBox={`0 0 ${VB_W} ${VB_H}`}
+        viewBox={`0 0 ${vbW} ${vbH}`}
         onClick={handleSvgClick}
       >
         {/* Sfondo */}
-        <rect width={VB_W} height={VB_H} fill="#faf9f7" />
+        <rect width={vbW} height={vbH} fill="#ffffff" />
 
-        {/* Presbiterio */}
-        <rect x="60" y="12" width="80" height="55" fill="#e3dccb" stroke="#7a6a5a" strokeWidth="2" />
-        <text x="100" y="44" textAnchor="middle" fontSize="7" fill="#5a4a3a" fontFamily="serif">Presbiterio</text>
+        {hasCustom ? (
+          /* Planimetria caricata dall'admin */
+          <image href={planimetriaPath!} x="0" y="0" width={vbW} height={vbH} preserveAspectRatio="xMidYMid meet" />
+        ) : (
+          /* Planimetria hardcoded di default */
+          <>
+            {/* Presbiterio */}
+            <rect x="60" y="12" width="80" height="55" fill="#e3dccb" stroke="#7a6a5a" strokeWidth="2" />
+            <text x="100" y="44" textAnchor="middle" fontSize="7" fill="#5a4a3a" fontFamily="serif">Presbiterio</text>
 
-        {/* Arco trionfale */}
-        <rect x="65" y="65" width="70" height="13" fill="#7a6a5a" />
-        <text x="100" y="74.5" textAnchor="middle" fontSize="5" fill="#e8e0d0" fontFamily="sans-serif">Arco Trionfale</text>
+            {/* Arco trionfale */}
+            <rect x="65" y="65" width="70" height="13" fill="#7a6a5a" />
+            <text x="100" y="74.5" textAnchor="middle" fontSize="5" fill="#e8e0d0" fontFamily="sans-serif">Arco Trionfale</text>
 
-        {/* Navata centrale */}
-        <rect x="65" y="78" width="70" height="330" fill="#ece7db" stroke="#7a6a5a" strokeWidth="2" />
+            {/* Navata centrale */}
+            <rect x="65" y="78" width="70" height="330" fill="#ece7db" stroke="#7a6a5a" strokeWidth="2" />
 
-        {/* Ingresso */}
-        <rect x="58" y="407" width="84" height="50" fill="#e3dccb" stroke="#7a6a5a" strokeWidth="2" />
-        <text x="100" y="436" textAnchor="middle" fontSize="7" fill="#5a4a3a" fontFamily="serif">Ingresso</text>
+            {/* Ingresso */}
+            <rect x="58" y="407" width="84" height="50" fill="#e3dccb" stroke="#7a6a5a" strokeWidth="2" />
+            <text x="100" y="436" textAnchor="middle" fontSize="7" fill="#5a4a3a" fontFamily="serif">Ingresso</text>
 
-        {/* Cappelle sinistra (7) */}
-        {CAPPELLE_SX_Y.map((y, i) => (
-          <g key={`L${i}`}>
-            <rect x="20" y={y} width="45" height="38" fill="#e3dccb" stroke="#7a6a5a" strokeWidth="1.5" />
-            <text x="42" y={y + 22} textAnchor="middle" fontSize="6" fill="#6a5a4a" fontFamily="serif">Cap. {i + 1}</text>
-          </g>
-        ))}
+            {/* Cappelle sinistra (7) */}
+            {CAPPELLE_SX_Y.map((y, i) => (
+              <g key={`L${i}`}>
+                <rect x="20" y={y} width="45" height="38" fill="#e3dccb" stroke="#7a6a5a" strokeWidth="1.5" />
+                <text x="42" y={y + 22} textAnchor="middle" fontSize="6" fill="#6a5a4a" fontFamily="serif">Cap. {i + 1}</text>
+              </g>
+            ))}
 
-        {/* Cappelle destra (6) */}
-        {CAPPELLE_DX_Y.map((y, i) => (
-          <g key={`R${i}`}>
-            <rect x="135" y={y} width="45" height="38" fill="#e3dccb" stroke="#7a6a5a" strokeWidth="1.5" />
-            <text x="157" y={y + 22} textAnchor="middle" fontSize="6" fill="#6a5a4a" fontFamily="serif">Cap. {i + 1}</text>
-          </g>
-        ))}
+            {/* Cappelle destra (6) */}
+            {CAPPELLE_DX_Y.map((y, i) => (
+              <g key={`R${i}`}>
+                <rect x="135" y={y} width="45" height="38" fill="#e3dccb" stroke="#7a6a5a" strokeWidth="1.5" />
+                <text x="157" y={y + 22} textAnchor="middle" fontSize="6" fill="#6a5a4a" fontFamily="serif">Cap. {i + 1}</text>
+              </g>
+            ))}
 
-        {/* Pulpito (tra 4a e 5a cappella sinistra) */}
-        <rect x="17" y="260" width="22" height="8" fill="#a09080" stroke="#7a6a5a" strokeWidth="1" />
-        <text x="28" y="275" textAnchor="middle" fontSize="4.5" fill="#4a3a2a" fontFamily="serif">Pulpito</text>
+            {/* Pulpito (tra 4a e 5a cappella sinistra) */}
+            <rect x="17" y="260" width="22" height="8" fill="#a09080" stroke="#7a6a5a" strokeWidth="1" />
+            <text x="28" y="275" textAnchor="middle" fontSize="4.5" fill="#4a3a2a" fontFamily="serif">Pulpito</text>
+          </>
+        )}
 
         {/* Pallini delle opere */}
         {opere.filter(op => op.mappa_x != null && op.mappa_y != null).map(op => {

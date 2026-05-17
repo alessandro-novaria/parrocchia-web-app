@@ -29,7 +29,7 @@ function PaginaFormOpera() {
   // Navigazione e ref per input file
   const navigate = useNavigate()
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const { opere } = useLoaderData() as { opere: Opera[] }
+  const { opere, infoChiesa } = useLoaderData() as { opere: Opera[]; infoChiesa: import('../api').InfoChiesa | null }
 
   // Stati per i campi del form
   const [titolo, setTitolo] = useState('')
@@ -243,6 +243,9 @@ function PaginaFormOpera() {
           modificabile
           posizione={{ x: mappaX, y: mappaY }}
           onCambiaPos={(x, y) => { setMappaX(x); setMappaY(y) }}
+          planimetriaPath={infoChiesa?.planimetria_path}
+          planimetriaDimensione={infoChiesa?.planimetria_dimensione}
+          planimetriaOrizzontale={infoChiesa?.planimetria_orizzontale}
         />
 
         {/* Errori e azioni */}

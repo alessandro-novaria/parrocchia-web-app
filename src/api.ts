@@ -81,6 +81,9 @@ export interface InfoChiesa {
   provincia: string
   latitudine: number | null
   longitudine: number | null
+  planimetria_path: string | null
+  planimetria_dimensione: number | null
+  planimetria_orizzontale: boolean
 }
 
 // Per gli orari di apertura nel footer
@@ -245,8 +248,10 @@ export async function modificaHero(id: number, dati: { titolo: string; sottotito
   return res.json()
 }
 
+type DatiInfoChiesa = Pick<InfoChiesa, 'nome' | 'indirizzo' | 'telefono' | 'anno_inaugurazione' | 'stile' | 'provincia' | 'latitudine' | 'longitudine'>
+
 // Modifica informazioni sulla chiesa nel footer
-export async function modificaInfoChiesa(id: number, dati: Omit<InfoChiesa, 'id'>): Promise<InfoChiesa> {
+export async function modificaInfoChiesa(id: number, dati: DatiInfoChiesa): Promise<InfoChiesa> {
   const res = await fetch(`${BASE}/api/info-chiesa/${id}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
@@ -348,6 +353,24 @@ export async function eliminaAttivita(id: number): Promise<void> {
 // Elimina un logo (chiesa, diocesi o favicon)
 export async function eliminaLogo(tipo: 'chiesa' | 'diocesi' | 'favicon'): Promise<void> {
   await fetch(`${BASE}/api/loghi/${tipo}`, { method: 'DELETE' })
+}
+
+// Carica o aggiorna la planimetria (file SVG opzionale + dimensione + orientamento)
+export async function uploadPlanimetria(file: File | null, dimensione: number | null, orizzontale: boolean): Promise<InfoChiesa> {
+  const fd = new FormData()
+  if (file) fd.append('file', file)
+  if (dimensione != null) fd.append('dimensione', String(dimensione))
+  fd.append('orizzontale', String(orizzontale))
+  const res = await fetch(`${BASE}/api/planimetria`, { method: 'POST', body: fd })
+  if (!res.ok) throw new Error('Errore server')
+  return res.json()
+}
+
+// Rimuove la planimetria
+export async function eliminaPlanimetria(): Promise<InfoChiesa> {
+  const res = await fetch(`${BASE}/api/planimetria`, { method: 'DELETE' })
+  if (!res.ok) throw new Error('Errore server')
+  return res.json()
 }
 
 //* ----------------------------------------------------------------------------------------------------

@@ -18,15 +18,18 @@ model Hero {
 
 // Info della chiesa (colonna sinistra del footer)
 model InfoChiesa {
-  id                  Int     @id @default(autoincrement())
-  nome                String
-  indirizzo           String
-  telefono            String
-  anno_inaugurazione  String
-  stile               String
-  provincia           String
-  latitudine          Float?
-  longitudine         Float?
+  id                      Int      @id @default(autoincrement())
+  nome                    String
+  indirizzo               String
+  telefono                String
+  anno_inaugurazione      String
+  stile                   String
+  provincia               String
+  latitudine              Float?
+  longitudine             Float?
+  planimetria_path        String?
+  planimetria_dimensione  Int?
+  planimetria_orizzontale Boolean  @default(false)
 }
 
 // Card degli orari (es. "Orario Sante Messe", "Confessioni")

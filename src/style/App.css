@@ -32,7 +32,7 @@
 }
 
 .modal-box {
-  background: #faf9f7;
+  background: #ffffff;
   border-radius: 10px;
   padding: 2rem 2.5rem;
   width: 320px;
@@ -340,7 +340,7 @@
 }
 
 .conferma-box {
-  background: #faf9f7;
+  background: #ffffff;
   border-radius: 10px;
   padding: 1.8rem 2rem;
   width: 300px;
@@ -395,7 +395,7 @@
 
 /* -------------------- AREA PERSONALE -------------------- */
 .area-personale-box {
-  background: #faf9f7;
+  background: #ffffff;
   border-radius: 12px;
   width: min(92vw, 460px);
   max-height: 85vh;

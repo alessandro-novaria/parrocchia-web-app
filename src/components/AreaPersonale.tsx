@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useRevalidator } from 'react-router-dom'
-import { fetchAdminInfo, cambiaUsername, cambiaEmail, cambiaPassword, modificaInfoChiesa, modificaOrariApertura, uploadLogo, eliminaLogo, cercaCoordinate } from '../api'
+import { fetchAdminInfo, cambiaUsername, cambiaEmail, cambiaPassword, modificaInfoChiesa, modificaOrariApertura, uploadLogo, eliminaLogo, cercaCoordinate, uploadPlanimetria, eliminaPlanimetria } from '../api'
 import type { InfoChiesa, OrarioApertura, RisultatoCerca } from '../api'
 import { useAdmin } from '../AdminContext'
 import CampoPassword from './CampoPassword'
@@ -28,7 +28,7 @@ function AreaPersonale({ info, orari, setInfo, setOrari, onChiudi }: Props) {
   const { onLogout, logoChiesa, logoDiocesi, logoFavicon, setLogoChiesa, setLogoDiocesi, setLogoFavicon } = useAdmin()
   const revalidator = useRevalidator()
 
-  type Vista = 'principale' | 'username' | 'email' | 'password' | 'chiesa' | 'orari' | 'loghi'
+  type Vista = 'principale' | 'username' | 'email' | 'password' | 'chiesa' | 'orari' | 'loghi' | 'planimetria'
   const [vista, setVista] = useState<Vista>('principale')
   const [mostraConfermaLogout, setMostraConfermaLogout] = useState(false)
 
@@ -57,6 +57,15 @@ function AreaPersonale({ info, orari, setInfo, setOrari, onChiudi }: Props) {
   const [previewChiesa, setPreviewChiesa] = useState<string | null>(null)
   const [previewDiocesi, setPreviewDiocesi] = useState<string | null>(null)
   const [previewFavicon, setPreviewFavicon] = useState<string | null>(null)
+
+  // State per la planimetria
+  const [filePlanimetria, setFilePlanimetria] = useState<File | null>(null)
+  const [previewPlanimetria, setPreviewPlanimetria] = useState<string | null>(null)
+  const [formPlanimetriaDimensione, setFormPlanimetriaDimensione] = useState<number | null>(null)
+  const [formPlanimetriaOrizzontale, setFormPlanimetriaOrizzontale] = useState(false)
+  const [errorePlanimetria, setErrorePlanimetria] = useState('')
+  const [caricamentoPlanimetria, setCaricamentoPlanimetria] = useState(false)
+  const [mostraModificaPlanimetria, setMostraModificaPlanimetria] = useState(false)
 
   // State per il form modifica orari apertura
   const [formOrari, setFormOrari] = useState<OrarioApertura[]>([])
@@ -135,10 +144,18 @@ function AreaPersonale({ info, orari, setInfo, setOrari, onChiudi }: Props) {
       setLonManuale(info.longitudine?.toString() ?? '')
       setSuccessoPosizione(false)
     }
+    if (v === 'planimetria') {
+      setFilePlanimetria(null)
+      if (previewPlanimetria) { URL.revokeObjectURL(previewPlanimetria); setPreviewPlanimetria(null) }
+      setFormPlanimetriaDimensione(info?.planimetria_dimensione ?? null)
+      setFormPlanimetriaOrizzontale(info?.planimetria_orizzontale ?? false)
+      setErrorePlanimetria('')
+      setMostraModificaPlanimetria(false)
+    }
     setVista(v)
   }
 
-  // Funzione per gestire il logout, chiudendo l'area personale e mostrando la conferma logout 
+  // Funzione per gestire il logout, chiudendo l'area personale e mostrando la conferma logout
   async function salvaOrari() {
     setCaricamentoOrari(true)
     setErroreOrari('')
@@ -191,6 +208,38 @@ function AreaPersonale({ info, orari, setInfo, setOrari, onChiudi }: Props) {
     }
     catch {
       // errore silenzioso — poco probabile, il file potrebbe già non esserci
+    }
+  }
+
+  // Carica o aggiorna la planimetria (file + dimensione + orientamento)
+  async function salvaPlanimetria() {
+    setCaricamentoPlanimetria(true)
+    setErrorePlanimetria('')
+    try {
+      const aggiornata = await uploadPlanimetria(filePlanimetria, formPlanimetriaDimensione, formPlanimetriaOrizzontale)
+      setInfo(aggiornata)
+      setMostraModificaPlanimetria(false)
+      setFilePlanimetria(null)
+      if (previewPlanimetria) { URL.revokeObjectURL(previewPlanimetria); setPreviewPlanimetria(null) }
+      revalidator.revalidate()
+    }
+    catch {
+      setErrorePlanimetria('Errore di connessione, riprova.')
+    }
+    finally {
+      setCaricamentoPlanimetria(false)
+    }
+  }
+
+  // Rimuove completamente la planimetria
+  async function rimuoviPlanimetria() {
+    try {
+      const aggiornata = await eliminaPlanimetria()
+      setInfo(aggiornata)
+      revalidator.revalidate()
+    }
+    catch {
+      // errore silenzioso
     }
   }
 
@@ -342,6 +391,7 @@ function AreaPersonale({ info, orari, setInfo, setOrari, onChiudi }: Props) {
               {vista === 'chiesa' && 'Informazioni chiesa'}
               {vista === 'orari' && 'Orari di apertura'}
               {vista === 'loghi' && 'Loghi'}
+              {vista === 'planimetria' && 'Planimetria'}
             </h2>
           </div>
 
@@ -384,6 +434,10 @@ function AreaPersonale({ info, orari, setInfo, setOrari, onChiudi }: Props) {
                 </button>
                 <button className="area-personale-voce" onClick={() => apriVista('loghi')}>
                   Loghi
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6" /></svg>
+                </button>
+                <button className="area-personale-voce" onClick={() => apriVista('planimetria')}>
+                  Planimetria
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6" /></svg>
                 </button>
               </div>
@@ -736,6 +790,97 @@ function AreaPersonale({ info, orari, setInfo, setOrari, onChiudi }: Props) {
                 )}
               </div>
 
+            </div>
+          )}
+
+          {/* Vista planimetria */}
+          {vista === 'planimetria' && (
+            <div className="area-personale-form">
+              {!mostraModificaPlanimetria ? (
+                <div className="loghi-sezione">
+                  <div className="logo-preview-area" style={{ position: 'relative' }}>
+                    {info?.planimetria_path
+                      ? <img src={info.planimetria_path} alt="Planimetria" className="logo-preview-img" style={{ maxWidth: '100%', maxHeight: '200px', objectFit: 'contain' }} />
+                      : <span className="logo-preview-vuoto">Nessuna planimetria</span>}
+                    {info?.planimetria_path && (
+                      <button className="logo-elimina-btn" title="Rimuovi planimetria" onClick={rimuoviPlanimetria}>✕</button>
+                    )}
+                  </div>
+                  {info?.planimetria_path && (
+                    <a
+                      href={info.planimetria_path}
+                      download="planimetria.svg"
+                      className="modal-btn-annulla"
+                      style={{ display: 'block', textAlign: 'center', textDecoration: 'none', marginBottom: '0.5rem' }}
+                    >
+                      Scarica SVG corrente
+                    </a>
+                  )}
+                  <button className="modal-btn-accedi" style={{ width: '100%' }} onClick={() => setMostraModificaPlanimetria(true)}>
+                    {info?.planimetria_path ? 'Modifica' : 'Carica planimetria'}
+                  </button>
+                </div>
+              ) : (
+                <div className="loghi-sezione">
+                  <label className="logo-edit-immagine" title="Clicca per selezionare SVG" style={{ width: '100%', minHeight: '120px' }}>
+                    {previewPlanimetria || info?.planimetria_path
+                      ? <img src={previewPlanimetria ?? info!.planimetria_path!} alt="Planimetria" style={{ maxWidth: '100%', maxHeight: '150px', objectFit: 'contain' }} />
+                      : <span className="logo-edit-immagine-vuoto">Clicca per<br />caricare SVG</span>}
+                    <input
+                      type="file"
+                      accept=".svg,image/svg+xml"
+                      style={{ display: 'none' }}
+                      onChange={e => {
+                        const f = e.target.files?.[0] ?? null
+                        setFilePlanimetria(f)
+                        if (f) { if (previewPlanimetria) URL.revokeObjectURL(previewPlanimetria); setPreviewPlanimetria(URL.createObjectURL(f)) }
+                      }}
+                    />
+                  </label>
+                  <div className="logo-dimensione-row">
+                    <span>Larghezza massima (px)</span>
+                    <input
+                      type="number" min="100" max="1200" placeholder="auto (100%)"
+                      value={formPlanimetriaDimensione ?? ''}
+                      onChange={e => setFormPlanimetriaDimensione(e.target.value ? Number(e.target.value) : null)}
+                    />
+                  </div>
+                  <div className="logo-dimensione-row">
+                    <span>Orientamento</span>
+                    <div style={{ display: 'flex', gap: '0.5rem' }}>
+                      <button
+                        className={!formPlanimetriaOrizzontale ? 'modal-btn-accedi' : 'modal-btn-annulla'}
+                        style={{ flex: 1, fontSize: '0.8rem', padding: '0.35rem 0.5rem' }}
+                        onClick={() => setFormPlanimetriaOrizzontale(false)}
+                        type="button"
+                      >Verticale</button>
+                      <button
+                        className={formPlanimetriaOrizzontale ? 'modal-btn-accedi' : 'modal-btn-annulla'}
+                        style={{ flex: 1, fontSize: '0.8rem', padding: '0.35rem 0.5rem' }}
+                        onClick={() => setFormPlanimetriaOrizzontale(true)}
+                        type="button"
+                      >Orizzontale</button>
+                    </div>
+                  </div>
+                  <p className="area-personale-suggerimento">
+                    Puoi creare la planimetria su{' '}
+                    <a href="https://app.diagrams.net/" target="_blank" rel="noopener noreferrer">app.diagrams.net</a>
+                    {info?.planimetria_path && (
+                      <> — scarica quella attuale: <a href={info.planimetria_path} download="planimetria.svg">planimetria.svg</a></>
+                    )}
+                  </p>
+                  {errorePlanimetria && <p className="modal-errore">{errorePlanimetria}</p>}
+                  <div className="modal-bottoni">
+                    <button className="modal-btn-annulla" onClick={() => {
+                      setMostraModificaPlanimetria(false)
+                      if (previewPlanimetria) { URL.revokeObjectURL(previewPlanimetria); setPreviewPlanimetria(null) }
+                    }}>Annulla</button>
+                    <button className="modal-btn-accedi" onClick={salvaPlanimetria} disabled={caricamentoPlanimetria}>
+                      {caricamentoPlanimetria ? 'Salvataggio…' : 'Salva'}
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 

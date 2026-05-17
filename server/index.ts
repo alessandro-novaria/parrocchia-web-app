@@ -244,6 +244,49 @@ app.put("/api/info-chiesa/:id", async (req, res) => {
   }
 });
 
+// POST planimetria (carica o aggiorna: file SVG + dimensione + orientamento)
+app.post("/api/planimetria", upload.single("file"), async (req, res) => {
+  try {
+    const info = await prisma.infoChiesa.findFirst();
+    if (!info) { res.status(404).json({ errore: "Nessun record trovato" }); return; }
+
+    const dimensione = req.body.dimensione ? Number(req.body.dimensione) : null;
+    const orizzontale = req.body.orizzontale === "true";
+
+    let planimetria_path = info.planimetria_path;
+    if (req.file) {
+      if (info.planimetria_path) cancellaFile(info.planimetria_path);
+      planimetria_path = "/img/" + req.file.filename;
+    }
+
+    const aggiornata = await prisma.infoChiesa.update({
+      where: { id: info.id },
+      data: { planimetria_path, planimetria_dimensione: dimensione, planimetria_orizzontale: orizzontale },
+    });
+    res.json(aggiornata);
+  } catch (err) {
+    console.error("Errore salvataggio planimetria:", err);
+    res.status(503).json({ errore: "Errore del server" });
+  }
+});
+
+// DELETE planimetria (rimuove file e dati dal DB)
+app.delete("/api/planimetria", async (_req, res) => {
+  try {
+    const info = await prisma.infoChiesa.findFirst();
+    if (!info) { res.status(404).json({ errore: "Non trovato" }); return; }
+    if (info.planimetria_path) cancellaFile(info.planimetria_path);
+    const aggiornata = await prisma.infoChiesa.update({
+      where: { id: info.id },
+      data: { planimetria_path: null, planimetria_dimensione: null, planimetria_orizzontale: false },
+    });
+    res.json(aggiornata);
+  } catch (err) {
+    console.error("Errore rimozione planimetria:", err);
+    res.status(503).json({ errore: "Errore del server" });
+  }
+});
+
 // PUT orari apertura (footer)
 app.put("/api/orari-apertura", async (req, res) => {
   const orari: { id: number; ore: string }[] = req.body;

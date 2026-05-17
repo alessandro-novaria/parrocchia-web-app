@@ -4,7 +4,7 @@
   left: 0;
   right: 0;
   height: 150px;
-  background-color: #faf9f7;
+  background-color: #ffffff;
   border-bottom: 1px solid #d9d4cc;
   display: flex;
   align-items: center;
@@ -102,7 +102,7 @@
   right: -280px;
   width: 260px;
   height: 100vh;
-  background: #faf9f7;
+  background: #ffffff;
   border-left: 1px solid #d9d4cc;
   z-index: 300;
   transition: right 0.3s ease;

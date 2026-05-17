@@ -31,7 +31,7 @@ function Opere() {
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   // Dati iniziali dal loader
-  const { opera: operaLoader, opere: opereLoader } = useLoaderData() as { opera: Opera; opere: Opera[] }
+  const { opera: operaLoader, opere: opereLoader, infoChiesa } = useLoaderData() as { opera: Opera; opere: Opera[]; infoChiesa: import('../api').InfoChiesa | null }
 
   // State opera (inizializzato dal loader, aggiornabile dopo le modifiche)
   const [opera, setOpera] = useState<Opera>(operaLoader)
@@ -345,6 +345,9 @@ function Opere() {
                 modificabile
                 posizione={{ x: formMappaX, y: formMappaY }}
                 onCambiaPos={(x, y) => { setFormMappaX(x); setFormMappaY(y) }}
+                planimetriaPath={infoChiesa?.planimetria_path}
+                planimetriaDimensione={infoChiesa?.planimetria_dimensione}
+                planimetriaOrizzontale={infoChiesa?.planimetria_orizzontale}
               />
             )}
 
@@ -364,6 +367,9 @@ function Opere() {
                 opere={opereLoader.map(o => o.id === opera.id ? opera : o)}
                 slugAttivo={slug}
                 visitati={visitati}
+                planimetriaPath={infoChiesa?.planimetria_path}
+                planimetriaDimensione={infoChiesa?.planimetria_dimensione}
+                planimetriaOrizzontale={infoChiesa?.planimetria_orizzontale}
               />
             )}
 
