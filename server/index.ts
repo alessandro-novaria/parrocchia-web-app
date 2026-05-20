@@ -869,7 +869,7 @@ ${attivita.map(a => `- ${a.titolo}${a.durata ? ` (${a.durata})` : ""}${a.per_chi
     ];
 
     const completion = await groq.chat.completions.create({
-      model: "llama-3.3-70b-versatile",
+      model: "meta-llama/llama-4-scout-17b-16e-instruct",
       messages: messaggiGroq,
     });
 
