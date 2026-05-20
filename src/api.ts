@@ -577,19 +577,6 @@ export async function richiestaResetPassword(email: string): Promise<void> {
   })
 }
 
-// POST per inviare un messaggio al chatbot AI
-export interface MessaggioChat { role: 'user' | 'model'; text: string }
-export async function inviaChat(messaggio: string, history: MessaggioChat[], slugOpera?: string): Promise<string> {
-  const res = await fetch(`${BASE}/api/chat`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ messaggio, history, slugOpera })
-  })
-  if (!res.ok) throw new Error('Errore chatbot')
-  const data = await res.json()
-  return data.risposta as string
-}
-
 // POST per confermare il reset password con token e nuova password
 export async function confermaResetPassword(token: string, nuovaPassword: string): Promise<'ok' | 'token_non_valido' | 'scaduto' | 'errore'> {
   try {
@@ -615,4 +602,19 @@ export async function confermaResetPassword(token: string, nuovaPassword: string
   catch {
     return 'errore'
   }
+}
+
+//* ----------------------------------------------------------------------------------------------------
+//* Chatbot AI
+// POST per inviare un messaggio al chatbot AI
+export interface MessaggioChat { role: 'user' | 'model'; text: string }
+export async function inviaChat(messaggio: string, history: MessaggioChat[], slugOpera?: string): Promise<string> {
+  const res = await fetch(`${BASE}/api/chat`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ messaggio, history, slugOpera })
+  })
+  if (!res.ok) throw new Error('Errore chatbot')
+  const data = await res.json()
+  return data.risposta as string
 }

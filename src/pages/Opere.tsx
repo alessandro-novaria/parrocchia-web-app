@@ -183,7 +183,7 @@ function Opere() {
     }
   }
 
-  // Funzione per inviare una domanda nella chat — chiama Gemini via /api/chat
+  // Funzione per inviare una domanda nella chat, con gestione dello stato dei messaggi e chiamata all'API
   async function invia(domanda: string) {
     if (caricamentoChat) return
     const nuoviMessaggi: Messaggio[] = [...messaggi, { mittente: 'utente', testo: domanda }]
@@ -197,9 +197,11 @@ function Opere() {
       }))
       const risposta = await inviaChat(domanda, history, slug)
       setMessaggi(prev => [...prev, { mittente: 'bot', testo: risposta }])
-    } catch {
+    }
+    catch {
       setMessaggi(prev => [...prev, { mittente: 'bot', testo: 'Si è verificato un errore. Riprova.' }])
-    } finally {
+    }
+    finally {
       setCaricamentoChat(false)
     }
   }

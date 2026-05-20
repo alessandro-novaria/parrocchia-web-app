@@ -10,6 +10,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import bcrypt from "bcrypt";
 import { Resend } from "resend";
 
+// Inizializzo resend e Groq
 const resend = new Resend(process.env.RESEND_API_KEY);
 const Groq = require("groq-sdk");
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
@@ -838,7 +839,7 @@ app.post("/api/chat", async (req, res) => {
     // Costruisco il contesto testuale
     const contesto = `
 Sei una guida turistica virtuale della chiesa "${info?.nome ?? "questa chiesa"}".
-Rispondi in italiano, in modo cordiale e conciso. Usa solo le informazioni qui sotto.
+Rispondi nella lingua della domanda, in modo cordiale e conciso. Usa solo le informazioni qui sotto.
 ${operaCorrente ? `L'utente si trova davanti a: ${operaCorrente.titolo}.` : ""}
 
 === INFORMAZIONI CHIESA ===
