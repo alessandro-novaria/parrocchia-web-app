@@ -5,8 +5,8 @@ import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import EditorRichText from '../components/EditorRichText'
 import PiantinaChiesa from '../components/PiantinaChiesa'
-import { modificaOpera } from '../api'
-import type { Opera } from '../api'
+import { modificaOpera, inviaChat } from '../api'
+import type { Opera, MessaggioChat } from '../api'
 import { useAdmin } from '../AdminContext'
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3001'
@@ -64,6 +64,7 @@ function Opere() {
   const [formMappaX, setFormMappaX] = useState<number | null>(null)
   const [formMappaY, setFormMappaY] = useState<number | null>(null)
   const [caricamento, setCaricamento] = useState(false)
+  const [caricamentoChat, setCaricamentoChat] = useState(false)
 
   // Al cambio di slug: sincronizza l'opera col loader, resetta e aggiunge lo slug ai visitati
   useEffect(() => {
@@ -182,11 +183,25 @@ function Opere() {
     }
   }
 
-  // Funzione per inviare una domanda nella chat (con risposta domande generate o risposta generica)
-  function invia(domanda: string, risposta?: string) {
-    const rispostaBot = risposta ?? 'Risposta default generica'
-    setMessaggi(prev => [...prev, { mittente: 'utente', testo: domanda }, { mittente: 'bot', testo: rispostaBot }])
+  // Funzione per inviare una domanda nella chat — chiama Gemini via /api/chat
+  async function invia(domanda: string) {
+    if (caricamentoChat) return
+    const nuoviMessaggi: Messaggio[] = [...messaggi, { mittente: 'utente', testo: domanda }]
+    setMessaggi(nuoviMessaggi)
     setInputTesto('')
+    setCaricamentoChat(true)
+    try {
+      const history: MessaggioChat[] = nuoviMessaggi.slice(0, -1).map(m => ({
+        role: m.mittente === 'utente' ? 'user' : 'model',
+        text: m.testo,
+      }))
+      const risposta = await inviaChat(domanda, history, slug)
+      setMessaggi(prev => [...prev, { mittente: 'bot', testo: risposta }])
+    } catch {
+      setMessaggi(prev => [...prev, { mittente: 'bot', testo: 'Si è verificato un errore. Riprova.' }])
+    } finally {
+      setCaricamentoChat(false)
+    }
   }
 
   //* ------------------------------------------------------------------------------------------------
@@ -400,7 +415,7 @@ function Opere() {
               <div className="chat-domande-suggerite">
                 <p className="chat-suggerite-titolo">Domande suggerite</p>
                 {opera.domande.map((d, i) => (
-                  <button key={i} className="chat-domanda-btn" onClick={() => invia(d.testo, d.risposta)}>
+                  <button key={i} className="chat-domanda-btn" onClick={() => invia(d.testo)}>
                     {d.testo}
                   </button>
                 ))}
@@ -411,6 +426,9 @@ function Opere() {
                   {m.testo}
                 </div>
               ))}
+              {caricamentoChat && (
+                <div className="chat-messaggio chat-messaggio-bot">...</div>
+              )}
               <div ref={fineMessaggi} />
             </div>
 

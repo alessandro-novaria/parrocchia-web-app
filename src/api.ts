@@ -338,6 +338,17 @@ export async function uploadLogo(tipo: 'chiesa' | 'diocesi' | 'favicon', file: F
   return res.json()
 }
 
+// Carica o aggiorna la planimetria (file SVG opzionale + dimensione + orientamento)
+export async function uploadPlanimetria(file: File | null, dimensione: number | null, orizzontale: boolean): Promise<InfoChiesa> {
+  const fd = new FormData()
+  if (file) fd.append('file', file)
+  if (dimensione != null) fd.append('dimensione', String(dimensione))
+  fd.append('orizzontale', String(orizzontale))
+  const res = await fetch(`${BASE}/api/planimetria`, { method: 'POST', body: fd })
+  if (!res.ok) throw new Error('Errore server')
+  return res.json()
+}
+
 //* ----------------------------------------------------------------------------------------------------
 //* DELETE (eliminazione dati)
 // Elimina un'opera per id
@@ -353,17 +364,6 @@ export async function eliminaAttivita(id: number): Promise<void> {
 // Elimina un logo (chiesa, diocesi o favicon)
 export async function eliminaLogo(tipo: 'chiesa' | 'diocesi' | 'favicon'): Promise<void> {
   await fetch(`${BASE}/api/loghi/${tipo}`, { method: 'DELETE' })
-}
-
-// Carica o aggiorna la planimetria (file SVG opzionale + dimensione + orientamento)
-export async function uploadPlanimetria(file: File | null, dimensione: number | null, orizzontale: boolean): Promise<InfoChiesa> {
-  const fd = new FormData()
-  if (file) fd.append('file', file)
-  if (dimensione != null) fd.append('dimensione', String(dimensione))
-  fd.append('orizzontale', String(orizzontale))
-  const res = await fetch(`${BASE}/api/planimetria`, { method: 'POST', body: fd })
-  if (!res.ok) throw new Error('Errore server')
-  return res.json()
 }
 
 // Rimuove la planimetria
@@ -575,6 +575,19 @@ export async function richiestaResetPassword(email: string): Promise<void> {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email })
   })
+}
+
+// POST per inviare un messaggio al chatbot AI
+export interface MessaggioChat { role: 'user' | 'model'; text: string }
+export async function inviaChat(messaggio: string, history: MessaggioChat[], slugOpera?: string): Promise<string> {
+  const res = await fetch(`${BASE}/api/chat`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ messaggio, history, slugOpera })
+  })
+  if (!res.ok) throw new Error('Errore chatbot')
+  const data = await res.json()
+  return data.risposta as string
 }
 
 // POST per confermare il reset password con token e nuova password

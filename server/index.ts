@@ -11,6 +11,8 @@ import bcrypt from "bcrypt";
 import { Resend } from "resend";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
+const Groq = require("groq-sdk");
+const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 const FRONTEND_URL = process.env.FRONTEND_URL ?? "http://localhost:5173";
 
 //* ----------------------------------------------------------------------------------------------------
@@ -227,85 +229,6 @@ app.put("/api/attivita/:id", async (req, res) => {
   })
   res.json(attivita)
 })
-
-// PUT info chiesa (footer)
-app.put("/api/info-chiesa/:id", async (req, res) => {
-  const id = Number(req.params.id);
-  const { nome, indirizzo, telefono, anno_inaugurazione, stile, provincia, latitudine, longitudine } = req.body;
-  try {
-    const aggiornata = await prisma.infoChiesa.update({
-      where: { id },
-      data: { nome, indirizzo, telefono, anno_inaugurazione, stile, provincia, latitudine, longitudine },
-    });
-    res.json(aggiornata);
-  } catch (err) {
-    console.error("Errore modifica info chiesa:", err);
-    res.status(503).json({ errore: "Errore del server" });
-  }
-});
-
-// POST planimetria (carica o aggiorna: file SVG + dimensione + orientamento)
-app.post("/api/planimetria", upload.single("file"), async (req, res) => {
-  try {
-    const info = await prisma.infoChiesa.findFirst();
-    if (!info) { res.status(404).json({ errore: "Nessun record trovato" }); return; }
-
-    const dimensione = req.body.dimensione ? Number(req.body.dimensione) : null;
-    const orizzontale = req.body.orizzontale === "true";
-
-    let planimetria_path = info.planimetria_path;
-    if (req.file) {
-      if (info.planimetria_path) cancellaFile(info.planimetria_path);
-      planimetria_path = "/img/" + req.file.filename;
-    }
-
-    const aggiornata = await prisma.infoChiesa.update({
-      where: { id: info.id },
-      data: { planimetria_path, planimetria_dimensione: dimensione, planimetria_orizzontale: orizzontale },
-    });
-    res.json(aggiornata);
-  } catch (err) {
-    console.error("Errore salvataggio planimetria:", err);
-    res.status(503).json({ errore: "Errore del server" });
-  }
-});
-
-// DELETE planimetria (rimuove file e dati dal DB)
-app.delete("/api/planimetria", async (_req, res) => {
-  try {
-    const info = await prisma.infoChiesa.findFirst();
-    if (!info) { res.status(404).json({ errore: "Non trovato" }); return; }
-    if (info.planimetria_path) cancellaFile(info.planimetria_path);
-    const aggiornata = await prisma.infoChiesa.update({
-      where: { id: info.id },
-      data: { planimetria_path: null, planimetria_dimensione: null, planimetria_orizzontale: false },
-    });
-    res.json(aggiornata);
-  } catch (err) {
-    console.error("Errore rimozione planimetria:", err);
-    res.status(503).json({ errore: "Errore del server" });
-  }
-});
-
-// PUT orari apertura (footer)
-app.put("/api/orari-apertura", async (req, res) => {
-  const orari: { id: number; ore: string }[] = req.body;
-
-  try {
-    await Promise.all(
-      orari.map(({ id, ore }) =>
-        prisma.orarioApertura.update({ where: { id }, data: { ore } })
-      )
-    );
-
-    const aggiornati = await prisma.orarioApertura.findMany({ orderBy: { id: 'asc' } });
-    res.json(aggiornati);
-  }
-  catch (err) {
-    console.error("Errore modifica orari apertura:", err);
-    res.status(503).json({ errore: "Errore del server" });
-  }
-});
 
 // * ----------------------------------------------------------------------------------------------------
 // * POST: per creare nuove attività, opere o card orario
@@ -666,6 +589,94 @@ app.put("/api/credenziali/password", async (req, res) => {
   }
 });
 
+// PUT info chiesa (footer)
+app.put("/api/info-chiesa/:id", async (req, res) => {
+  const id = Number(req.params.id);
+  const { nome, indirizzo, telefono, anno_inaugurazione, stile, provincia, latitudine, longitudine } = req.body;
+  try {
+    const aggiornata = await prisma.infoChiesa.update({
+      where: { id },
+      data: { nome, indirizzo, telefono, anno_inaugurazione, stile, provincia, latitudine, longitudine },
+    });
+    res.json(aggiornata);
+  }
+  catch (err) {
+    console.error("Errore modifica info chiesa:", err);
+    res.status(503).json({ errore: "Errore del server" });
+  }
+});
+
+// POST planimetria (carica o aggiorna: file SVG + dimensione + orientamento)
+app.post("/api/planimetria", upload.single("file"), async (req, res) => {
+  try {
+    const info = await prisma.infoChiesa.findFirst();
+    if (!info) { res.status(404).json({ errore: "Nessun record trovato" }); return; }
+
+    const dimensione = req.body.dimensione ? Number(req.body.dimensione) : null;
+    const orizzontale = req.body.orizzontale === "true";
+
+    let planimetria_path = info.planimetria_path;
+    if (req.file) {
+      if (info.planimetria_path)
+        cancellaFile(info.planimetria_path);
+      planimetria_path = "/img/" + req.file.filename;
+    }
+
+    const aggiornata = await prisma.infoChiesa.update({
+      where: { id: info.id },
+      data: { planimetria_path, planimetria_dimensione: dimensione, planimetria_orizzontale: orizzontale },
+    });
+    res.json(aggiornata);
+  } catch (err) {
+    console.error("Errore salvataggio planimetria:", err);
+    res.status(503).json({ errore: "Errore del server" });
+  }
+});
+
+// DELETE planimetria (rimuove file e dati dal DB)
+app.delete("/api/planimetria", async (_req, res) => {
+  try {
+    const info = await prisma.infoChiesa.findFirst();
+    if (!info) {
+      res.status(404).json({ errore: "Non trovato" });
+      return;
+    }
+
+    if (info.planimetria_path)
+      cancellaFile(info.planimetria_path);
+
+    const aggiornata = await prisma.infoChiesa.update({
+      where: { id: info.id },
+      data: { planimetria_path: null, planimetria_dimensione: null, planimetria_orizzontale: false },
+    });
+    res.json(aggiornata);
+  }
+  catch (err) {
+    console.error("Errore rimozione planimetria:", err);
+    res.status(503).json({ errore: "Errore del server" });
+  }
+});
+
+// PUT orari apertura (footer)
+app.put("/api/orari-apertura", async (req, res) => {
+  const orari: { id: number; ore: string }[] = req.body;
+
+  try {
+    await Promise.all(
+      orari.map(({ id, ore }) =>
+        prisma.orarioApertura.update({ where: { id }, data: { ore } })
+      )
+    );
+
+    const aggiornati = await prisma.orarioApertura.findMany({ orderBy: { id: 'asc' } });
+    res.json(aggiornati);
+  }
+  catch (err) {
+    console.error("Errore modifica orari apertura:", err);
+    res.status(503).json({ errore: "Errore del server" });
+  }
+});
+
 // * ----------------------------------------------------------------------------------------------------
 // * RESET PASSWORD 
 
@@ -784,6 +795,88 @@ app.post("/api/reset-password/conferma", async (req, res) => {
   }
   catch (err) {
     console.error("Errore reset password conferma:", err);
+    res.status(500).json({ errore: "Errore del server" });
+  }
+});
+
+// * ----------------------------------------------------------------------------------------------------
+// * CHATBOT AI
+app.post("/api/chat", async (req, res) => {
+  try {
+    const { messaggio, history = [], slugOpera } = req.body as {
+      messaggio: string;
+      history: { role: "user" | "model"; text: string }[];
+      slugOpera?: string;
+    };
+
+    if (!messaggio?.trim()) {
+      res.status(400).json({ errore: "Messaggio vuoto" });
+      return;
+    }
+
+    // Leggo tutto il contenuto del sito dal DB
+    const [info, opere, attivita, orari, orariApertura] = await Promise.all([
+      prisma.infoChiesa.findFirst(),
+      prisma.opera.findMany({ orderBy: { ordine: "asc" }, include: { info: true } }),
+      prisma.attivita.findMany({ orderBy: { ordine: "asc" } }),
+      prisma.cardOrario.findMany({ include: { righe: { orderBy: { ordine: "asc" } } } }),
+      prisma.orarioApertura.findMany(),
+    ]);
+
+    // Opera corrente (pagina su cui si trova l'utente) — descrizione completa
+    // Altre opere — solo titolo + dettagli chiave (artista, periodo ecc.) per ridurre i token
+    const operaCorrente = opere.find(op => op.qr_slug === slugOpera);
+    const sezioneOpere = opere.map(op => {
+      if (op.qr_slug === slugOpera) {
+        const dettagli = op.info.map(i => `  ${i.nome}: ${i.valore}`).join("\n");
+        return `**${op.titolo}**${op.sottotitolo ? ` — ${op.sottotitolo}` : ""} [SEI QUI]\n${op.descrizione}${dettagli ? `\n${dettagli}` : ""}`;
+      }
+      const dettagliBrevi = op.info.map(i => `${i.nome}: ${i.valore}`).join(", ");
+      return `- ${op.titolo}${op.sottotitolo ? ` — ${op.sottotitolo}` : ""}${dettagliBrevi ? ` (${dettagliBrevi})` : ""}`;
+    }).join("\n");
+
+    // Costruisco il contesto testuale
+    const contesto = `
+Sei una guida turistica virtuale della chiesa "${info?.nome ?? "questa chiesa"}".
+Rispondi in italiano, in modo cordiale e conciso. Usa solo le informazioni qui sotto.
+${operaCorrente ? `L'utente si trova davanti a: ${operaCorrente.titolo}.` : ""}
+
+=== INFORMAZIONI CHIESA ===
+Nome: ${info?.nome ?? "-"}
+Indirizzo: ${info?.indirizzo ?? "-"}
+Telefono: ${info?.telefono ?? "-"}
+Anno inaugurazione: ${info?.anno_inaugurazione ?? "-"}
+Stile: ${info?.stile ?? "-"}
+Provincia: ${info?.provincia ?? "-"}
+
+=== ORARI MESSE E SACRAMENTI ===
+${orari.map(c => `${c.titolo}:\n${c.righe.map(r => `  ${r.nome}: ${r.fascia_oraria}`).join("\n")}`).join("\n\n")}
+
+=== ORARI DI APERTURA ===
+${orariApertura.map(o => `  ${o.giorno}: ${o.ore}`).join("\n")}
+
+=== OPERE D'ARTE E LUOGHI ===
+${sezioneOpere}
+
+=== ATTIVITÀ E INIZIATIVE ===
+${attivita.map(a => `- ${a.titolo}${a.durata ? ` (${a.durata})` : ""}${a.per_chi ? `, per: ${a.per_chi}` : ""}`).join("\n")}
+`.trim();
+
+    const messaggiGroq = [
+      { role: "system", content: contesto },
+      ...history.map(m => ({ role: m.role === "user" ? "user" : "assistant", content: m.text })),
+      { role: "user", content: messaggio },
+    ];
+
+    const completion = await groq.chat.completions.create({
+      model: "llama-3.3-70b-versatile",
+      messages: messaggiGroq,
+    });
+
+    const risposta = completion.choices[0]?.message?.content ?? "Nessuna risposta disponibile.";
+    res.json({ risposta });
+  } catch (err) {
+    console.error("Errore chatbot:", err);
     res.status(500).json({ errore: "Errore del server" });
   }
 });

@@ -84,8 +84,10 @@ function PiantinaChiesa({ opere, slugAttivo, visitati = new Set(), modificabile,
         <rect width={vbW} height={vbH} fill="#ffffff" />
 
         {hasCustom ? (
-          /* Planimetria caricata dall'admin */
-          <image href={planimetriaPath!} x="0" y="0" width={vbW} height={vbH} preserveAspectRatio="xMidYMid meet" />
+          /* Planimetria caricata dall'admin — in orizzontale applico rotate(90°) per ruotare il contenuto dell'SVG */
+          planimetriaOrizzontale
+            ? <image href={planimetriaPath!} x="0" y="0" width={VB_W} height={VB_H} transform={`translate(${VB_H}, 0) rotate(90)`} preserveAspectRatio="none" />
+            : <image href={planimetriaPath!} x="0" y="0" width={VB_W} height={VB_H} preserveAspectRatio="xMidYMid meet" />
         ) : (
           /* Planimetria hardcoded di default */
           <>
