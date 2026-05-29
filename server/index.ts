@@ -15,8 +15,6 @@ const resend = new Resend(process.env.RESEND_API_KEY);
 const Groq = require("groq-sdk");
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 const FRONTEND_URL = process.env.FRONTEND_URL ?? "http://localhost:5173";
-const FIRST_ACCESS_PASSWORD = process.env.FIRST_ACCESS_PASSWORD ?? "Admin@2024!";
-
 function passwordValida(password: string): boolean {
   return (
     password.length >= 8 &&
@@ -472,11 +470,6 @@ app.post("/api/primo-accesso", async (req, res) => {
     return;
   }
 
-  if (nuovaPassword === FIRST_ACCESS_PASSWORD) {
-    res.status(400).json({ errore: "Non puoi usare la password predefinita" });
-    return;
-  }
-
   try {
     const utenti = await prisma.utente.findMany();
     const utente = utenti[0];
@@ -583,10 +576,6 @@ app.put("/api/credenziali/password", async (req, res) => {
   }
   if (!nuovaPassword || !passwordValida(nuovaPassword)) {
     res.status(400).json({ errore: "password_debole" });
-    return;
-  }
-  if (nuovaPassword === FIRST_ACCESS_PASSWORD) {
-    res.status(400).json({ errore: "Non puoi usare la password predefinita" });
     return;
   }
   try {

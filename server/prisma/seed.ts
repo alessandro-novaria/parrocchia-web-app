@@ -86,8 +86,8 @@ async function main() {
   await prisma.rigaOrario.deleteMany({ where: { card_id: cardConfessioni.id } });
   await prisma.rigaOrario.createMany({
     data: [
-      { nome: "Don Jean Marie – Giovedì", fascia_oraria: "20:30 – 21:30", ordine: 1, card_id: cardConfessioni.id },
-      { nome: "Don Jean Marie – Sabato", fascia_oraria: "10:00 – 11:00", ordine: 2, card_id: cardConfessioni.id },
+      { nome: "Don Mario – Giovedì", fascia_oraria: "20:30 – 21:30", ordine: 1, card_id: cardConfessioni.id },
+      { nome: "Don Mario – Sabato", fascia_oraria: "10:00 – 11:00", ordine: 2, card_id: cardConfessioni.id },
       { nome: "Don Andrea – Giovedì", fascia_oraria: "17:30 – 18:30", ordine: 3, card_id: cardConfessioni.id },
     ],
   });
