@@ -123,13 +123,6 @@
   margin: 1.4rem 0 0.5rem 0;
 }
 
-.home-orari-sacerdote {
-  font-size: 0.9rem;
-  font-style: italic;
-  color: #555;
-  margin: 0.8rem 0 0.3rem 0;
-}
-
 .home-orari-tabella {
   width: 100%;
   border-collapse: collapse;
@@ -151,19 +144,6 @@
   font-size: 0.9rem;
   color: #555;
   padding: 0.4rem 0;
-}
-
-.home-orari-nota {
-  font-size: 0.78rem;
-  color: #999;
-  font-style: italic;
-}
-
-.home-mappa-iframe {
-  width: 100%;
-  height: 380px;
-  border: 1px solid #d9d4cc;
-  border-radius: 10px;
 }
 
 .home-mappa-link {

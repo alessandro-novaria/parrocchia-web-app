@@ -10,7 +10,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import bcrypt from "bcrypt";
 import { Resend } from "resend";
 
-// Inizializzo resend e Groq
+// Inizializzo resend e creo l'oggetto Groq
 const resend = new Resend(process.env.RESEND_API_KEY);
 const Groq = require("groq-sdk");
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
@@ -804,6 +804,7 @@ app.post("/api/reset-password/conferma", async (req, res) => {
 // * CHATBOT AI
 app.post("/api/chat", async (req, res) => {
   try {
+    // Estraggo messaggio, cronologia e slug opera (se presente) dal body della richiesta
     const { messaggio, history = [], slugOpera } = req.body as {
       messaggio: string;
       history: { role: "user" | "model"; text: string }[];
@@ -824,9 +825,9 @@ app.post("/api/chat", async (req, res) => {
       prisma.orarioApertura.findMany(),
     ]);
 
-    // Opera corrente (pagina su cui si trova l'utente) — descrizione completa
-    // Altre opere — solo titolo + dettagli chiave (artista, periodo ecc.) per ridurre i token
+    // Per l'opera corrente passo la descrizione completa, per le altre solo le info principali
     const operaCorrente = opere.find(op => op.qr_slug === slugOpera);
+
     const sezioneOpere = opere.map(op => {
       if (op.qr_slug === slugOpera) {
         const dettagli = op.info.map(i => `  ${i.nome}: ${i.valore}`).join("\n");

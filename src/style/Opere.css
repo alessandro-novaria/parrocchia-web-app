@@ -108,25 +108,6 @@
   background-color: #f0ede8;
 }
 
-.titolo-sezione {
-  font-size: 1.2rem;
-  font-weight: bold;
-  color: #353535;
-  margin: 0 0 0.8rem 0;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.titolo-sezione::before {
-  content: '';
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  background-color: #c8a96e;
-  border-radius: 50%;
-}
-
 .descrizione {
   font-size: 1rem;
   line-height: 1.8;
@@ -303,6 +284,10 @@
   flex-shrink: 0;
 }
 
+.chat-domande-suggerite {
+  margin-bottom: 1rem;
+}
+
 .chat-suggerite-titolo {
   font-size: 0.85rem;
   color: #999;
@@ -441,32 +426,6 @@
 
 .form-opera-img-cliccabile:hover {
   opacity: 0.82;
-}
-
-/* Textarea descrizione */
-.form-opera-descrizione {
-  width: 100%;
-  font-size: 1rem;
-  line-height: 1.8;
-  color: #333;
-  font-family: Georgia, 'Times New Roman', serif;
-  border: 1.5px dashed #c9c4bc;
-  border-radius: 6px;
-  background: transparent;
-  outline: none;
-  padding: 0.6rem 0.8rem;
-  resize: vertical;
-  min-height: 160px;
-  box-sizing: border-box;
-  margin: 0 0 2rem 0;
-}
-
-.form-opera-descrizione::placeholder {
-  color: #ccc;
-}
-
-.form-opera-descrizione:focus {
-  border-color: #926d6d;
 }
 
 /* Input dentro le celle della tabella info */

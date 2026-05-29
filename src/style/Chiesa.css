@@ -1,8 +1,6 @@
 /* -------------------- INTESTAZIONE PAGINA -------------------- */
 .chiesa-header {
   margin-top: 150px;
-  /* background-color: #3d2b2b; */
-  /* background-color: #926d6d */
   background-color: #7a5a5a;
   padding: 3.5rem 2rem;
   text-align: center;
@@ -30,6 +28,13 @@
   max-width: 1400px;
   margin: 0 auto;
   padding: 1rem 2rem 5rem;
+}
+
+.chiesa-griglia-sottotitolo {
+  font-size: 0.9rem;
+  color: #777;
+  font-style: italic;
+  margin: -1rem 0 1.5rem 0;
 }
 
 .chiesa-griglia-titolo {
@@ -203,31 +208,6 @@
 
 .form-chiesa-sottotitolo:focus {
   border-bottom-color: #c8a96e;
-}
-
-.form-chiesa-descrizione {
-  width: 100%;
-  font-size: 1rem;
-  line-height: 1.8;
-  color: #555;
-  font-family: Georgia, 'Times New Roman', serif;
-  border: 1.5px dashed #c9c4bc;
-  border-radius: 6px;
-  background: transparent;
-  outline: none;
-  padding: 0.8rem 1rem;
-  resize: vertical;
-  min-height: 200px;
-  box-sizing: border-box;
-  display: block;
-}
-
-.form-chiesa-descrizione::placeholder {
-  color: #ccc;
-}
-
-.form-chiesa-descrizione:focus {
-  border-color: #926d6d;
 }
 
 /* -------------------- RESPONSIVE MOBILE -------------------- */

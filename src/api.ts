@@ -96,6 +96,12 @@ export interface Logo { id: number; tipo: string; percorso: string; nome: string
 export interface PaginaChiesa { id: number; titolo: string; sottotitolo: string; descrizione: string }
 export interface PaginaAttivita { id: number; titolo: string; sottotitolo: string; descrizione: string }
 
+// Per la posizione in cooridnate della chiesa
+export interface RisultatoCerca { lat: number; lon: number; nome: string }
+
+// Per il Chatbot AI
+export interface MessaggioChat { role: 'user' | 'model'; text: string }
+
 //* ----------------------------------------------------------------------------------------------------
 //* Funzioni per interagire con l'API 
 
@@ -269,7 +275,6 @@ export async function aggiornaPosizione(id: number, latitudine: number, longitud
 }
 
 // Cerca coordinate tramite Nominatim (OpenStreetMap) — nessuna API key richiesta
-export interface RisultatoCerca { lat: number; lon: number; nome: string }
 export async function cercaCoordinate(indirizzo: string): Promise<RisultatoCerca[]> {
   const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(indirizzo)}&format=json&limit=5&addressdetails=1`
   const res = await fetch(url, { headers: { 'Accept-Language': 'it', 'User-Agent': 'ChurchWebApp/1.0' } })
@@ -607,7 +612,6 @@ export async function confermaResetPassword(token: string, nuovaPassword: string
 //* ----------------------------------------------------------------------------------------------------
 //* Chatbot AI
 // POST per inviare un messaggio al chatbot AI
-export interface MessaggioChat { role: 'user' | 'model'; text: string }
 export async function inviaChat(messaggio: string, history: MessaggioChat[], slugOpera?: string): Promise<string> {
   const res = await fetch(`${BASE}/api/chat`, {
     method: 'POST',

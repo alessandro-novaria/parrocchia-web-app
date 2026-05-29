@@ -31,7 +31,9 @@ function Opere() {
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   // Dati iniziali dal loader
-  const { opera: operaLoader, opere: opereLoader, infoChiesa } = useLoaderData() as { opera: Opera; opere: Opera[]; infoChiesa: import('../api').InfoChiesa | null }
+  const { opera: operaLoader, opere: opereLoader, infoChiesa } = useLoaderData() as {
+    opera: Opera; opere: Opera[]; infoChiesa: import('../api').InfoChiesa | null
+  }
 
   // State opera (inizializzato dal loader, aggiornabile dopo le modifiche)
   const [opera, setOpera] = useState<Opera>(operaLoader)
@@ -186,10 +188,12 @@ function Opere() {
   // Funzione per inviare una domanda nella chat, con gestione dello stato dei messaggi e chiamata all'API
   async function invia(domanda: string) {
     if (caricamentoChat) return
+
     const nuoviMessaggi: Messaggio[] = [...messaggi, { mittente: 'utente', testo: domanda }]
     setMessaggi(nuoviMessaggi)
     setInputTesto('')
     setCaricamentoChat(true)
+
     try {
       const history: MessaggioChat[] = nuoviMessaggi.slice(0, -1).map(m => ({
         role: m.mittente === 'utente' ? 'user' : 'model',
