@@ -6,7 +6,7 @@ Sito web per la gestione e la consultazione delle informazioni parrocchiali. Inc
 
 | Livello | Tecnologia |
 |---|---|
-| Frontend | React + TypeScript + Vite |
+| Frontend | React + TypeScript + Vite + Tiptap |
 | Backend | Node.js + Express 5 |
 | ORM | Prisma |
 | Database | PostgreSQL |
