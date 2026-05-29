@@ -2,7 +2,9 @@ import { useState, useEffect } from 'react'
 import { useSearchParams, useNavigate } from 'react-router-dom'
 import { confermaResetPassword, verificaTokenReset } from '../api'
 import CampoPassword from '../components/CampoPassword'
+import RequisitPassword from '../components/RequisitPassword'
 import '../style/App.css'
+import { passwordValida } from '../utils/password'
 
 //* ----------------------------------------------------------------------------------------------------
 //* Componente ResetPassword
@@ -16,7 +18,7 @@ function ResetPassword() {
   const [statoToken, setStatoToken] = useState<'verifica' | 'valido' | 'token_non_valido' | 'scaduto' | 'errore'>('verifica')
   const [nuovaPassword, setNuovaPassword] = useState('')
   const [conferma, setConferma] = useState('')
-  const [statoForm, setStatoForm] = useState<'idle' | 'caricamento' | 'ok' | 'non_coincidono' | 'troppo_corta' | 'token_non_valido' | 'scaduto' | 'errore'>('idle')
+  const [statoForm, setStatoForm] = useState<'idle' | 'caricamento' | 'ok' | 'non_coincidono' | 'password_debole' | 'token_non_valido' | 'scaduto' | 'errore'>('idle')
 
   // Verifico il token al montaggio del componente
   useEffect(() => {
@@ -35,8 +37,8 @@ function ResetPassword() {
       return
     }
 
-    if (nuovaPassword.length < 6) {
-      setStatoForm('troppo_corta');
+    if (!passwordValida(nuovaPassword)) {
+      setStatoForm('password_debole');
       return
     }
 
@@ -92,8 +94,9 @@ function ResetPassword() {
         <CampoPassword
           value={nuovaPassword}
           onChange={setNuovaPassword}
-          placeholder="Nuova password (min. 6 caratteri)"
+          placeholder="Nuova password"
         />
+        <RequisitPassword password={nuovaPassword} />
         <CampoPassword
           value={conferma}
           onChange={setConferma}
@@ -103,7 +106,7 @@ function ResetPassword() {
 
         {/* Messaggi di errore in base allo stato del form */}
         {statoForm === 'non_coincidono' && <p className="modal-errore">Le password non coincidono</p>}
-        {statoForm === 'troppo_corta' && <p className="modal-errore">La password deve essere di almeno 6 caratteri</p>}
+        {statoForm === 'password_debole' && <p className="modal-errore">La password non soddisfa i requisiti</p>}
         {statoForm === 'token_non_valido' && <p className="modal-errore">Link non valido o già utilizzato</p>}
         {statoForm === 'scaduto' && <p className="modal-errore">Il link è scaduto. Richiedi un nuovo recupero.</p>}
         {statoForm === 'errore' && <p className="modal-errore">Errore di connessione, riprova</p>}

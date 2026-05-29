@@ -4,7 +4,9 @@ import { fetchAdminInfo, cambiaUsername, cambiaEmail, cambiaPassword, modificaIn
 import type { InfoChiesa, OrarioApertura, RisultatoCerca } from '../api'
 import { useAdmin } from '../AdminContext'
 import CampoPassword from './CampoPassword'
+import RequisitPassword from './RequisitPassword'
 import MappaLeaflet from './MappaLeaflet'
+import { passwordValida } from '../utils/password'
 
 const ORDINE_GIORNI: Record<string, number> = {
   'Lunedì': 0, 'Martedì': 1, 'Mercoledì': 2, 'Giovedì': 3,
@@ -352,6 +354,11 @@ function AreaPersonale({ info, orari, setInfo, setOrari, onChiudi }: Props) {
         setCaricamento(false);
         return
       }
+      if (!passwordValida(formNuovaPassword)) {
+        setErrore('La password non soddisfa i requisiti.');
+        setCaricamento(false);
+        return
+      }
       esito = await cambiaPassword(formPassword, formNuovaPassword, formConfermaPassword)
     }
     setCaricamento(false)
@@ -495,8 +502,8 @@ function AreaPersonale({ info, orari, setInfo, setOrari, onChiudi }: Props) {
                 <>
                   <CampoPassword value={formPassword} onChange={setFormPassword} placeholder="Password attuale" />
                   <CampoPassword value={formNuovaPassword} onChange={setFormNuovaPassword} placeholder="Nuova password" />
+                  <RequisitPassword password={formNuovaPassword} />
                   <CampoPassword value={formConfermaPassword} onChange={setFormConfermaPassword} placeholder="Conferma nuova password" />
-                  <p className="area-personale-suggerimento">Suggerimento: usa almeno 8 caratteri, con lettere, numeri e simboli.</p>
                   {errore && <p className="modal-errore">{errore}</p>}
                   <div className="modal-bottoni">
                     <button className="modal-btn-annulla" onClick={() => apriVista('principale')}>Annulla</button>

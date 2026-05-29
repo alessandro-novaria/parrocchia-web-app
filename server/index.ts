@@ -15,6 +15,16 @@ const resend = new Resend(process.env.RESEND_API_KEY);
 const Groq = require("groq-sdk");
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 const FRONTEND_URL = process.env.FRONTEND_URL ?? "http://localhost:5173";
+const FIRST_ACCESS_PASSWORD = process.env.FIRST_ACCESS_PASSWORD ?? "Admin@2024!";
+
+function passwordValida(password: string): boolean {
+  return (
+    password.length >= 8 &&
+    /[A-Z]/.test(password) &&
+    /[0-9]/.test(password) &&
+    /[!@#$%^&*()\-_=+[\]{}|;:,.<>?/\\~`'"^]/.test(password)
+  );
+}
 
 //* ----------------------------------------------------------------------------------------------------
 //* SETUP PRISMA 
@@ -430,13 +440,17 @@ app.post("/api/login", async (req, res) => {
     }
 
     if (!utente.password_hash) {
-      res.json({ primoAccesso: true });
+      if (password === '') {
+        res.json({ primoAccesso: true });
+      } else {
+        res.status(401).json({ errore: "Username o password errati" });
+      }
       return;
     }
 
     const passwordCorretta = await bcrypt.compare(password, utente.password_hash);
     if (!passwordCorretta) {
-      res.status(401).json({ errore: "Password errata" });
+      res.status(401).json({ errore: "Username o password errati" });
       return;
     }
 
@@ -453,8 +467,13 @@ app.post("/api/login", async (req, res) => {
 app.post("/api/primo-accesso", async (req, res) => {
   const { nuovaPassword } = req.body;
 
-  if (!nuovaPassword || nuovaPassword.length < 6) {
-    res.status(400).json({ errore: "La password deve essere di almeno 6 caratteri" });
+  if (!nuovaPassword || !passwordValida(nuovaPassword)) {
+    res.status(400).json({ errore: "password_debole" });
+    return;
+  }
+
+  if (nuovaPassword === FIRST_ACCESS_PASSWORD) {
+    res.status(400).json({ errore: "Non puoi usare la password predefinita" });
     return;
   }
 
@@ -562,8 +581,12 @@ app.put("/api/credenziali/password", async (req, res) => {
     res.status(400).json({ errore: "Le nuove password non coincidono" });
     return;
   }
-  if (!nuovaPassword || nuovaPassword.length < 6) {
-    res.status(400).json({ errore: "La password deve essere di almeno 6 caratteri" });
+  if (!nuovaPassword || !passwordValida(nuovaPassword)) {
+    res.status(400).json({ errore: "password_debole" });
+    return;
+  }
+  if (nuovaPassword === FIRST_ACCESS_PASSWORD) {
+    res.status(400).json({ errore: "Non puoi usare la password predefinita" });
     return;
   }
   try {
@@ -763,7 +786,7 @@ app.post("/api/reset-password/richiedi", async (req, res) => {
 // CONFERMA: verifico il token e aggiorno la password se tutto è valido
 app.post("/api/reset-password/conferma", async (req, res) => {
   const { token, nuovaPassword } = req.body;
-  if (!token || !nuovaPassword || nuovaPassword.length < 6) {
+  if (!token || !nuovaPassword || !passwordValida(nuovaPassword)) {
     res.status(400).json({ errore: "Dati non validi" });
     return;
   }

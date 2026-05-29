@@ -311,6 +311,23 @@
   background: #a9362a;
 }
 
+/* -------------------- REQUISITI PASSWORD -------------------- */
+.requisit-password {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.requisit-password-voce {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #c0392b;
+}
+
+.requisit-password-voce.ok {
+  color: #2d7a4f;
+}
+
 /* -------------------- AREA PERSONALE -------------------- */
 .area-personale-box {
   background: #ffffff;

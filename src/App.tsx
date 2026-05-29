@@ -5,6 +5,8 @@ import { AdminContext, useAdmin } from './AdminContext'
 import { loginAdmin, fetchLoghi, richiestaResetPassword, impostaPrimaPassword } from './api'
 import type { Logo } from './api'
 import CampoPassword from './components/CampoPassword'
+import RequisitPassword from './components/RequisitPassword'
+import { passwordValida } from './utils/password'
 
 //* ----------------------------------------------------------------------------------------------------
 //* Funzioni ScrollTop e MatitaBtn
@@ -65,7 +67,7 @@ function App() {
   const [resetCaricamento, setResetCaricamento] = useState(false)
   const [primoAccessoPassword, setPrimoAccessoPassword] = useState('')
   const [primoAccessoConferma, setPrimoAccessoConferma] = useState('')
-  const [primoAccessoErrore, setPrimoAccessoErrore] = useState<'non_coincidono' | 'troppo_corta' | 'errore' | null>(null)
+  const [primoAccessoErrore, setPrimoAccessoErrore] = useState<'non_coincidono' | 'password_debole' | 'errore' | null>(null)
   const [primoAccessoCaricamento, setPrimoAccessoCaricamento] = useState(false)
 
   // Stato navigazione per la barra di caricamento
@@ -146,8 +148,8 @@ function App() {
       return
     }
 
-    if (primoAccessoPassword.length < 6) {
-      setPrimoAccessoErrore('troppo_corta');
+    if (!passwordValida(primoAccessoPassword)) {
+      setPrimoAccessoErrore('password_debole');
       return
     }
 
@@ -167,7 +169,7 @@ function App() {
       setPrimoAccessoErrore(null)
     }
     else {
-      setPrimoAccessoErrore(esito === 'troppo_corta' ? 'troppo_corta' : 'errore')
+      setPrimoAccessoErrore('errore')
     }
   }
 
@@ -285,8 +287,9 @@ function App() {
                 <CampoPassword
                   value={primoAccessoPassword}
                   onChange={setPrimoAccessoPassword}
-                  placeholder="Nuova password (min. 6 caratteri)"
+                  placeholder="Nuova password"
                 />
+                <RequisitPassword password={primoAccessoPassword} />
                 <CampoPassword
                   value={primoAccessoConferma}
                   onChange={setPrimoAccessoConferma}
@@ -294,7 +297,7 @@ function App() {
                   onKeyDown={e => { if (e.key === 'Enter') handlePrimoAccesso() }}
                 />
                 {primoAccessoErrore === 'non_coincidono' && <p className="modal-errore">Le password non coincidono</p>}
-                {primoAccessoErrore === 'troppo_corta' && <p className="modal-errore">La password deve essere di almeno 6 caratteri</p>}
+                {primoAccessoErrore === 'password_debole' && <p className="modal-errore">La password non soddisfa i requisiti</p>}
                 {primoAccessoErrore === 'errore' && <p className="modal-errore">Errore di connessione, riprova</p>}
                 <div className="modal-bottoni" style={{ justifyContent: 'center' }}>
                   <button className="modal-btn-accedi" onClick={handlePrimoAccesso} disabled={primoAccessoCaricamento}>

@@ -1,7 +1,6 @@
 import "dotenv/config";
 import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
-import bcrypt from "bcrypt";
 
 const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL! });
 const prisma = new PrismaClient({ adapter });
@@ -37,13 +36,13 @@ async function main() {
 
   // -------------------- ORARI DI APERTURA --------------------
   const orariApertura = [
-    { giorno: "Lunedì",    ore: "06:30 – 18:30" },
-    { giorno: "Martedì",   ore: "06:30 – 18:30" },
+    { giorno: "Lunedì", ore: "06:30 – 18:30" },
+    { giorno: "Martedì", ore: "06:30 – 18:30" },
     { giorno: "Mercoledì", ore: "06:30 – 18:30" },
-    { giorno: "Giovedì",   ore: "06:30 – 18:30" },
-    { giorno: "Venerdì",   ore: "06:30 – 18:30" },
-    { giorno: "Sabato",    ore: "06:30 – 18:30" },
-    { giorno: "Domenica",  ore: "08:30 – 18:30" },
+    { giorno: "Giovedì", ore: "06:30 – 18:30" },
+    { giorno: "Venerdì", ore: "06:30 – 18:30" },
+    { giorno: "Sabato", ore: "06:30 – 18:30" },
+    { giorno: "Domenica", ore: "08:30 – 18:30" },
   ];
   await prisma.orarioApertura.deleteMany();
   await prisma.orarioApertura.createMany({ data: orariApertura });
@@ -58,9 +57,9 @@ async function main() {
   await prisma.rigaOrario.deleteMany({ where: { card_id: cardMesse.id } });
   await prisma.rigaOrario.createMany({
     data: [
-      { nome: "Giorni feriali",   fascia_oraria: "08:30 · 18:30 (sospesa in luglio e agosto)", ordine: 1, card_id: cardMesse.id },
+      { nome: "Giorni feriali", fascia_oraria: "08:30 · 18:30 (sospesa in luglio e agosto)", ordine: 1, card_id: cardMesse.id },
       { nome: "Giorni prefestivi", fascia_oraria: "17:00 · 18:30", ordine: 2, card_id: cardMesse.id },
-      { nome: "Giorni festivi",   fascia_oraria: "08:30 · 10:30 · 18:30", ordine: 3, card_id: cardMesse.id },
+      { nome: "Giorni festivi", fascia_oraria: "08:30 · 10:30 · 18:30", ordine: 3, card_id: cardMesse.id },
     ],
   });
 
@@ -73,8 +72,8 @@ async function main() {
   await prisma.rigaOrario.deleteMany({ where: { card_id: cardCelebrazioni.id } });
   await prisma.rigaOrario.createMany({
     data: [
-      { nome: "Preghiera delle Lodi",  fascia_oraria: "Lun – Sab · 08:15", ordine: 1, card_id: cardCelebrazioni.id },
-      { nome: "Adorazione Eucaristica", fascia_oraria: "Giovedì · 17:30",  ordine: 2, card_id: cardCelebrazioni.id },
+      { nome: "Preghiera delle Lodi", fascia_oraria: "Lun – Sab · 08:15", ordine: 1, card_id: cardCelebrazioni.id },
+      { nome: "Adorazione Eucaristica", fascia_oraria: "Giovedì · 17:30", ordine: 2, card_id: cardCelebrazioni.id },
     ],
   });
 
@@ -88,8 +87,8 @@ async function main() {
   await prisma.rigaOrario.createMany({
     data: [
       { nome: "Don Jean Marie – Giovedì", fascia_oraria: "20:30 – 21:30", ordine: 1, card_id: cardConfessioni.id },
-      { nome: "Don Jean Marie – Sabato",  fascia_oraria: "10:00 – 11:00", ordine: 2, card_id: cardConfessioni.id },
-      { nome: "Don Andrea – Giovedì",     fascia_oraria: "17:30 – 18:30", ordine: 3, card_id: cardConfessioni.id },
+      { nome: "Don Jean Marie – Sabato", fascia_oraria: "10:00 – 11:00", ordine: 2, card_id: cardConfessioni.id },
+      { nome: "Don Andrea – Giovedì", fascia_oraria: "17:30 – 18:30", ordine: 3, card_id: cardConfessioni.id },
     ],
   });
 
@@ -158,10 +157,10 @@ La cappella ospita anche il dipinto dedicato ai santi protettori dei muratori e 
       mappa_y: null,
       info: {
         create: [
-          { nome: "Autore",     valore: "Giovanni Filippo Marvaldi", ordine: 1 },
-          { nome: "Periodo",    valore: "XV secolo",                 ordine: 2 },
-          { nome: "Anno",       valore: "1625 / 1733",               ordine: 3 },
-          { nome: "Dimensioni", valore: "246 × 243 cm",              ordine: 4 },
+          { nome: "Autore", valore: "Giovanni Filippo Marvaldi", ordine: 1 },
+          { nome: "Periodo", valore: "XV secolo", ordine: 2 },
+          { nome: "Anno", valore: "1625 / 1733", ordine: 3 },
+          { nome: "Dimensioni", valore: "246 × 243 cm", ordine: 4 },
           { nome: "Ubicazione", valore: "Santuario della Madonna Miracolosa, Taggia", ordine: 5 },
         ],
       },
@@ -199,10 +198,10 @@ Al centro dell'altare, si trova l'ancona di Maurizio Carrega Madonna con Gesù B
       mappa_y: null,
       info: {
         create: [
-          { nome: "Autore",     valore: "Maurizio Carrega",          ordine: 1 },
-          { nome: "Periodo",    valore: "XVI–XVIII secolo",           ordine: 2 },
-          { nome: "Anno",       valore: "1578 / 1785",               ordine: 3 },
-          { nome: "Dimensioni", valore: "n.d.",                      ordine: 4 },
+          { nome: "Autore", valore: "Maurizio Carrega", ordine: 1 },
+          { nome: "Periodo", valore: "XVI–XVIII secolo", ordine: 2 },
+          { nome: "Anno", valore: "1578 / 1785", ordine: 3 },
+          { nome: "Dimensioni", valore: "n.d.", ordine: 4 },
           { nome: "Ubicazione", valore: "Santuario della Madonna Miracolosa, Taggia", ordine: 5 },
         ],
       },
@@ -277,14 +276,13 @@ Al centro dell'altare, si trova l'ancona di Maurizio Carrega Madonna con Gesù B
   });
 
   // -------------------- UTENTE ADMIN --------------------
-  const passwordHash = await bcrypt.hash("parroco123", 10);
   await prisma.utente.upsert({
     where: { username: "admin" },
     update: {},
     create: {
       username: "admin",
-      password_hash: passwordHash,
-      email: "parrocchia.taggia@example.com",
+      password_hash: "",
+      email: "parrocchia@example.com",
     },
   });
 

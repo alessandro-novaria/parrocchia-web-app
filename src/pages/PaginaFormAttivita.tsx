@@ -12,7 +12,13 @@ const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3001'
 type TipoSfondo = 'colore' | 'immagine'
 
 function toSlug(str: string): string {
-  return str.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9\s-]/g, '').trim().replace(/\s+/g, '-')
+  return str
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9\s-]/g, '')
+    .trim()
+    .replace(/\s+/g, '-')
 }
 
 //* ----------------------------------------------------------------------------------------------------
