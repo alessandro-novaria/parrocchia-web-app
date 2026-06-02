@@ -107,7 +107,7 @@ export interface MessaggioChat { role: 'user' | 'model'; text: string }
 
 //* FETCH (lettura dati)
 // Indirizzo del server
-const BASE = import.meta.env.VITE_API_URL ?? "http://localhost:3001"
+const BASE = import.meta.env.VITE_API_URL ?? ""
 
 // Fetch di tutte le card Opere
 export async function fetchOpere(): Promise<Opera[]> {
