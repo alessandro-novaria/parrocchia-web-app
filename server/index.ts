@@ -463,10 +463,16 @@ app.post("/api/login", async (req, res) => {
 //* ----------------------------------------------------------------------------------------------------
 //* Primo accesso — imposta la password iniziale (usato quando password_hash è '' o NULL)
 app.post("/api/primo-accesso", async (req, res) => {
-  const { nuovaPassword } = req.body;
+  const { nuovaPassword, email } = req.body;
 
   if (!nuovaPassword || !passwordValida(nuovaPassword)) {
     res.status(400).json({ errore: "password_debole" });
+    return;
+  }
+
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!email || !emailRegex.test(email)) {
+    res.status(400).json({ errore: "email_non_valida" });
     return;
   }
 
@@ -484,7 +490,7 @@ app.post("/api/primo-accesso", async (req, res) => {
     }
 
     const nuovoHash = await bcrypt.hash(nuovaPassword.trim(), 10);
-    await prisma.utente.update({ where: { id: utente.id }, data: { password_hash: nuovoHash } });
+    await prisma.utente.update({ where: { id: utente.id }, data: { password_hash: nuovoHash, email } });
     res.json({ ok: true, username: utente.username });
   }
   catch (err) {

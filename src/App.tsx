@@ -67,7 +67,8 @@ function App() {
   const [resetCaricamento, setResetCaricamento] = useState(false)
   const [primoAccessoPassword, setPrimoAccessoPassword] = useState('')
   const [primoAccessoConferma, setPrimoAccessoConferma] = useState('')
-  const [primoAccessoErrore, setPrimoAccessoErrore] = useState<'non_coincidono' | 'password_debole' | 'errore' | null>(null)
+  const [primoAccessoEmail, setPrimoAccessoEmail] = useState('')
+  const [primoAccessoErrore, setPrimoAccessoErrore] = useState<'non_coincidono' | 'password_debole' | 'email_non_valida' | 'errore' | null>(null)
   const [primoAccessoCaricamento, setPrimoAccessoCaricamento] = useState(false)
 
   // Stato navigazione per la barra di caricamento
@@ -109,6 +110,7 @@ function App() {
     setResetEmail('')
     setPrimoAccessoPassword('')
     setPrimoAccessoConferma('')
+    setPrimoAccessoEmail('')
     setPrimoAccessoErrore(null)
     setPrimoAccessoCaricamento(false)
   }
@@ -153,8 +155,14 @@ function App() {
       return
     }
 
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    if (!emailRegex.test(primoAccessoEmail.trim())) {
+      setPrimoAccessoErrore('email_non_valida')
+      return
+    }
+
     setPrimoAccessoCaricamento(true)
-    const esito = await impostaPrimaPassword(primoAccessoPassword)
+    const esito = await impostaPrimaPassword(primoAccessoPassword, primoAccessoEmail.trim())
     setPrimoAccessoCaricamento(false)
 
     if (esito === 'ok') {
@@ -166,6 +174,7 @@ function App() {
       setLoginPassword('')
       setPrimoAccessoPassword('')
       setPrimoAccessoConferma('')
+      setPrimoAccessoEmail('')
       setPrimoAccessoErrore(null)
     }
     else {
@@ -281,8 +290,8 @@ function App() {
             {vistaModal === 'primo_accesso' && (
               <div className="area-personale-form">
                 <p className="area-personale-suggerimento" style={{ textAlign: 'center' }}>
-                  Benvenuto. Scegli una password per il tuo account.
-                  Potrai modificarla in qualsiasi momento dall'area personale.
+                  Benvenuto. Scegli una password e inserisci la tua email.
+                  Potrai modificarli in qualsiasi momento dall'area personale.
                 </p>
                 <CampoPassword
                   value={primoAccessoPassword}
@@ -294,10 +303,18 @@ function App() {
                   value={primoAccessoConferma}
                   onChange={setPrimoAccessoConferma}
                   placeholder="Conferma password"
+                />
+                <input
+                  className="modal-campo"
+                  type="email"
+                  placeholder="Email per recupero password"
+                  value={primoAccessoEmail}
+                  onChange={e => setPrimoAccessoEmail(e.target.value)}
                   onKeyDown={e => { if (e.key === 'Enter') handlePrimoAccesso() }}
                 />
                 {primoAccessoErrore === 'non_coincidono' && <p className="modal-errore">Le password non coincidono</p>}
                 {primoAccessoErrore === 'password_debole' && <p className="modal-errore">La password non soddisfa i requisiti</p>}
+                {primoAccessoErrore === 'email_non_valida' && <p className="modal-errore">Inserisci un indirizzo email valido</p>}
                 {primoAccessoErrore === 'errore' && <p className="modal-errore">Errore di connessione, riprova</p>}
                 <div className="modal-bottoni" style={{ justifyContent: 'center' }}>
                   <button className="modal-btn-accedi" onClick={handlePrimoAccesso} disabled={primoAccessoCaricamento}>

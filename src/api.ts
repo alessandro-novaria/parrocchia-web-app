@@ -453,12 +453,12 @@ export async function loginAdmin(username: string, password: string): Promise<'o
 }
 
 // POST per impostare la prima password al primo accesso
-export async function impostaPrimaPassword(nuovaPassword: string): Promise<'ok' | 'troppo_corta' | 'errore'> {
+export async function impostaPrimaPassword(nuovaPassword: string, email: string): Promise<'ok' | 'troppo_corta' | 'errore'> {
   try {
     const res = await fetch(`${BASE}/api/primo-accesso`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ nuovaPassword })
+      body: JSON.stringify({ nuovaPassword, email })
     })
     if (res.ok)
       return 'ok'
