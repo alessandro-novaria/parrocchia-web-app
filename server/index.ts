@@ -902,6 +902,15 @@ ${attivita.map(a => `- ${a.titolo}${a.durata ? ` (${a.durata})` : ""}${a.per_chi
 });
 
 // * ----------------------------------------------------------------------------------------------------
+// * FILE STATICI
+const distPath = path.join(__dirname, '../dist');
+app.use(express.static(distPath));
+
+app.get('/{*any}', (_req, res) => {
+  res.sendFile(path.join(distPath, 'index.html'));
+});
+
+// * ----------------------------------------------------------------------------------------------------
 // * AVVIO
 app.listen(PORT, () => {
   console.log(`Server avviato su http://localhost:${PORT}`);
