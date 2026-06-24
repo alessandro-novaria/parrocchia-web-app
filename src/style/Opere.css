@@ -233,6 +233,14 @@
   flex-shrink: 0;
 }
 
+.chat-intestazione-nota {
+  font-family: sans-serif;
+  font-size: 0.7rem;
+  opacity: 0.75;
+  margin: 0.2rem 0 0;
+  font-style: italic;
+}
+
 .chat-chiudi {
   background: none;
   border: none;

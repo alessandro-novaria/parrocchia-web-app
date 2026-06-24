@@ -69,7 +69,7 @@ FRONTEND_URL=https://dominio-del-sito.it
 
 - `DATABASE_URL` — stringa di connessione PostgreSQL
 - `RESEND_API_KEY` — chiave API Resend per l'invio email (usato per il reset password)
-- `GROQ_API_KEY` — chiave API Groq per il chatbot (modello gratuito `meta-llama/llama-4-scout-17b-16e-instruct`)
+- `GROQ_API_KEY` — chiave API Groq per il chatbot (modello gratuito `openai/gpt-oss-120b`)
 - `FRONTEND_URL` — URL pubblico del sito, usato nei link delle email di reset password. In locale può essere omessa (default: `http://localhost:5173`)
 
 ---

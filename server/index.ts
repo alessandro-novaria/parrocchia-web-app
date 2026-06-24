@@ -202,13 +202,14 @@ app.patch("/api/opere/ordine", async (req, res) => {
 // PUT opera esistente
 app.put("/api/opere/:id", async (req, res) => {
   const id = Number(req.params.id)
-  const { titolo, sottotitolo, immagine, descrizione, qr_slug, mappa_x, mappa_y, info } = req.body
+  const { titolo, sottotitolo, immagine, descrizione, qr_slug, mappa_x, mappa_y, info, domande } = req.body
 
   const vecchia = await prisma.opera.findUnique({ where: { id }, select: { immagine: true } })
   if (vecchia?.immagine && immagine && vecchia.immagine !== immagine) cancellaFile(vecchia.immagine)
 
-  // Cancello le info vecchie e le ricreo
+  // Cancello le info e le domande vecchie e le ricreo
   await prisma.infoOpera.deleteMany({ where: { opera_id: id } })
+  await prisma.domanda.deleteMany({ where: { opera_id: id } })
 
   const opera = await prisma.opera.update({
     where: { id },
@@ -218,6 +219,9 @@ app.put("/api/opere/:id", async (req, res) => {
         create: (info ?? []).map((r: { nome: string; valore: string }, i: number) => ({
           nome: r.nome, valore: r.valore, ordine: i
         }))
+      },
+      domande: {
+        create: (domande ?? []).filter((t: string) => t.trim()).map((testo: string) => ({ testo, risposta: "" }))
       }
     },
     include: { info: { orderBy: { ordine: "asc" } }, domande: true }
@@ -254,7 +258,7 @@ app.post("/api/attivita", async (req, res) => {
 
 // POST opera
 app.post("/api/opere", async (req, res) => {
-  const { titolo, sottotitolo, immagine, descrizione, qr_slug, mappa_x, mappa_y, info } = req.body
+  const { titolo, sottotitolo, immagine, descrizione, qr_slug, mappa_x, mappa_y, info, domande } = req.body
   const count = await prisma.opera.count()
   const opera = await prisma.opera.create({
     data: {
@@ -263,6 +267,9 @@ app.post("/api/opere", async (req, res) => {
         create: (info ?? []).map((r: { nome: string; valore: string }, i: number) => ({
           nome: r.nome, valore: r.valore, ordine: i
         }))
+      },
+      domande: {
+        create: (domande ?? []).filter((t: string) => t.trim()).map((testo: string) => ({ testo, risposta: "" }))
       }
     },
     include: { info: { orderBy: { ordine: "asc" } }, domande: true }
@@ -849,7 +856,7 @@ app.post("/api/chat", async (req, res) => {
     const sezioneOpere = opere.map(op => {
       if (op.qr_slug === slugOpera) {
         const dettagli = op.info.map(i => `  ${i.nome}: ${i.valore}`).join("\n");
-        return `**${op.titolo}**${op.sottotitolo ? ` — ${op.sottotitolo}` : ""} [SEI QUI]\n${op.descrizione}${dettagli ? `\n${dettagli}` : ""}`;
+        return `${op.titolo}${op.sottotitolo ? ` — ${op.sottotitolo}` : ""} [SEI QUI]\n${op.descrizione}${dettagli ? `\n${dettagli}` : ""}`;
       }
       const dettagliBrevi = op.info.map(i => `${i.nome}: ${i.valore}`).join(", ");
       return `- ${op.titolo}${op.sottotitolo ? ` — ${op.sottotitolo}` : ""}${dettagliBrevi ? ` (${dettagliBrevi})` : ""}`;
@@ -858,7 +865,13 @@ app.post("/api/chat", async (req, res) => {
     // Costruisco il contesto testuale
     const contesto = `
 Sei una guida turistica virtuale della chiesa "${info?.nome ?? "questa chiesa"}".
-Rispondi nella lingua della domanda, in modo cordiale e conciso. Usa solo le informazioni qui sotto.
+Rispondi nella lingua della domanda, in modo breve e colloquiale, come in una conversazione naturale.
+Non usare grassetto, corsivo, elenchi puntati o qualsiasi altra formattazione markdown: solo testo semplice.
+Usa ESCLUSIVAMENTE le informazioni fornite qui sotto. Se l'utente chiede qualcosa che non è presente in queste 
+informazioni, scusati cordialmente e spiega con parole tue — ogni volta in modo leggermente diverso, mai con 
+una frase fissa — che puoi aiutarlo solo con ciò che riguarda la chiesa e le opere al suo interno. 
+Puoi citare il nome della chiesa. Non usare mai le tue conoscenze generali o esterne, nemmeno se sei 
+sicuro della risposta.
 ${operaCorrente ? `L'utente si trova davanti a: ${operaCorrente.titolo}.` : ""}
 
 === INFORMAZIONI CHIESA ===
@@ -889,7 +902,7 @@ ${attivita.map(a => `- ${a.titolo}${a.durata ? ` (${a.durata})` : ""}${a.per_chi
     ];
 
     const completion = await groq.chat.completions.create({
-      model: "meta-llama/llama-4-scout-17b-16e-instruct",
+      model: "openai/gpt-oss-120b",
       messages: messaggiGroq,
     });
 

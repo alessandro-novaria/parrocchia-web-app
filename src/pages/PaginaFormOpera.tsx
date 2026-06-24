@@ -40,6 +40,7 @@ function PaginaFormOpera() {
   const [anteprima, setAnteprima] = useState('')
   const [fileImmagine, setFileImmagine] = useState<File | null>(null)
   const [info, setInfo] = useState<InfoRow[]>([])
+  const [domande, setDomande] = useState<string[]>([])
   const [mappaX, setMappaX] = useState<number | null>(null)
   const [mappaY, setMappaY] = useState<number | null>(null)
   const [errore, setErrore] = useState('')
@@ -77,6 +78,19 @@ function PaginaFormOpera() {
 
   function aggiornaInfo(idx: number, campo: 'nome' | 'valore', valore: string) {
     setInfo(prev => prev.map((r, i) => i === idx ? { ...r, [campo]: valore } : r))
+  }
+
+  function aggiungiDomanda() {
+    if (domande.length >= 3) return
+    setDomande(prev => [...prev, ''])
+  }
+
+  function rimuoviDomanda(idx: number) {
+    setDomande(prev => prev.filter((_, i) => i !== idx))
+  }
+
+  function aggiornaDomanda(idx: number, valore: string) {
+    setDomande(prev => prev.map((d, i) => i === idx ? valore : d))
   }
 
   // Funzione per salvare l'opera (titolo, descrizione, slug e immagine obbligatori)
@@ -118,6 +132,7 @@ function PaginaFormOpera() {
         mappa_x: mappaX,
         mappa_y: mappaY,
         info: info.filter(r => r.nome.trim()),
+        domande: domande.filter(d => d.trim()),
       })
 
       // Navigo programmaticamente a chiesa dopo il salvataggio
@@ -224,6 +239,33 @@ function PaginaFormOpera() {
             </tbody>
           </table>
           <button className="form-opera-aggiungi-info" onClick={aggiungiInfo} title="Aggiungi campo">+</button>
+        </div>
+
+        {/* Domande suggerite chatbot */}
+        <div className="riquadro-info">
+          <h3 className="riquadro-titolo">Domande suggerite chatbot (max 3)</h3>
+          <table className="tabella-info">
+            <tbody>
+              {domande.map((d, i) => (
+                <tr key={i}>
+                  <td className="info-valore" style={{ width: '100%' }}>
+                    <input
+                      className="form-opera-info-input"
+                      placeholder="Es. Chi ha dipinto questa cappella?"
+                      value={d}
+                      onChange={e => aggiornaDomanda(i, e.target.value)}
+                    />
+                  </td>
+                  <td style={{ width: '32px', verticalAlign: 'middle' }}>
+                    <button className="form-opera-rimuovi-info" onClick={() => rimuoviDomanda(i)}>✕</button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {domande.length < 3 && (
+            <button className="form-opera-aggiungi-info" onClick={aggiungiDomanda} title="Aggiungi domanda">+</button>
+          )}
         </div>
 
         {/* Slug */}

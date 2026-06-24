@@ -61,6 +61,7 @@ function Opere() {
   const [formDescrizione, setFormDescrizione] = useState('')
   const [formQrSlug, setFormQrSlug] = useState('')
   const [formInfo, setFormInfo] = useState<InfoRow[]>([])
+  const [formDomande, setFormDomande] = useState<string[]>([])
   const [formAnteprima, setFormAnteprima] = useState('')
   const [formFileImmagine, setFormFileImmagine] = useState<File | null>(null)
   const [formMappaX, setFormMappaX] = useState<number | null>(null)
@@ -91,6 +92,7 @@ function Opere() {
       setFormDescrizione(opera.descrizione)
       setFormQrSlug(opera.qr_slug)
       setFormInfo(opera.info.map(i => ({ nome: i.nome, valore: i.valore })))
+      setFormDomande(opera.domande.map(d => d.testo))
       setFormAnteprima(opera.immagine)
       setFormFileImmagine(null)
       setFormMappaX(opera.mappa_x)
@@ -143,6 +145,19 @@ function Opere() {
     setFormInfo(prev => prev.map((r, i) => i === idx ? { ...r, [campo]: valore } : r))
   }
 
+  function aggiungiDomanda() {
+    if (formDomande.length >= 3) return
+    setFormDomande(prev => [...prev, ''])
+  }
+
+  function rimuoviDomanda(idx: number) {
+    setFormDomande(prev => prev.filter((_, i) => i !== idx))
+  }
+
+  function aggiornaDomanda(idx: number, valore: string) {
+    setFormDomande(prev => prev.map((d, i) => i === idx ? valore : d))
+  }
+
   // Funzione per salvare le modifiche dell'opera, con upload immagine se necessario
   async function salva() {
     if (!opera) return
@@ -171,6 +186,7 @@ function Opere() {
         mappa_x: formMappaX,
         mappa_y: formMappaY,
         info: formInfo.filter(r => r.nome.trim()),
+        domande: formDomande.filter(d => d.trim()),
       })
 
       // Dopo aver salvato, setto lo state dell'opera con i nuovi dati e esco dalla edit mode
@@ -348,6 +364,35 @@ function Opere() {
               </div>
             )}
 
+            {/* Domande suggerite chatbot */}
+            {isEditMode && (
+              <div className="riquadro-info">
+                <h3 className="riquadro-titolo">Domande suggerite chatbot (max 3)</h3>
+                <table className="tabella-info">
+                  <tbody>
+                    {formDomande.map((d, i) => (
+                      <tr key={i}>
+                        <td className="info-valore" style={{ width: '100%' }}>
+                          <input
+                            className="form-opera-info-input"
+                            placeholder="Es. Chi ha dipinto questa cappella?"
+                            value={d}
+                            onChange={e => aggiornaDomanda(i, e.target.value)}
+                          />
+                        </td>
+                        <td style={{ width: '32px', verticalAlign: 'middle' }}>
+                          <button className="form-opera-rimuovi-info" onClick={() => rimuoviDomanda(i)}>✕</button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {formDomande.length < 3 && (
+                  <button className="form-opera-aggiungi-info" onClick={aggiungiDomanda} title="Aggiungi domanda">+</button>
+                )}
+              </div>
+            )}
+
             {/* Planimetria in edit mode (per riposizionare il pallino) */}
             <h2
               className="chiesa-griglia-titolo"
@@ -413,19 +458,25 @@ function Opere() {
         {chatAperta && (
           <div className="pannello-chat" style={{ '--chat-larghezza': `${chatLarghezza}%` } as React.CSSProperties}>
             <div className="chat-intestazione">
-              <span>Assistente AI</span>
+              <div>
+                <span>Assistente AI</span>
+                <p className="chat-intestazione-nota">Ciao, sono qui per guidarti tra le opere e la storia della chiesa.
+                  Le mie risposte si basano solo su ciò che trovi in questo sito.</p>
+              </div>
               <button className="chat-chiudi" onClick={() => setChatAperta(false)}>✕</button>
             </div>
 
             <div className="chat-corpo">
-              <div className="chat-domande-suggerite">
-                <p className="chat-suggerite-titolo">Domande suggerite</p>
-                {opera.domande.map((d, i) => (
-                  <button key={i} className="chat-domanda-btn" onClick={() => invia(d.testo)}>
-                    {d.testo}
-                  </button>
-                ))}
-              </div>
+              {opera.domande.length > 0 && (
+                <div className="chat-domande-suggerite">
+                  <p className="chat-suggerite-titolo">Domande suggerite</p>
+                  {opera.domande.map((d, i) => (
+                    <button key={i} className="chat-domanda-btn" onClick={() => invia(d.testo)}>
+                      {d.testo}
+                    </button>
+                  ))}
+                </div>
+              )}
 
               {messaggi.map((m, i) => (
                 <div key={i} className={`chat-messaggio chat-messaggio-${m.mittente}`}>

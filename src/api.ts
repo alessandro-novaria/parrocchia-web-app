@@ -27,6 +27,7 @@ export interface OperaInput {
   mappa_x: number | null
   mappa_y: number | null
   info: { nome: string; valore: string }[]
+  domande: string[]
 }
 
 // Per ricevere le attività dal server
