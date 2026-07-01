@@ -11,7 +11,7 @@ Sito web per la gestione e la consultazione delle informazioni parrocchiali. Inc
 | ORM | Prisma |
 | Database | PostgreSQL |
 | Email | Resend |
-| Chatbot | Groq (LLaMA) |
+| Chatbot | Groq |
 
 ---
 
@@ -69,8 +69,25 @@ FRONTEND_URL=https://dominio-del-sito.it
 
 - `DATABASE_URL` — stringa di connessione PostgreSQL
 - `RESEND_API_KEY` — chiave API Resend per l'invio email (usato per il reset password)
-- `GROQ_API_KEY` — chiave API Groq per il chatbot (modello gratuito `openai/gpt-oss-120b`)
+- `GROQ_API_KEY` — chiave API Groq per il chatbot. Il modello usato è configurabile in `server/index.ts` (variabile `model` nella chiamata `groq.chat.completions.create`). Account gratuito su [console.groq.com](https://console.groq.com).
 - `FRONTEND_URL` — URL pubblico del sito, usato nei link delle email di reset password. In locale può essere omessa (default: `http://localhost:5173`)
+
+---
+
+## Configurazione email
+
+Le email di recupero password vengono inviate tramite **Resend**. Per configurarle:
+
+1. Creare un account su [resend.com](https://resend.com) e ottenere una `RESEND_API_KEY`
+2. Impostare l'**email del destinatario** (il parroco) durante il primo accesso amministratore — viene salvata nel profilo admin e usata come indirizzo di recupero password. L'email è modificabile in qualsiasi momento 
+accedendo all'area personale.
+3. Impostare l'**indirizzo mittente** (`from`) in `server/index.ts` alla riga della chiamata `resend.emails.send`:
+
+```ts
+from: "noreply@dominio-parrocchia.it",  // sostituire con l'indirizzo reale
+```
+
+> **Nota**: senza un dominio verificato su Resend, l'indirizzo mittente predefinito è `onboarding@resend.dev`, che funziona solo per inviare email all'account proprietario della chiave API (utile in fase di test/demo).
 
 ---
 
