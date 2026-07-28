@@ -129,7 +129,7 @@ function Chiesa() {
       </div>
 
       {/* Descrizione editabile con TipTap (EditorRichText)  */}
-      <div className="home-contenuto">
+      <div className="chiesa-contenuto">
         {isEditMode ? (
           <EditorRichText
             value={formDescrizione}

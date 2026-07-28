@@ -613,11 +613,11 @@ export async function confermaResetPassword(token: string, nuovaPassword: string
 //* ----------------------------------------------------------------------------------------------------
 //* Chatbot AI
 // POST per inviare un messaggio al chatbot AI
-export async function inviaChat(messaggio: string, history: MessaggioChat[], slugOpera?: string): Promise<string> {
+export async function inviaChat(messaggio: string, history: MessaggioChat[], slugOpera?: string, slugAttivita?: string): Promise<string> {
   const res = await fetch(`${BASE}/api/chat`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ messaggio, history, slugOpera })
+    body: JSON.stringify({ messaggio, history, slugOpera, slugAttivita })
   })
   if (!res.ok) throw new Error('Errore chatbot')
   const data = await res.json()

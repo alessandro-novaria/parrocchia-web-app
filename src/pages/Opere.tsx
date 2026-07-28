@@ -5,8 +5,8 @@ import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import EditorRichText from '../components/EditorRichText'
 import PiantinaChiesa from '../components/PiantinaChiesa'
-import { modificaOpera, inviaChat } from '../api'
-import type { Opera, MessaggioChat } from '../api'
+import { modificaOpera } from '../api'
+import type { Opera } from '../api'
 import { useAdmin } from '../AdminContext'
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3001'
@@ -14,8 +14,6 @@ const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3001'
 // Tipo per le righe della tabella info
 type InfoRow = { nome: string; valore: string }
 
-// Definisce la forma del messaggio nella chat: chi lo manda e il testo
-type Messaggio = { mittente: 'utente' | 'bot'; testo: string }
 
 //* ----------------------------------------------------------------------------------------------------
 //* Componente Opere
@@ -37,11 +35,6 @@ function Opere() {
 
   // State opera (inizializzato dal loader, aggiornabile dopo le modifiche)
   const [opera, setOpera] = useState<Opera>(operaLoader)
-  const [chatAperta, setChatAperta] = useState(false)
-  const [chatLarghezza, setChatLarghezza] = useState(50)
-  const [isDragging, setIsDragging] = useState(false)
-  const [messaggi, setMessaggi] = useState<Messaggio[]>([])
-  const [inputTesto, setInputTesto] = useState('')
 
   // Creo uno state per tenere traccia delle opere visitate
   const [visitati, setVisitati] = useState<Set<string>>(() => {
@@ -53,8 +46,6 @@ function Opere() {
       return new Set()
     }
   })
-  const fineMessaggi = useRef<HTMLDivElement>(null)
-
   // State per il form di modifica
   const [formTitolo, setFormTitolo] = useState('')
   const [formSottotitolo, setFormSottotitolo] = useState('')
@@ -67,13 +58,10 @@ function Opere() {
   const [formMappaX, setFormMappaX] = useState<number | null>(null)
   const [formMappaY, setFormMappaY] = useState<number | null>(null)
   const [caricamento, setCaricamento] = useState(false)
-  const [caricamentoChat, setCaricamentoChat] = useState(false)
 
-  // Al cambio di slug: sincronizza l'opera col loader, resetta e aggiunge lo slug ai visitati
+  // Al cambio di slug: sincronizza l'opera col loader e aggiunge lo slug ai visitati
   useEffect(() => {
     setOpera(operaLoader)
-    setMessaggi([])
-    setInputTesto('')
     if (slug) {
       setVisitati(prev => {
         const next = new Set(prev)
@@ -100,30 +88,8 @@ function Opere() {
     }
   }, [isEditMode])
 
-  // Scrolla in basso all'arrivo di un nuovo messaggio
-  useEffect(() => {
-    fineMessaggi.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [messaggi])
-
-  // Resize chat
-  useEffect(() => {
-    function onMove(e: MouseEvent) {
-      const nuova = ((window.innerWidth - e.clientX) / window.innerWidth) * 100
-      setChatLarghezza(Math.max(25, Math.min(70, nuova)))
-    }
-    function onUp() { setIsDragging(false) }
-    if (isDragging) {
-      document.addEventListener('mousemove', onMove)
-      document.addEventListener('mouseup', onUp)
-    }
-    return () => {
-      document.removeEventListener('mousemove', onMove)
-      document.removeEventListener('mouseup', onUp)
-    }
-  }, [isDragging])
-
   //* ------------------------------------------------------------------------------------------------
-  //* Funzioni di utilità per gestione form, chat e interazione con API
+  //* Funzioni di utilità per gestione form e interazione con API
   // Funzione per cambiare l'immagine nello state react
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
@@ -201,30 +167,6 @@ function Opere() {
     }
   }
 
-  // Funzione per inviare una domanda nella chat, con gestione dello stato dei messaggi e chiamata all'API
-  async function invia(domanda: string) {
-    if (caricamentoChat) return
-
-    const nuoviMessaggi: Messaggio[] = [...messaggi, { mittente: 'utente', testo: domanda }]
-    setMessaggi(nuoviMessaggi)
-    setInputTesto('')
-    setCaricamentoChat(true)
-
-    try {
-      const history: MessaggioChat[] = nuoviMessaggi.slice(0, -1).map(m => ({
-        role: m.mittente === 'utente' ? 'user' : 'model',
-        text: m.testo,
-      }))
-      const risposta = await inviaChat(domanda, history, slug)
-      setMessaggi(prev => [...prev, { mittente: 'bot', testo: risposta }])
-    }
-    catch {
-      setMessaggi(prev => [...prev, { mittente: 'bot', testo: 'Si è verificato un errore. Riprova.' }])
-    }
-    finally {
-      setCaricamentoChat(false)
-    }
-  }
 
   //* ------------------------------------------------------------------------------------------------
   //* Render
@@ -233,10 +175,7 @@ function Opere() {
       {/* Navbar */}
       <Navbar />
 
-      <div className={`layout-contenitore${chatAperta ? ' chat-aperta' : ''}`}>
-        {/* Pagina opera */}
-        <div className="colonna-sinistra">
-          <div className="pagina-opera">
+      <div className="pagina-opera">
 
             {/* Titolo e sottotitolo (con form se sono in edit mode) */}
             <div className="intestazione">
@@ -441,84 +380,7 @@ function Opere() {
 
           </div>
 
-          {/* Footer */}
-          <Footer />
-
-        </div>
-
-        {/* Handle drag per ridimensionare la chat su desktop */}
-        {chatAperta && (
-          <div
-            className={`resize-handle${isDragging ? ' dragging' : ''}`}
-            onMouseDown={() => setIsDragging(true)}
-          />
-        )}
-
-        {/* Chat */}
-        {chatAperta && (
-          <div className="pannello-chat" style={{ '--chat-larghezza': `${chatLarghezza}%` } as React.CSSProperties}>
-            <div className="chat-intestazione">
-              <div>
-                <span>Assistente AI</span>
-                <p className="chat-intestazione-nota">Ciao, sono qui per guidarti tra le opere e la storia della chiesa.
-                  Le mie risposte si basano solo su ciò che trovi in questo sito.</p>
-              </div>
-              <button className="chat-chiudi" onClick={() => setChatAperta(false)}>✕</button>
-            </div>
-
-            <div className="chat-corpo">
-              {opera.domande.length > 0 && (
-                <div className="chat-domande-suggerite">
-                  <p className="chat-suggerite-titolo">Domande suggerite</p>
-                  {opera.domande.map((d, i) => (
-                    <button key={i} className="chat-domanda-btn" onClick={() => invia(d.testo)}>
-                      {d.testo}
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              {messaggi.map((m, i) => (
-                <div key={i} className={`chat-messaggio chat-messaggio-${m.mittente}`}>
-                  {m.testo}
-                </div>
-              ))}
-              {caricamentoChat && (
-                <div className="chat-messaggio chat-messaggio-bot">...</div>
-              )}
-              <div ref={fineMessaggi} />
-            </div>
-
-            <div className="chat-input-area">
-              <input
-                className="chat-input"
-                type="text"
-                placeholder="Scrivi una domanda..."
-                value={inputTesto}
-                onChange={e => setInputTesto(e.target.value)}
-                onKeyDown={e => { if (e.key === 'Enter' && inputTesto.trim()) invia(inputTesto.trim()) }}
-              />
-
-              <button className="chat-invia" onClick={() => { if (inputTesto.trim()) invia(inputTesto.trim()) }}>
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="22" y1="2" x2="11" y2="13" />
-                  <polygon points="22 2 15 22 11 13 2 9 22 2" />
-                </svg>
-              </button>
-            </div>
-          </div>
-        )}
-
-      </div>
-
-      {/* Bottone chat (non visibile con chat aperta o in edit mode) */}
-      {!chatAperta && !isEditMode && (
-        <button className="bottone-chat" onClick={() => setChatAperta(true)}>
-          <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-          </svg>
-        </button>
-      )}
+      <Footer />
     </>
   )
 }

@@ -95,7 +95,7 @@ function Attivita() {
       </div>
 
       {/* Descrizione pagina (TipTap) */}
-      <div className="home-contenuto">
+      <div className="attivita-contenuto">
         {isEditMode ? (
           <EditorRichText value={formDescrizione} onChange={setFormDescrizione} placeholder="Descrizione..." minHeight="180px" />
         ) : (

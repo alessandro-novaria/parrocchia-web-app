@@ -23,9 +23,17 @@
   margin: 0;
 }
 
+.chiesa-contenuto {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 3rem 2rem 4rem;
+  font-family: Georgia, 'Times New Roman', serif;
+  color: #353535;
+}
+
 /* -------------------- GRIGLIA CAPPELLE -------------------- */
 .chiesa-griglia-sezione {
-  max-width: 1400px;
+  max-width: 1100px;
   margin: 0 auto;
   padding: 1rem 2rem 5rem;
 }

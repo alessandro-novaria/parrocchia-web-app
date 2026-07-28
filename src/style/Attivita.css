@@ -1,6 +1,14 @@
+.attivita-contenuto {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 3rem 2rem 4rem;
+  font-family: Georgia, 'Times New Roman', serif;
+  color: #353535;
+}
+
 /* -------------------- LISTA ATTIVITÀ -------------------- */
 .attivita-lista {
-  max-width: 1400px;
+  max-width: 1100px;
   margin: 2.5rem auto 4rem;
   padding: 0 2rem;
   display: grid;
@@ -147,7 +155,7 @@
 }
 
 .attivita-corpo {
-  max-width: 800px;
+  max-width: 1100px;
   margin: 0 auto;
   padding: 2.5rem 2rem 5rem;
 }

@@ -7,6 +7,21 @@ import type { Logo } from './api'
 import CampoPassword from './components/CampoPassword'
 import RequisitPassword from './components/RequisitPassword'
 import { passwordValida } from './utils/password'
+import Chatbot from './components/Chatbot'
+
+//* ----------------------------------------------------------------------------------------------------
+//* ChatbotGlobale — legge la route corrente e passa gli slug corretti al Chatbot
+function ChatbotGlobale() {
+  const { pathname } = useLocation()
+  const operaMatch = pathname.match(/^\/opera\/([^/]+)$/)
+  const attivitaMatch = pathname.match(/^\/attivita\/([^/]+)$/)
+  return (
+    <Chatbot
+      slugOpera={operaMatch?.[1]}
+      slugAttivita={attivitaMatch?.[1]}
+    />
+  )
+}
 
 //* ----------------------------------------------------------------------------------------------------
 //* Funzioni ScrollTop e MatitaBtn
@@ -329,6 +344,7 @@ function App() {
       )}
 
       <MatitaBtn />
+      <ChatbotGlobale />
     </AdminContext.Provider>
   )
 }

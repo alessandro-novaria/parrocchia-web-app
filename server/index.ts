@@ -829,11 +829,12 @@ app.post("/api/reset-password/conferma", async (req, res) => {
 // * CHATBOT AI
 app.post("/api/chat", async (req, res) => {
   try {
-    // Estraggo messaggio, cronologia e slug opera (se presente) dal body della richiesta
-    const { messaggio, history = [], slugOpera } = req.body as {
+    // Estraggo messaggio, cronologia e slug opera/attività (se presenti) dal body della richiesta
+    const { messaggio, history = [], slugOpera, slugAttivita } = req.body as {
       messaggio: string;
       history: { role: "user" | "model"; text: string }[];
       slugOpera?: string;
+      slugAttivita?: string;
     };
 
     if (!messaggio?.trim()) {
@@ -850,16 +851,23 @@ app.post("/api/chat", async (req, res) => {
       prisma.orarioApertura.findMany(),
     ]);
 
-    // Per l'opera corrente passo la descrizione completa, per le altre solo le info principali
+    // Per l'opera corrente passo la descrizione completa, per le altre solo il titolo
     const operaCorrente = opere.find(op => op.qr_slug === slugOpera);
+    const attivitaCorrente = attivita.find(a => a.slug === slugAttivita);
 
     const sezioneOpere = opere.map(op => {
       if (op.qr_slug === slugOpera) {
         const dettagli = op.info.map(i => `  ${i.nome}: ${i.valore}`).join("\n");
         return `${op.titolo}${op.sottotitolo ? ` — ${op.sottotitolo}` : ""} [SEI QUI]\n${op.descrizione}${dettagli ? `\n${dettagli}` : ""}`;
       }
-      const dettagliBrevi = op.info.map(i => `${i.nome}: ${i.valore}`).join(", ");
-      return `- ${op.titolo}${op.sottotitolo ? ` — ${op.sottotitolo}` : ""}${dettagliBrevi ? ` (${dettagliBrevi})` : ""}`;
+      return `- ${op.titolo}`;
+    }).join("\n");
+
+    const sezioneAttivita = attivita.map(a => {
+      if (a.slug === slugAttivita) {
+        return `${a.titolo}${a.durata ? ` (${a.durata})` : ""}${a.per_chi ? `, per: ${a.per_chi}` : ""} [SEI QUI]\n${a.descrizione}`;
+      }
+      return `- ${a.titolo}`;
     }).join("\n");
 
     // Costruisco il contesto testuale
@@ -867,12 +875,20 @@ app.post("/api/chat", async (req, res) => {
 Sei una guida turistica virtuale della chiesa "${info?.nome ?? "questa chiesa"}".
 Rispondi nella lingua della domanda, in modo breve e colloquiale, come in una conversazione naturale.
 Non usare grassetto, corsivo, elenchi puntati o qualsiasi altra formattazione markdown: solo testo semplice.
-Usa ESCLUSIVAMENTE le informazioni fornite qui sotto. Se l'utente chiede qualcosa che non è presente in queste 
-informazioni, scusati cordialmente e spiega con parole tue — ogni volta in modo leggermente diverso, mai con 
-una frase fissa — che puoi aiutarlo solo con ciò che riguarda la chiesa e le opere al suo interno. 
-Puoi citare il nome della chiesa. Non usare mai le tue conoscenze generali o esterne, nemmeno se sei 
+Usa ESCLUSIVAMENTE le informazioni fornite qui sotto. Se l'utente chiede qualcosa che non è presente in queste
+informazioni, scusati cordialmente e spiega con parole tue — ogni volta in modo leggermente diverso, mai con
+una frase fissa — che puoi aiutarlo solo con ciò che riguarda la chiesa e le opere al suo interno.
+Puoi citare il nome della chiesa. Non usare mai le tue conoscenze generali o esterne, nemmeno se sei
 sicuro della risposta.
+Delle opere conosci solo i titoli (elencati sotto), a meno che l'utente non si trovi fisicamente davanti
+a un'opera specifica (indicata con [SEI QUI]), nel qual caso ne conosci tutti i dettagli.
+Delle attività conosci solo i titoli, a meno che l'utente non stia consultando una specifica attività
+(indicata con [SEI QUI]), nel qual caso ne conosci tutti i dettagli.
+Se l'utente chiede informazioni approfondite su un'opera o un'attività di cui conosci solo il titolo,
+non inventare nulla: invitalo a visitare quella sezione del sito. Usa frasi come
+"Per saperne di più vai su Chiesa → [titolo opera]" oppure "Trovi tutti i dettagli nella sezione Attività → [titolo attività]".
 ${operaCorrente ? `L'utente si trova davanti a: ${operaCorrente.titolo}.` : ""}
+${attivitaCorrente ? `L'utente sta consultando l'attività: ${attivitaCorrente.titolo}.` : ""}
 
 === INFORMAZIONI CHIESA ===
 Nome: ${info?.nome ?? "-"}
@@ -888,11 +904,11 @@ ${orari.map(c => `${c.titolo}:\n${c.righe.map(r => `  ${r.nome}: ${r.fascia_orar
 === ORARI DI APERTURA ===
 ${orariApertura.map(o => `  ${o.giorno}: ${o.ore}`).join("\n")}
 
-=== OPERE D'ARTE E LUOGHI ===
+=== OPERE D'ARTE E LUOGHI (${opere.length} in totale) ===
 ${sezioneOpere}
 
-=== ATTIVITÀ E INIZIATIVE ===
-${attivita.map(a => `- ${a.titolo}${a.durata ? ` (${a.durata})` : ""}${a.per_chi ? `, per: ${a.per_chi}` : ""}`).join("\n")}
+=== ATTIVITÀ E INIZIATIVE (${attivita.length} in totale) ===
+${sezioneAttivita}
 `.trim();
 
     const messaggiGroq = [
