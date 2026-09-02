@@ -68,26 +68,38 @@ FRONTEND_URL=https://dominio-del-sito.it
 ```
 
 - `DATABASE_URL` — stringa di connessione PostgreSQL
-- `RESEND_API_KEY` — chiave API Resend per l'invio email (usato per il reset password)
-- `GROQ_API_KEY` — chiave API Groq per il chatbot. Il modello usato è configurabile in `server/index.ts` (variabile `model` nella chiamata `groq.chat.completions.create`). Account gratuito su [console.groq.com](https://console.groq.com).
+- `RESEND_API_KEY` — chiave API Resend per l'invio email (usato per il reset password - vedere sezione *Configurazione Resend*)
+- `GROQ_API_KEY` — chiave API Groq per il chatbot (vedere sezione *Configurazione Groq*)
 - `FRONTEND_URL` — URL pubblico del sito, usato nei link delle email di reset password. In locale può essere omessa (default: `http://localhost:5173`)
 
 ---
 
-## Configurazione email
+## Configurazione Resend 
 
 Le email di recupero password vengono inviate tramite **Resend**. Per configurarle:
 
 1. Creare un account su [resend.com](https://resend.com) e ottenere una `RESEND_API_KEY`
 2. Impostare l'**email del destinatario** (il parroco) durante il primo accesso amministratore — viene salvata nel profilo admin e usata come indirizzo di recupero password. L'email è modificabile in qualsiasi momento 
 accedendo all'area personale.
-3. Impostare l'**indirizzo mittente** (`from`) in `server/index.ts` alla riga della chiamata `resend.emails.send`:
+3. *(Opzionale)* Impostare un **indirizzo mittente personalizzato** (`from`) in `server/index.ts` alla riga della chiamata `resend.emails.send`, dopo aver verificato un dominio su Resend:
 
 ```ts
 from: "noreply@dominio-parrocchia.it",  // sostituire con l'indirizzo reale
 ```
 
-> **Nota**: senza un dominio verificato su Resend, l'indirizzo mittente predefinito è `onboarding@resend.dev`, che funziona solo per inviare email all'account proprietario della chiave API (utile in fase di test/demo).
+> **Nota**: questo passaggio è facoltativo. Senza un dominio verificato, le email vengono inviate dal mittente predefinito `onboarding@resend.dev` — funziona correttamente anche in produzione, poiché l'email di recupero password è destinata esclusivamente all'amministratore del sito, non ai visitatori. La verifica del dominio serve solo per mostrare un indirizzo mittente personalizzato (es. `noreply@parrocchia.it`).
+
+---
+
+## Configurazione Groq
+
+Il chatbot AI usa **Groq** come provider LLM. Per configurarlo:
+
+1. Creare un account su [console.groq.com](https://console.groq.com) (piano gratuito disponibile)
+2. Dalla console, generare una **API Key** nella sezione *API Keys*
+3. Inserire la chiave nel file `server/.env` come `GROQ_API_KEY=gsk_...`
+
+> **Nota**: i modelli Groq possono essere deprecati nel tempo. Groq notifica le deprecazioni tramite email all'account proprietario della chiave API. Il modello attualmente configurato si trova in `server/index.ts`, nel campo `model` della chiamata `groq.chat.completions.create` a riga 920. Prima di avviare il progetto verificare che sia ancora disponibile consultando la lista modelli aggiornata e sostituirlo se necessario.
 
 ---
 
