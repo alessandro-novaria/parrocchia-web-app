@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Materiale locale da non caricare
+video_presentazione/
+La Chiesa Parrocchiale.pdf

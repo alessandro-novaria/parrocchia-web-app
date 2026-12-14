@@ -1,17 +1,64 @@
+<div align="center">
+
 # Template sito parrocchiale
 
-Sito web per la gestione e la consultazione delle informazioni parrocchiali. Include un'area pubblica per i visitatori e un'area amministrativa protetta da login.
+**Un sito web completo per parrocchie: storia della chiesa, opere d'arte, attività e orari,<br>con un'area di amministrazione integrata e un assistente virtuale per i visitatori.**
+
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white)
+![Express](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)
+![Prisma](https://img.shields.io/badge/Prisma-2D3748?logo=prisma&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
+
+GIF_PANORAMICA
+
+*Il sito in uso per la Chiesa Parrocchiale dei Santi Giacomo e Filippo di Taggia*
+
+</div>
+
+## Funzionalità
+
+### Per i visitatori
+
+- **Home** con orari delle celebrazioni e mappa interattiva per raggiungere la chiesa
+- **La chiesa e le opere**: la storia dell'edificio e una scheda per ogni opera (cappelle, altari, dipinti) con descrizione e informazioni storiche
+- **Planimetria interattiva**: ogni opera è segnata sulla pianta della chiesa; i pallini mostrano dove ti trovi e quali opere hai già visitato, e con un clic si passa da un'opera all'altra
+- **Assistente virtuale**: un chatbot che risponde alle domande sull'opera o sull'attività che si sta guardando, con domande suggerite
+- **Attività parrocchiali**, come pellegrinaggi e coro, ognuna con la sua pagina
+- **Design responsive**, con menu dedicato per smartphone
+
+### Per l'amministratore
+
+- **Modifica direttamente sulla pagina**: con la matita si attiva la modalità modifica e si cambiano testi e immagini senza toccare il codice
+- **Editor di testo completo**: grassetto, titoli, elenchi, font, colori e immagini
+- **Gestione delle opere**: creazione ed eliminazione, informazioni personalizzate, domande suggerite per il chatbot e posizionamento sulla planimetria con un clic
+- **Riordino con drag & drop** di opere e attività
+- **Orari, loghi, favicon, planimetria e posizione sulla mappa** configurabili dal sito
+- **Area personale** per cambiare username, email e password, con primo accesso guidato e recupero password via email
+
+## Video
+
+### Aggiunta di una nuova opera
+
+VIDEO_AGGIUNTA_OPERA
+
+### Assistente virtuale
+
+VIDEO_CHATBOT
+
+---
 
 ## Stack
 
-| Livello | Tecnologia |
-|---|---|
+| Livello  | Tecnologia                         |
+| -------- | ---------------------------------- |
 | Frontend | React + TypeScript + Vite + Tiptap |
-| Backend | Node.js + Express 5 |
-| ORM | Prisma |
-| Database | PostgreSQL |
-| Email | Resend |
-| Chatbot | Groq |
+| Backend  | Node.js + Express 5                |
+| ORM      | Prisma                             |
+| Database | PostgreSQL                         |
+| Email    | Resend                             |
+| Chatbot  | Groq                               |
 
 ---
 
@@ -74,13 +121,13 @@ FRONTEND_URL=https://dominio-del-sito.it
 
 ---
 
-## Configurazione Resend 
+## Configurazione Resend
 
 Le email di recupero password vengono inviate tramite **Resend**. Per configurarle:
 
 1. Creare un account su [resend.com](https://resend.com) e ottenere una `RESEND_API_KEY`
-2. Impostare l'**email del destinatario** (il parroco) durante il primo accesso amministratore — viene salvata nel profilo admin e usata come indirizzo di recupero password. L'email è modificabile in qualsiasi momento 
-accedendo all'area personale.
+2. Impostare l'**email del destinatario** (il parroco) durante il primo accesso amministratore — viene salvata nel profilo admin e usata come indirizzo di recupero password. L'email è modificabile in qualsiasi momento
+   accedendo all'area personale.
 3. *(Opzionale)* Impostare un **indirizzo mittente personalizzato** (`from`) in `server/index.ts` alla riga della chiamata `resend.emails.send`, dopo aver verificato un dominio su Resend:
 
 ```ts
