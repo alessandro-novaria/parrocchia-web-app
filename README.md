@@ -11,9 +11,7 @@
 ![Prisma](https://img.shields.io/badge/Prisma-2D3748?logo=prisma&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
 
-GIF_PANORAMICA
-
-*Il sito in uso per la Chiesa Parrocchiale dei Santi Giacomo e Filippo di Taggia*
+<img width="860" height="446" alt="panoramica" src="https://github.com/user-attachments/assets/556119ca-379f-40e5-9cb2-143cdcae926c" />
 
 </div>
 
@@ -41,11 +39,11 @@ GIF_PANORAMICA
 
 ### Aggiunta di una nuova opera
 
-VIDEO_AGGIUNTA_OPERA
+https://github.com/user-attachments/assets/07fcd9c1-eee2-426f-af2d-44d2053d0b10
 
 ### Assistente virtuale
 
-VIDEO_CHATBOT
+https://github.com/user-attachments/assets/270dc129-0b93-4ea9-ae6a-48562eb49e48
 
 ---
 
